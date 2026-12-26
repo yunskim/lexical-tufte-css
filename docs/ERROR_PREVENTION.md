@@ -1287,3 +1287,7 @@ E255. playground/test-writing-tools.mjs로 320·375·768·1280px에서 목차 �
 ## M237 — 새 파일을 포함해 커밋 대상 검사
 
 E256. 커밋 전 git status --short에서 새 파일을 확인하고 대상 파일을 추가한 뒤 git diff --cached --check를 실행한다. 수정한 파일을 다시 추가한 뒤 같은 검사를 반복한다.
+
+## M238 — 보호된 경로의 백업 대상 확인
+
+E257. sudo 앞의 사용자 셸에서 보호 디렉터리 내용을 glob으로 확장하지 않는다. sudo find로 목록을 확인하고 sudo du -sh /var/lib/lexical-tufte/blog /var/lib/lexical-tufte/uploads로 각각 확인한다. M223과 함께 복원 전후 파일 목록·해시를 비교한다.

@@ -1576,3 +1576,7 @@ Brave의 tests/playground-quick-actions-browser.mjs 초안에서 Link 실행 후
 ## E256 — 신규 테스트 파일의 끝 빈 줄 누락 검사
 
 2026-12-27 P6.2. 기존 git diff --check 통과 후 새 파일을 추가하자 git diff --cached --check에서 playground/test-writing-tools.mjs:69와 tests/playground-quick-actions-browser.mjs:140에 new blank line at EOF가 나왔다. 추적 전 파일은 기존 검사 범위 밖이었다. 끝 개행 하나만 남긴 뒤 두 파일의 node --check와 스테이징 검사 통과. M237.
+
+## E257 — 보호된 서버 디렉터리의 용량 확인
+
+2026-12-27 P6.7. 일반 사용자 셸에서 sudo du -sh /var/lib/lexical-tufte/* 실행 시 별표가 그대로 전달되어 No such file or directory가 출력됐다. 상위 경로는 0700으로 정상 보호되고 있었다. sudo find와 명시적인 blog, uploads 경로의 du에서 각각 12K, 520K를 확인했다. 서비스 권한은 유지했다. M238.

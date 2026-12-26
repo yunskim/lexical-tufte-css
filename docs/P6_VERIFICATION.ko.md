@@ -15,7 +15,7 @@
 | P6.4 · 성능 | 한글·라틴 본문 50,000자 및 노트 200개. 브라우저 입력 15회와 JSON 다운로드·파싱 5회, 워밍업 후 Node 렌더링 20회 | 로컬 데스크톱, 1440px, 디버그 트리 비활성 |
 | P6.5 · 소비자가 설치한 패키지 | tarball 8개를 임시 소비자 환경에서 import·타입 검사·SSR 했다. Vite 청크의 모듈 목록을 검사해 서버 모듈이 들어오면 빌드 실패 | 로컬 Node 26과 workspace baseline. 블로그 로그인 청크 221.44 kB와 편집 청크 452.26 kB를 별도로 로드 |
 | P6.6 · 한국어 IME | macOS Brave의 실제 두벌식 본문 입력과 조합 중 취소선 단축키, 저장·재열기·발행 통과 | [실행 조건](#macos-한국어-ime-확인) · 블록 조작은 P6.8 참조. 모바일 실기기 대기 |
-| P6.7 · 호스트 | 루프백 예제에서 공개/관리 CSP, 프레임 허용 범위, 자산 MIME·공개 전환, 관리 세션·백업의 `no-store`, Origin, 세션 만료, 로그인 제한, 비인가 백업·복원·삭제 거부 및 발행 스냅샷 격리 | 저장소에 호스트 주소가 없고 GitHub 저장소 홈페이지·배포 기록에서 대상이 확인되지 않았다. 배포 또는 스테이징 URL과 테스트용 권한이 확보되면 TLS·헤더·실제 역할·복원·보존 정책을 검증한다. |
+| P6.7 · 호스트 | 로컬 HTTP 및 TW 오라클 테스트 서버의 공개·관리 응답, 세션, 권한, 백업·복원 검증 | [테스트 호스트 결과](#tw-오라클-테스트-호스트) 참조. 운영 배치의 권한과 백업 보존 정책은 별도 수락 대상이다. |
 | P6.8 · 블록 조작 | Brave·WebKit에서 키보드·포인터·375px 터치, 드롭 거부·취소·합성 조합, 표 복제·Undo, JSON 저장·재열기 뒤 동일 HTML 및 편집기 마크업 부재 | Brave에서 macOS 두벌식 조합 중 이동·드래그 차단 및 확정 후 조작 통과(E244/M225). 터치 장치와 화면 낭독은 별도 |
 
 ## 성능 기준
@@ -76,3 +76,15 @@ pnpm verify:public-host https://blog.example/posts/test-post/ https://blog.examp
 테스트 글과 복원본 정리는 승인된 범위에서 수행한다. 실행 결과에는 성공·실패·미검증 범위를 남기고 세션 값이나 토큰 원문은 기록에서 제외한다.
 
 Firefox는 설치된 버전과 공식 Firefox 135 아카이브를 각각 시도했다. macOS의 프로세스 sandbox extension 실패와 그래픽 로그가 브라우저 시작에서 발생했다. 제품 페이지는 로드되지 않았다. 이 엔진의 P6.1 상태는 미검증이다.
+
+### TW 오라클 테스트 호스트
+
+2026-12-27 08:30–08:34 KST. main `23fd07a`의 examples/blog/server.mjs와 서버 파일 SHA-256 일치. Tailscale 내부 TW 오라클 HTTPS 9443의 `/posts/hello-mac-mini/`, `/theme/full-page.css`, `/admin/`과 10443의 편집기 PNG를 확인했다. 개인 네트워크 주소와 로그인 정보는 기록하지 않는다.
+
+- `node scripts/check-public-host.mjs "$BLOG/posts/hello-mac-mini/" "$BLOG/theme/full-page.css"` 두 응답 모두 200, issues 빈 배열. 공개 페이지에서 script-src 및 frame-ancestors none, Trusted Types 강제, iframe은 YouTube nocookie·Vimeo 허용 목록을 확인했다. 관리자 CSP는 자체 스크립트를 허용한다. HSTS 헤더는 없었다. 외부 영상 재생은 검사하지 않았다.
+- Brave 별도 컨텍스트에서 익명 관리 목록·백업·초안 복원·발행 복원·삭제·업로드·복구 요청은 401이었다. 로그인 후 잘못된 Origin과 Origin 누락은 403이었다. 올바른 출처에서 목록·열기·백업은 200과 no-store, 쿠키는 Secure·HttpOnly·SameSite Strict였다. 편집기 PNG의 MIME·nosniff·내용 해시를 확인했다. 두 프록시의 일반 루프백 직접 요청은 403이었다.
+- 서비스 사용자 tufteblog, ProtectSystem=strict, NoNewPrivileges=yes. 서비스 계정에서 앱 코드 쓰기와 원본 인증 파일·백업 아카이브 읽기가 거부됐다. 실제 관리자 인증은 systemd 자격 증명을 사용한다.
+- 서버의 root 전용 /var/backups/lexical-tufte 하위에서 0700 디렉터리·0600 아카이브로 blog와 uploads를 함께 보관했다. 파일별 SHA-256과 tar.gz 해시를 검사하고 새 디렉터리에 풀어 원본과 diff -qr로 대조했다. 이번 단일 글 리허설은 변경 전후 해시가 같았다. 동시 쓰기가 있으면 일관된 파일시스템 스냅샷 또는 쓰기 중지 후 다시 백업한다.
+- 서버에서 배포된 모듈을 사용해 tests/p6-host-http.mjs와 [복원 회귀](../tests/p67-restored-blog.mjs)를 각각 systemd-run으로 실행했다. User=tufteblog, PrivateNetwork=yes, PrivateTmp=yes, ProtectSystem=strict, InaccessiblePaths=/var/lib/lexical-tufte를 설정했다. /opt/lexical-tufte에서 import 경로만 ./runtime/examples/blog/server.mjs로 치환하고 runtime/node --input-type=module - 로 표준 입력을 실행했다. 복원 검사에 추출한 blog 경로와 원래 HTTPS origin을 차례로 전달했다. 로컬 빌드 환경에서는 `node tests/p67-restored-blog.mjs "$RESTORED/blog" "$BLOG"`를 사용한다. 공개 글이 하나 이상인 백업이 필요하다.
+- 격리 서버에서 1초 세션 만료, 로그인 제한 429, 재시작 후 이전 세션 거부를 확인했다. 공개 HTML과 관리자 open 응답(초안 리비전 2·발행 이력 1건)의 SHA-256이 원본과 일치했다. 공개 중 삭제 422, 오래된 복원 409, 잘못된 백업 422 및 무변경, 유효한 초안·발행본 복원 통과. 별도 테스트 글의 PNG는 발행 전 404, 발행·재시작 후 200, 비공개 후 404였고 비공개 글 삭제가 성공했다. 실제 편집기 PNG는 블로그 첨부와 별도로 검증했다.
+- 원본과 추출본의 최종 비교 후 임시 복원본만 삭제했다. 서비스는 재시작하지 않았다. 운영 계정·다른 Tailscale 사용자, 운영용 자동 백업·보존 주기·서버 외부 복사 및 재해 복구는 검증하지 않았다.
