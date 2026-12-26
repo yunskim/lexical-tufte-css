@@ -74,5 +74,5 @@ backup_file="$backup_dir/tufte-$(date -u +%Y%m%dT%H%M%SZ).tar"
 
 - `docker compose ps`와 `docker compose logs blog`에서 기동 및 상태를 확인합니다. 연결이 안 되면 호스트 포트와 `TUFTE_BLOG_ORIGIN`의 일치를 확인합니다.
 - secret 읽기가 실패하면 파일의 권한과 Docker 데몬의 공유 경로를 확인합니다. 데이터 저장에 실패하면 볼륨이 비루트 UID 1000에 쓰기 가능한지 확인합니다.
-- `pnpm test:docker-blog`는 현재 이미지로 별도 Compose 프로젝트를 만들어 Brave의 편집·발행, 정상 종료, 강제 종료 후 재기동, 볼륨 복원을 확인합니다. macOS Brave 실행 경로는 `CHROMIUM_PATH`로 전달합니다. VM이 토큰용 임시 디렉터리를 공유해야 할 때는 `TUFTE_BLOG_TEST_SECRET_DIR`를 지정합니다.
+- `pnpm test:docker-blog`는 현재 이미지로 별도 Compose 프로젝트를 만들어 Brave의 편집·발행, 정상 종료, 강제 종료 후 재기동, 볼륨 복원을 확인합니다. macOS Brave 실행 경로는 `CHROMIUM_PATH`로 전달합니다. Colima에서는 `colima ssh --profile <프로필명> -- findmnt -t virtiofs`로 공유 경로를 확인합니다. 호스트에서 쓸 수 있고 VM에서도 같은 경로로 읽을 수 있는 소유자 전용 디렉터리를 `TUFTE_BLOG_TEST_SECRET_DIR`로 지정합니다.
 - 이미지와 운영 의존성 점검은 `trivy image --scanners vuln,secret lexical-tufte-blog:local`로 실행하고 결과를 기록합니다. 빌드 입력은 기본 이미지 digest, pnpm lockfile, Debian 보안 패키지 버전에 고정합니다. Debian 저장소에서 지정 버전이 교체되면 digest와 패키지 핀을 함께 검토하고 다시 빌드·스캔합니다. [Docker 멀티스테이지 빌드](https://docs.docker.com/build/building/multi-stage/)

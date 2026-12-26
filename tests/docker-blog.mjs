@@ -26,7 +26,9 @@ function compose(site, args, {input, cleanup = false} = {}) {
   if (child.status !== 0) {
     const message = 'docker compose ' + args.join(' ') + '\n' + String(child.stderr ?? child.error);
     if (cleanup) console.error(message);
-    else throw Error(message);
+    else if (message.includes('bind source path does not exist') && message.includes(tokenFile)) {
+      throw Error(message + '\nSet TUFTE_BLOG_TEST_SECRET_DIR to a private directory shared with the Docker VM.');
+    } else throw Error(message);
   }
   return child.stdout;
 }

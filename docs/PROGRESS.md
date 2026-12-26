@@ -1,3 +1,11 @@
+## 2026-12-26 · P8.4 main 재점검
+
+P3.2 커밋 `92aed60`을 GitHub main에서 확인하고 Colima Linux arm64에서 `docker build -t lexical-tufte-blog:main-92aed60 .`을 실행했다. 이미지 ID는 `sha256:08d65083712e846cdb29224b9c579b0002f3aa3f9be218e70e1dc67affd005cf`다. E239/M220·E241/M222 검토 후 Trivy 0.77.0 DB(2026-12-26 07:15 UTC)를 내려받고 `trivy image --skip-db-update --image-src docker --scanners vuln,secret --format json lexical-tufte-blog:main-92aed60`으로 검사했다.
+
+Debian 13.8 패키지 79개에서 Critical 0, High 52(고유 16종), Medium 81, Low 66, Unknown 29로 이전과 같았다. FixedVersion 표시, Node 패키지 취약점, secret은 각 0건이다. `pnpm audit --json`도 0건이었다. 일회용 컨테이너에서 `apt-get -o APT::Update::Error-Mode=any update` 후 `apt-get -s upgrade` 결과 업그레이드·보류 모두 0개였다. `apt-cache policy`와 `dpkg-query -W`로 libc-bin·libc6 2.41-12+deb13u6, libzstd1 1.5.7+dfsg-1+deb13u1, login.defs·passwd 1:4.17.5-0+deb13u1을 대조했다. 현행 node:24-trixie-slim 태그와 고정 이미지의 Node는 모두 v24.24.0이다. 적용할 보안 패치가 없어 고정 버전을 유지한다. 다음 DB 또는 Debian 보안 저장소 갱신 시 High 16종을 재확인한다.
+
+E243/M224의 VM 경로 설정을 검증한 뒤 같은 이미지로 `pnpm test:docker-blog`를 실행했다. Brave에서 비루트·읽기 전용·로그인·발행·정상 종료·재시작·강제 종료 복구·볼륨 백업과 별도 복원을 통과했다. 테스트 Compose 프로젝트와 볼륨 정리를 확인했다. 운영 호스트는 보류 중이다.
+
 ## 2026-12-26 · P3.2 macOS 실제 두벌식과 단축키 검증
 
 main `45b8147`에서 고정 설치, `pnpm build`, `pnpm typecheck:playground` 후 별도 5218 포트에서 [Brave 수락 검사](P6_VERIFICATION.ko.md#macos-한국어-ime-확인)를 실행했다. E169/M150의 키 누락과 종료 이벤트 판정 오류에 따라 `playground/native-korean-input.swift`와 `playground/test-macos-korean-ime.mjs`를 보강했다. Swift 타입과 Node 구문 검사를 통과했다.
