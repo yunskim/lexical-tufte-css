@@ -1,3 +1,9 @@
+## 2026-12-26 · P3.2 기본 IME 조기 확정 재검증
+
+P3.1.g/P6.8 커밋 `e35091b`을 GitHub main에서 확인했다. E169/M150 및 E244/M225를 검토하고 `playground/native-korean-input.swift`의 입력 소스 갱신과 포커스 진단, `playground/test-macos-korean-ime.mjs`의 키 순서와 조합 검사를 보강했다. 강제 ABC 전환 실험에서 수정 전에는 영문 f까지 입력됐고 수정 후에는 KeyM 이후 전송이 중단됐다.
+
+`pnpm build`, `pnpm typecheck:playground` 후 5218에서 macOS Brave 1440×900으로 검증했다. Swift 타입과 Node 구문 검사 통과. 최종 `pnpm test:macos-korean-ime` 3회 연속으로 공백과 ⌘⇧X 6개 경로에서 한글 조합·확정과 JSON 재열기·HTML 바이트 일치를 확인했다. `--blocks` 1회도 통과했다. 재현 절차를 추가하고 E169/M150을 재검토했다. 과거 조기 종료 전체의 원인은 미확정이다.
+
 ## 2026-12-26 · P3.1.g/P6.8 실제 한글 조합 중 블록 이동
 
 main `7e0903f`에서 E169/M150·E209/M190을 검토했다. macOS Brave 159.1.101.66, 1440×900, 5218 포트에서 [두벌식 블록 검사](P6_VERIFICATION.ko.md#p68-두벌식-블록-검사)로 E244를 재현했다. `playground/overlay/packages/lexical-playground/src/plugins/DraggableBlockPlugin/index.tsx`의 조합 중 핸들 누름을 수정했다. M225를 추가하고 E/M을 재검토했다.

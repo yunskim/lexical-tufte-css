@@ -53,6 +53,12 @@ func enterFixture() throws {
         }
         RunLoop.current.run(until: Date().addingTimeInterval(0.1))
     }
+    // Let activation and per-window input-source changes settle before selecting Korean.
+    RunLoop.current.run(until: Date().addingTimeInterval(0.35))
+    guard NSWorkspace.shared.frontmostApplication?.processIdentifier == pid,
+          focusedAttribute("AXTitle") == "Tufte document" else {
+        throw NSError(domain: "Editor lost focus before selecting Korean", code: 8)
+    }
     let previous = TISCopyCurrentKeyboardInputSource().takeRetainedValue()
     let identifier = "com.apple.inputmethod.Korean.2SetKorean"
     let filter = [kTISPropertyInputSourceID: identifier] as CFDictionary
@@ -66,11 +72,8 @@ func enterFixture() throws {
             exit(4)
         }
     }
-    if CommandLine.arguments[2] == "blocks" {
-        RunLoop.current.run(until: Date().addingTimeInterval(0.5))
-    } else {
-        Thread.sleep(forTimeInterval: 0.25)
-    }
+    // TIS changes arrive on the main run loop. Sleeping can leave a stale source ID.
+    RunLoop.current.run(until: Date().addingTimeInterval(0.5))
     // g k s r m f Space -> 한글 followed by a commit boundary.
     var keys: [CGKeyCode] = [5, 40, 1, 15, 46, 3]
     if CommandLine.arguments[2] == "shortcut" { keys.append(7) } // Command-Shift-X
@@ -85,16 +88,25 @@ func enterFixture() throws {
             }
         }
         try checkSession()
-        guard NSWorkspace.shared.frontmostApplication?.processIdentifier == pid,
-              inputID(TISCopyCurrentKeyboardInputSource().takeRetainedValue()) == identifier else {
-            throw NSError(domain: "Brave focus or Korean input source changed", code: 3)
+        // Also drain pending notifications after the blocking stdin read in blocks mode.
+        RunLoop.current.run(until: Date().addingTimeInterval(0.01))
+        guard NSWorkspace.shared.frontmostApplication?.processIdentifier == pid else {
+            throw NSError(domain: "Brave lost foreground before key \(code)", code: 6)
+        }
+        guard focusedAttribute("AXRole") == "AXTextArea",
+              focusedAttribute("AXTitle") == "Tufte document" else {
+            throw NSError(domain: "Editor lost focus before key \(code)", code: 8)
+        }
+        let current = inputID(TISCopyCurrentKeyboardInputSource().takeRetainedValue())
+        guard current == identifier else {
+            throw NSError(domain: "Input source changed to \(current) before key \(code)", code: 3)
         }
         for down in [true, false] {
             let event = CGEvent(keyboardEventSource: nil, virtualKey: code, keyDown: down)!
             event.flags = code == 7 ? [.maskCommand, .maskShift] : []
             event.postToPid(pid)
         }
-        Thread.sleep(forTimeInterval: 0.10)
+        RunLoop.current.run(until: Date().addingTimeInterval(0.10))
     }
     print(identifier)
 }

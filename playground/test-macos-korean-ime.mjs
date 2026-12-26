@@ -77,12 +77,29 @@ async function verifyInput(mode) {
       throw error;
     }
   }
-  const {stdout} = await input;
+  const {stdout} = await input.catch(async error => {
+    console.error(mode, await page.evaluate(() => ({
+      focused: document.hasFocus(),
+      lastKey: window.keys.at(-1),
+      lastComposition: window.compositions.at(-1)?.type,
+    })));
+    throw error;
+  });
   await page.waitForFunction(() => window.keys.some(key => key.type === 'keyup' && key.code === 'Space'));
   const {events, keys} = await page.evaluate(() => ({events: window.compositions, keys: window.keys}));
   console.log(mode, browser.version(), stdout.trim(), JSON.stringify(events));
   // Brave also reports isTrusted=false for compositionend in a plain contenteditable.
   // Require trusted starts, syllable updates and the physical-key state transition.
+  const letters = ['KeyG', 'KeyK', 'KeyS', 'KeyR', 'KeyM', 'KeyF'];
+  const expected = mode === 'shortcut' ? [...letters, 'KeyX', 'Space'] : [...letters, 'Space'];
+  assert.deepEqual(keys.map(key => [key.type, key.code]),
+    expected.flatMap(code => [['keydown', code], ['keyup', code]]),
+    'Unexpected or missing native key during the two-set fixture');
+  for (const key of keys) {
+    if (key.type === 'keyup' && letters.includes(key.code)) {
+      assert.ok(key.composing, 'Composition ended early at ' + key.code);
+    }
+  }
   const phases = events.filter(event => event.type !== 'compositionupdate');
   assert.deepEqual(phases.map(event => event.type),
     ['compositionstart', 'compositionend', 'compositionstart', 'compositionend']);
