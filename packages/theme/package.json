@@ -1,0 +1,17 @@
+{
+  "name": "@lexical-tufte/theme",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "license": "GPL-3.0-only",
+  "exports": {
+    "./editor.css": "./dist/editor.css",
+    "./full-page.css": "./dist/full-page.css",
+    "./embedded.css": "./dist/embedded.css"
+  },
+  "files": ["dist", "README.md", "LICENSE", "THIRD_PARTY_NOTICES.md", "licenses"],
+  "scripts": {
+    "build": "node ../../scripts/build-theme-styles.mjs",
+    "prepack": "node ../../scripts/build-theme-styles.mjs --require-et-book && node ../../scripts/prepare-package-notices.mjs"
+  }
+}

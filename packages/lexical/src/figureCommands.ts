@@ -1,5 +1,5 @@
 import {canonicalBlockType} from './blockSerialization.js';
-import {$addUpdateTag,$createTextNode,$getSelection,$isRangeSelection,$isNodeSelection,createCommand,COMMAND_PRIORITY_EDITOR,HISTORY_PUSH_TAG,type LexicalCommand,type LexicalEditor,type LexicalNode} from 'lexical';
+import {$addUpdateTag,$createTextNode,$getNodeByKey,$getSelection,$isParagraphNode,$isRangeSelection,$isNodeSelection,createCommand,COMMAND_PRIORITY_EDITOR,HISTORY_PUSH_TAG,type LexicalCommand,type LexicalEditor,type LexicalNode,type NodeKey} from 'lexical';
 import {NODE_SCHEMA,isSafeURL,isIdentifier,type Diagnostic} from '@lexical-tufte/document';
 import {SectionNode,FigureNode,CaptionNode,$createFigureNode,$createCaptionNode,type FigureWidth} from './LayoutNodes.js';
 import {InlineImageNode,$createInlineImageNode} from './InlineImageNode.js';
@@ -10,6 +10,29 @@ import {$getContainingNote} from './noteOperations.js';
 export type InsertTufteFigure={src:string;alt:string;assetId?:string;imageWidth?:number;imageHeight?:number;width?:FigureWidth;caption?:string};
 export const INSERT_TUFTE_FIGURE_COMMAND:LexicalCommand<InsertTufteFigure>=createCommand('INSERT_TUFTE_FIGURE');
 export const SET_TUFTE_FIGURE_WIDTH_COMMAND:LexicalCommand<FigureWidth>=createCommand('SET_TUFTE_FIGURE_WIDTH');
+export const MOVE_TUFTE_FIGURE_IMAGE_COMMAND=createCommand<{
+ key:NodeKey; destination:'margin'|'body';
+}>('MOVE_TUFTE_FIGURE_IMAGE');
+
+export function $canMoveTufteFigureImage(node:LexicalNode,destination:'margin'|'body'):boolean{
+ if(destination==='margin'&&node instanceof FigureNode){
+  const parent=node.getParent();
+  const previous=node.getPreviousSibling();
+  return parent instanceof SectionNode&&parent.getParent()?.getType()==='root'&&
+   $isParagraphNode(previous)&&node.getChildrenSize()===1&&
+   node.getFirstChild() instanceof InlineImageNode&&
+   !node.getFormatType()&&!node.getDirection()&&!node.getIndent();
+ }
+ if(destination==='body'&&node instanceof MarginnoteNode){
+  const parent=node.getParent();
+  const section=parent?.getParent();
+  return $isParagraphNode(parent)&&section instanceof SectionNode&&section.getParent()?.getType()==='root'&&
+   node.getChildrenSize()===1&&node.getFirstChild() instanceof InlineImageNode&&
+   !node.getFormatType()&&!node.getDirection()&&!node.getIndent();
+ }
+ return false;
+}
+
 export type InsertFigureMarginNote={noteId:string;text:string};
 export const INSERT_TUFTE_FIGURE_MARGINNOTE_COMMAND:LexicalCommand<InsertFigureMarginNote>=createCommand('INSERT_TUFTE_FIGURE_MARGINNOTE');
 export const REMOVE_TUFTE_FIGURE_MARGINNOTE_COMMAND:LexicalCommand<string>=createCommand('REMOVE_TUFTE_FIGURE_MARGINNOTE');
@@ -74,6 +97,35 @@ export function registerFigureCommands(editor:LexicalEditor,onDiagnostic?:(diagn
    if(!(figure instanceof FigureNode))return reject('INVALID_FIGURE_SELECTION','그림 안에서만 너비를 변경할 수 있습니다.');
    if(figure.getWidth()===width)return true;
    $addUpdateTag(HISTORY_PUSH_TAG);figure.setWidth(width);return true;
+  },COMMAND_PRIORITY_EDITOR),
+  editor.registerCommand(MOVE_TUFTE_FIGURE_IMAGE_COMMAND,({key,destination})=>{
+   const node=$getNodeByKey(key);
+   if(!editor.isEditable()||editor.isComposing()||!node||!$canMoveTufteFigureImage(node,destination)){
+    return reject('INVALID_FIGURE_IMAGE_PLACEMENT','Choose a single image without a caption or other note content.');
+   }
+   if(node instanceof FigureNode){
+    const previous=node.getPreviousSibling();
+    const image=node.getFirstChild();
+    if(!$isParagraphNode(previous)||!(image instanceof InlineImageNode))return true;
+    const ids=$collectNoteIds();
+    let id:string;
+    do id=crypto.randomUUID();while(ids.has(id));
+    $addUpdateTag(HISTORY_PUSH_TAG);
+    const note=$createMarginnoteNode(id).append(image);
+    previous.append(note);
+    node.remove();
+    note.selectEnd();
+   }else if(node instanceof MarginnoteNode){
+    const paragraph=node.getParent();
+    const image=node.getFirstChild();
+    if(!$isParagraphNode(paragraph)||!(image instanceof InlineImageNode))return true;
+    $addUpdateTag(HISTORY_PUSH_TAG);
+    const figure=$createFigureNode('body').append(image);
+    paragraph.insertAfter(figure);
+    node.remove();
+    figure.selectEnd();
+   }
+   return true;
   },COMMAND_PRIORITY_EDITOR),
   editor.registerCommand(INSERT_TUFTE_FIGURE_MARGINNOTE_COMMAND,payload=>{
    if(!payload||!isIdentifier(payload.noteId)||typeof payload.text!=='string'||!payload.text.trim()||payload.text.length>2000)

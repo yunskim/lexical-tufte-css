@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
 import {spawn} from 'node:child_process';
+import {createServer} from 'node:http';
 import {setTimeout} from 'node:timers/promises';
 const url=process.env.EDITOR_URL||'http://127.0.0.1:5174/';
 const server=process.env.EDITOR_URL ? null : spawn(process.execPath,['node_modules/vite/bin/vite.js','--host','127.0.0.1','--port','5174','--strictPort','--force'],{cwd:'examples/editor',stdio:'ignore'});
@@ -13,6 +14,7 @@ const browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_PATH
 import {readFileSync} from 'node:fs';
 import {renderArticle} from '../packages/render/dist/index.js';
 const doc=JSON.parse(readFileSync('fixtures/tufte/server-document.json','utf8'));
+let publicServer;
 const css=readFileSync('fixtures/tufte/upstream/tufte.css','utf8')+'\n'+readFileSync('packages/render/styles.css','utf8');
 try {
  const page=await browser.newPage();page.setDefaultTimeout(5000);
@@ -39,12 +41,27 @@ try {
   });
  }
  for(const width of [1440,761,760,759,375]){
-  const actual=await inspect(result.html,width);const reference=await inspect(`<article>${browserHTML}</article>`,width);
+  const actual=await inspect(result.html,width);
+  const reference=await inspect(`<article class="tufte-article">${browserHTML}</article>`,width);
   assert.deepEqual(actual,reference,`SSR versus browser export at ${width}`);
  }
  const second=renderArticle(doc,{idPrefix:'second'});assert.equal(second.ok,true);
  await staticPage.setViewportSize({width:375,height:1100});
- await staticPage.setContent(`<style>${css}</style>${result.html}${second.html}`);
+ const publicHTML='<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1">'+
+  '<title>Published Tufte articles</title><link href="/article.css" rel="stylesheet">'+result.html+second.html;
+ publicServer=createServer((request,response)=>{
+  const resource=request.url==='/'?['text/html; charset=utf-8',publicHTML]:
+   request.url==='/article.css'?['text/css; charset=utf-8',css]:null;
+  if(!resource){response.writeHead(404).end();return;}
+  response.writeHead(200,{'Content-Type':resource[0],'Content-Security-Policy':"script-src 'none'; style-src 'self'"}).end(resource[1]);
+ });
+ await new Promise((resolve,reject)=>{publicServer.once('error',reject);publicServer.listen(0,'127.0.0.1',resolve);});
+ const publicURL='http://127.0.0.1:'+publicServer.address().port+'/';
+ assert.equal(await (await fetch(publicURL)).text(),publicHTML);
+ await staticPage.goto(publicURL);
+ assert.deepEqual(await staticPage.locator('article').evaluateAll(articles=>articles.map(article=>article.id)),
+  ['server-fixture-article','second-article']);
+ assert.equal(await staticPage.locator('[contenteditable], [data-tufte-editor], script').count(),0);
  assert.equal(await staticPage.locator('script').count(),0);
  const firstNote=staticPage.locator('#server-fixture-article input.margin-toggle[id$="-server-note"]');
  const secondNote=staticPage.locator('#second-article input.margin-toggle[id$="-server-note"]');
@@ -61,4 +78,4 @@ try {
  assert.equal(await staticPage.locator('#server-fixture-article [data-tufte-note]').count(),0,
   'Published notes must not leak a non-upstream wrapper');
  console.log('Server/browser semantic and geometry parity: 5 widths; no-JS mobile toggles and article namespaces passed.');
-} finally {await browser.close();server?.kill();}
+} finally {await browser.close();publicServer?.close();server?.kill();}

@@ -290,116 +290,111 @@ P1 gate: 완료. 노트 편집 회귀와 SSR 출력의 실제 브라우저 비�
     - [x] P2.2.b.3 정의목록 쌍/그룹의 추가·수정·삭제·복수dt 순서/노트 보존 및 canonical 재열기·editor native/pure renderer 의미 HTML 비교. malformed/section 밖/범위·조합·note 내부 진단·무변경. [지원/제한과 실행 결과](VERIFICATION_DEFINITION_LIST_2026-10-31.ko.md): check501·package5·정의목록1440/375px 및 publication/contextual 통과. 임의 HTML import/모든 속성·별도 alias GUI는 이 수락 범위에 포함하지 않는다.
   - [ ] P2.2.c F07–F09 구분선/section footer/quote·출처/epigraph 명령과 회귀.
     - [x] P2.2.c.1 이미 구현된 생성·출처 추가 명령을 기준으로 기존 노드의 속성/내용 수정, 출처·인용 삭제, 복수 epigraph 항목 관리의 지원/거부 경계를 정한다. [명령 계약·구현 체크리스트](QUOTATION_COMMANDS_P22C.ko.md)에 범위 설계 완료; C1.a URL/삭제 명령·예제 UI 구현, check551·quotation63·UI1440/375px·package5개 통과. C1.b epigraph 내부 항목 추가/이동 구현·회귀 검증 완료. 최종 check564·집중45·UI1440/375px. C2 전체 수락은 별도 미완료.
-    - [ ] P2.2.c.2 선택 위치·동일 블록 원자성·undo/redo·JSON→발행 HTML·재열기·스크린리더 읽기 순서를 회귀 검증한다. [자동화 결과](VERIFICATION_QUOTATION_ACCESS_2026-10-31.ko.md): Tab/Shift+Tab17버튼·1440/375px·DOM 본문/출처/문헌 순서 통과. 실제 스크린리더 낭독 검증은 P6.2/P6.6에 남아 미완료.
-  - [ ] P2.2.d F01–F09 직렬화·발행 지원 경계 통합 검증. F04 전체 폰트/시각 증거는 P4와 연결.
-    - [ ] P2.2.d.1 `NODE_SCHEMA`에서 허용되는 타입/속성과 editor import/export 및 순수 renderer capability를 기능별 매트릭스로 대조한다. 구현하지 않은 속성은 침묵 변환 대신 진단·발행 차단. [F01–F09 첫18타입 대조](CAPABILITY_F01_F09_P22D.ko.md), root 방향/정렬 침묵 손실 E135 수정·check594 통과. 목록/나머지 타입 전수 대조는 미완료.
-    - [ ] P2.2.d.2 F01–F09 대표/거부 fixture에 대해 편집→JSON 저장→재열기→HTML 발행→semantic DOM 비교를 실행하고 명령별 history/IME/접근성 증거를 남긴다.
-      - [x] 대표·거부 fixture 및 실제 Lexical 저장·재열기·semantic DOM 비교 테스트 작성. `tests/p22d2-semantic-dom-browser.mjs`, `packages/lexical/test/document-bridge.test.mjs`. **이번 추가분 실행 전이며 완료 판정 아님.**
-      - [ ] 명령별 Undo/Redo: P2.2.b의 기존 list/quote/note history 회귀를 F01–F09 대표 fixture에 연결하고 JSON·발행 불변식까지 확인. 대표 fixture의 직접 노드 변경 테스트와 프로토타입의 실제 툴바 명령 테스트는 별도 경로이므로, 동일 fixture에서 실제 명령을 수행하는 통합 검증은 아직 남아 있다.
-        - [x] 대표 fixture를 실제 Lexical에 로드해 텍스트 수정 → Undo → Redo마다 canonical JSON 및 순수 renderer HTML을 대조하는 테스트 작성(`packages/lexical/test/document-bridge.test.mjs`). 목록·인용·사이드노트 **직접 노드 삽입** 후 Undo/Redo의 JSON·HTML 불변식 검사도 작성. 모두 실행 전이며 실제 편집기 **구조 명령 dispatch** 및 사용자 조작 회귀는 아직 남음.
-        - [x] 브라우저 프로토타입에서 번호 목록·인용문·사이드노트 **실제 툴바 버튼** 삽입 → Undo/Redo → canonical JSON 및 순수 renderer HTML 비교 테스트 작성(`tests/inline-span-browser.mjs`). 명령 전 접힌 선택 영역을 확인하고, 목록·인용 명령 간 정리용 Undo의 JSON·HTML 복원도 검사. 이 시나리오는 별도 구성한 문서에서 수행하므로 대표 fixture와의 단일 통합 시나리오는 미완료.
-      - [ ] IME: 기존 Chromium 조합 이벤트·조합 중 명령 거부 테스트를 대표 fixture에 연결. 실제 OS 한글 IME 검증은 P6에 남김.
-        - 연결 경로 확인: `examples/editor/src/main.tsx`의 `restore()`는 `localStorage['lexical-tufte-p1']`에서 canonical Lexical JSON을 읽고 `parseCanonicalEditorState` → `replaceEditorDocumentState`를 수행한다. 대표 fixture의 `lexicalState`를 이 키에 저장한 뒤 기존 **불러오기** 버튼을 클릭하는 방식으로 브라우저 테스트를 확장한다. 별도의 테스트 전용 로드 API는 만들지 않는다.
-        - 전제 조건(미검증): prototype editor에 등록된 노드가 F01–F09 fixture를 모두 수용하는지 확인하고, 실제 로드 후 JSON 스냅샷·발행 결과를 검증한다. `JSON·HTML 확인`은 `$generateHtmlFromNodes` 기반 편집기 보조 출력이므로 순수 `renderArticle` 발행 결과와 혼동하지 않는다.
-        - [x] IME 단계 테스트 작성(실행 전): fixture 로드 → 본문 텍스트 선택 → CDP 조합 시작 → 조합 중 **다음 섹션 추가** 명령 실행 후 DOM 섹션 수 불변 → 조합 취소 → canonical JSON 및 순수 renderer HTML·진단 불변(`tests/inline-span-browser.mjs`). 기존 여러 섹션·인라인 노드 IME 검사는 별도 회귀로 유지한다. 실제 OS 한글 IME는 P6.
-      - [x] 접근성 자동검사 코드 작성(실행 전): label.control/checkbox 연결, 문서 전체 note ID 유일성, note payload 인접성, 목록·인용 semantic DOM, Space 키 down/up·포커스 유지·체크 상태 복원을 대표 fixture에서 검사. 실제 브라우저 통과 판정과 스크린리더 사용성 검증은 미완료이며 후자는 P6.
-      - [ ] 실행 게이트: `pnpm test:p22d2-dom`, 관련 document/lexical/render 단위 회귀를 모아서 실행한 후 실패 수정 및 증거 기록.
-        - 일괄 실행 순서(현재 **미실행**): `pnpm build` → `pnpm --filter @lexical-tufte/lexical test` → `node tests/p22d2-semantic-dom-browser.mjs` → `node tests/inline-span-browser.mjs` → `pnpm test:browser`. 빌드가 포함된 독립 명령 `pnpm test:p22d2-dom`도 제공되므로 빌드 중복 실행은 피한다.
+    - [ ] P2.2.c.2 선택 위치·동일 블록 원자성·undo/redo·JSON→발행 HTML·재열기·스크린리더 읽기 순서를 회귀 검증한다. [자동화 결과](VERIFICATION_QUOTATION_ACCESS_2026-10-31.ko.md): Tab/Shift+Tab17버튼·1440/375px·DOM 본문/출처/문헌 순서 통과. 현재 브랜치의 Brave 인용 UI와 의미 DOM 회귀를 다시 확인했다. 실제 스크린리더 낭독 검증은 보류다.
+  - [x] P2.2.d F01–F09 직렬화·발행 지원 경계의 자동 검증. F04 기기별 폰트·시각 수락은 P4/P6에서 관리한다.
+    - [x] P2.2.d.1 [저장·발행 필드 대조](CAPABILITY_F01_F09_P22D.ko.md). `NODE_SCHEMA` 35타입과 필드 전수 대조 및 누락·중복 자동 검사 통과. root 방향·정렬(E135/M125), 코드 내부 인라인 서식(E178/M159)은 정확한 경로의 진단과 함께 발행을 차단한다. `pnpm build` 및 `pnpm test` 650개 통과.
+    - [x] P2.2.d.2 F01–F09 대표/거부 fixture에 대해 편집→JSON 저장→재열기→HTML 발행→semantic DOM 비교를 실행하고 명령별 history/IME/접근성 증거를 남긴다.
+      - [x] 대표·거부 fixture의 Lexical 저장·재열기, 순수 renderer semantic DOM 및 실패 시 원본 보존을 Brave와 단위 테스트에서 확인했다. `tests/p22d2-semantic-dom-browser.mjs`, `packages/lexical/test/document-bridge.test.mjs`.
+      - [x] 대표 fixture를 실제 프로토타입에서 열고 번호 목록·인용문·사이드노트 툴바 명령을 적용했다. 1440/375px의 명령별 Undo/Redo에서 canonical JSON 및 순수 renderer HTML 복원을 검증했다. `tests/inline-span-browser.mjs`.
+      - [x] 같은 fixture에서 Brave CDP 조합 중 구조 명령이 차단되고 조합 취소 후 JSON·발행 HTML·진단이 유지됨을 1440/375px에서 검증했다. 실제 OS 한글 IME는 P6에 남긴다.
+      - [x] 발행 DOM의 label.control/checkbox 연결, note ID 유일성, 노트 본문 인접성, 목록·인용 순서 및 Space 토글·포커스를 Brave에서 확인했다. 실제 보조기술 사용성은 P6에서 관리한다.
+      - [x] 실행 게이트. `pnpm build`, `pnpm typecheck`, `pnpm test` 650개, `pnpm test:browser` 34개 스크립트 및 대표 semantic DOM 별도 실행 통과. [세부 기록](PROGRESS.md).
         - 수락 기준: 대표 fixture JSON 저장/재열기·semantic DOM 동등성, 목록 시작 번호·인용 cite, 노트 ID/label.control/Space 키, 거부 fixture 로드·발행 실패 및 기존 문서 불변성, History의 실패 유지/정상 교체 초기화, IME 취소 후 JSON·HTML 보존.
         - 실패 분류: fixture 자체 schema 부적합 / Lexical 직렬화·history / renderer 의미 구조 / Chromium 키보드·IME / 기존 회귀. 실패를 기록하고 수정한 뒤 해당 범위 재실행; 실행 전에는 완료 체크하지 않는다.
         - 범위 제한: Chromium의 CDP 조합 이벤트는 실제 OS 한국어 IME·스크린리더 검증을 대체하지 않는다(P6).
-  - [ ] P2.2.e 공식 Tufte CSS 1.9.0 고정 예제 `index.html`의 의미 있는 DOM 요소·부모/자식·순서·CSS direct-child 관계를 전수 대조한다. `fixtures/tufte/inventory.json`의 selector 목록과 별개로 예제 DOM → F01–F22 → 문서 schema → Lexical node/command → 순수 renderer HTML의 대응표와 대표/거부 fixture를 작성한다. 한 논리 노드가 여러 HTML 요소로 출력되는 note처럼 1:n 관계를 명시하고, 비지원·의도적 차이는 진단/ADR에 남긴다. **P2.2의 기능별 수락 전에 대응표의 관련 행을 먼저 확인한다.**
-- [ ] P2.3 F10–F19 노트·그림·표·코드·embed 구현.
-  - [ ] P2.3.a 노트 F10–F12: note 종류 전환/텍스트·이미지 편집/삭제/이동, anchor/ID 일체성, copy/paste/undo/redo, 복수 article 번호와 모바일 fallback.
-  - [ ] P2.3.b 그림·ImageQuilts F13/F14/F19: src/alt/caption/asset ID 수정 및 body/fullwidth/여백 변환, 자산 유실·삭제 시 진단, schema 유효성 보존.
-  - [ ] P2.3.c 표/전체 폭 F15/F16: 셀·헤더·행/열 편집, 스크롤/폭 전환, 병합 거부와 접근 가능한 설명, 좁은 화면 overflow.
-  - [ ] P2.3.d 코드/embed F17/F18: code block·language·fullwidth·공백/탭 및 embed의 provider allowlist/title/aspect ratio/서식 편집. 외부 HTML/sanitization 정책과 통합.
-  - [ ] P2.3.e 각 F10–F19 기능은 문서 schema·Lexical 편집·순수 JSON→HTML 렌더링을 한 단위로 구현한다. 편집만 가능한 상태를 기능 완료로 판정하지 않는다. CSS의 direct-child 관계와 note/asset ID를 보존하는 HTML fixture를 기능별로 준비하고, 실행 검증은 사용자 요청에 따라 묶어서 수행한다.
-- [ ] P2.4 JSON 및 HTML import/export, 지원 subset 명시, 손실 진단과 unknown-node 발행 차단.
-  - [ ] P2.4.0 importer 범위를 단계화한다: (1) 고정 공식 Tufte 예제의 지원 구조, (2) 본 라이브러리 발행 HTML의 역변환, (3) 제3자 Tufte 스타일 HTML. 1·2를 우선하며 범용 HTML 수용을 목표로 하지 않는다. 지원되지 않는 구조는 위치 있는 진단으로 거부하고 침묵 손실을 금지한다.
-  - [ ] P2.4.a 문서 정본(JSON)을 유지하고 외부 Tufte HTML importer의 허용 태그/속성/URL·노트 인접 DOM 계약을 고정한다. 비지원 요소는 삭제하지 않고 위치 있는 진단과 중단/명시적 손실 선택을 제공한다.
-  - [ ] P2.4.b renderer(순수 JSON→HTML), Lexical exportDOM(편집 보조), preview(발행 출력) 간 의미 차이를 fixture로 검사한다. 발행 정본으로 exportDOM을 사용하지 않는다.
-- [ ] P2.5 schema migration fixture, malformed 입력·ID 충돌·참조 오류 검증.
-  - [ ] P2.5.a schemaVersion·stored format·Lexical 노드 버전을 분리해 지원 버전별 명시적 migration과 실패 시 원본 복원/백업을 검증한다.
-  - [ ] P2.5.b duplicate note/asset ID·깨진 참조·URL·unknown fields·깊이/크기 상한·취소/부분 저장 입력을 검증한다.
+  - [x] P2.2.e [공식 Tufte CSS 1.9.0 DOM·F01–F22 대응표](UPSTREAM_DOM_PARITY_P22E.ko.md), 대표·거부 fixture와 [노트 앵커 결정](ADR_NEWTHOUGHT_NOTE_ANCHOR.ko.md). 9섹션·60블록·7노트의 의미 DOM, 실제 편집/JSON 재열기/발행 및 레거시 embed 거부 검증 완료. 문서화한 원본 보정으로 6개 폭의 iframe 바깥 RGBA 일치. P4/P6의 기기·테마·외부 재생은 별도 수락.
+- [x] P2.3 F10–F19 노트·그림·표·코드·embed 구현 및 로컬 통합 검증. 실제 기기·운영 공급자·보조기술은 F별 수락표에서 관리한다.
+  - [x] P2.3.a 노트 F10–F12 구현과 자동 검증. 종류 전환·텍스트/이미지 편집·삭제·이동, anchor/ID, copy/paste·Undo/Redo, 복수 article 번호 및 모바일 CSS fallback. `SET_TUFTE_NOTE_KIND_COMMAND` 및 `playground/test-document-roundtrip.mjs` 참조. F 단위의 실제 기기·IME·클립보드 수락은 별도 유지.
+  - [x] P2.3.b 그림·ImageQuilt의 로컬 구현과 자동 검증. URL·대체 텍스트·캡션·로컬 asset ID와 폭/여백, 누락·삭제 진단 및 JSON/발행 보존. E186/M167과 `playground/test-responsive-publication.mjs` 참조. 외부 공급자 ImageQuilt 원본 치수 및 운영 호스트는 별도 수락.
+  - [x] P2.3.c 표/전체 폭 F15/F16의 구현과 자동 검증. 셀·헤더·행/열·폭 편집과 병합 거부, 접근 가능한 캡션 및 스크롤 영역의 이름, 좁은 화면 overflow. E187/M168과 `playground/test-layout-roundtrip.mjs` 참조. 실기기·보조기술 수락은 P6.
+  - [x] P2.3.d 코드·영상 F17/F18과 [외부 HTML 조각 변환 정책](HTML_MEDIA_FRAGMENT_P23D.ko.md). 코드 공백·언어·강조 토큰, 두 영상 구조·비율·URL 정책을 유지하는 JSON 저장·재열기, 발행·재가져오기와 미지원 구조 차단을 검증했다. E189–E190/M170–M171. 전체 HTML 문서 변환은 P2.4, 실제 공급자 재생은 P6에서 별도 수락.
+  - [x] P2.3.e [F10–F19 통합 회귀 매트릭스](MEDIA_ROUNDTRIP_P23E.ko.md). `pnpm test:p23e`로 빌드 뒤 실제 편집·JSON 보존·순수 발행, 직계 DOM, note/asset 경계를 WebKit과 Brave에서 검증했다. E191/M172.
+- [x] P2.4 JSON 및 단일 Tufte HTML 문서 import/export, 지원 범위 명시, 손실 진단과 unknown-node 발행 차단.
+  - [x] P2.4.0 [HTML 문서 가져오기 단계와 수락 기준](HTML_DOCUMENT_IMPORT_P24.ko.md). 고정 공식 문서 → 프로젝트 발행 HTML → 제3자 Tufte 문서 순서와 무변경 거부·정본 메타데이터의 경계를 문서화했다. 전체 문서 가져오기 진입점과 검증은 P2.4.a에 연결한다.
+  - [x] P2.4.a Playground **Open HTML Document** 및 `@lexical-tufte/document/html-document`. 단일 공식 예제(활성 iframe 정책 적용본)·프로젝트 발행·제3자 Tufte article을 정본 JSON으로 변환하고, 손실 가능 입력은 위치 진단과 함께 무변경 거부한다. WebKit·Brave에서 편집·저장·재열기·발행, 5개 폭과 키보드를 검증했다. [지원 범위와 검증](HTML_DOCUMENT_IMPORT_P24.ko.md), E192–E195/M173–M176.
+  - [x] P2.4.b 발행에는 순수 renderer를 사용한다. Lexical 보조 HTML과 순수 발행의 코드·영상·표·노트 구조, 프로젝트 미리보기와 다운로드 합본의 의미 DOM을 관련 fixture로 검증했다. 미리보기의 로컬 링크만 샌드박스 주소를 사용한다. [P2.3.e 검증표](MEDIA_ROUNDTRIP_P23E.ko.md), E191/M172.
+- [x] P2.5 schema migration fixture, malformed 입력·ID 충돌·참조 오류와 저장·복원 검증.
+  - [x] P2.5.a [저장 스키마·Lexical 형식·노드 버전의 마이그레이션과 복원](DOCUMENT_SCHEMA_V1.ko.md#p25a-저장-형식과-복원). v1 구형 노트와 v2 format 1의 파일 열기·저장·미리보기, 버전별 거부와 원본·이력 보존을 WebKit·Brave에서 확인했다. SQLite 백업 복원과 잘못된 버전·경합의 무변경을 검증했다. E036/E196/E197·M033/M177/M178.
+  - [x] P2.5.b [비정상 입력과 부분 저장](DOCUMENT_SCHEMA_V1.ko.md#p25b-잘못된-입력과-부분-저장). 중복 노트·자산 ID, 깨진 자산 참조, URL·속성, 깊이·개수·크기 경계에 대한 정상/거부 fixture를 확인했다. WebKit·Brave에서 잘린 JSON·잘못된 UTF-8·파일 선택 취소 뒤 원본·이력 보존을 검증했고, 파일 백업 오류 주입과 한도 검사를 통과했다. E036/E198–E201·M033/M179–M182.
 
 P2 gate: F01–F19의 데이터 보존 및 구조 검증 통과. 편집·시각 증거 전에는 F표를 완료 처리하지 않는다.
 
 ### P3 — 편집기 (P2 이후)
 
-- [ ] P3.1 toolbar/삽입 메뉴/노트·그림 속성 패널, 전체 기능 discoverability.
-- [ ] P3.1.a 아이콘·툴팁·단축키 명령 레지스트리를 정의하고 툴바·삽입 메뉴·컨텍스트 UI에서 공유한다. Windows/Linux/macOS 키 충돌 및 접근성 이름을 검증한다.
-- [ ] P3.1.b 텍스트 선택 영역에 Floating Toolbar를 제공한다. 굵게·기울임·밑줄·링크·코드·강조·Sidenote/Marginnote 삽입을 문맥에 맞게 노출한다. 비어 있거나 접힌 선택, 주석 내부, IME 조합 중에는 적절히 숨기거나 제한한다.
-- [ ] P3.1.c 블록 컨텍스트 메뉴를 제공한다. 문단·제목·인용문·목록·그림·주석의 종류와 스키마에 따라 가능한 변환·편집 명령만 표시한다. 지원하지 않는 변환은 숨기거나 사유를 알리고 원본 내용을 보존한다.
-- [ ] P3.1.d 선택 영역 보존, 포커스 복귀, 키보드 열기/닫기(Escape), 스크린리더, 툴바 위치·화면 가장자리, 모바일 터치·IME 및 undo/redo를 회귀 검증한다. 우클릭 메뉴와 선택 영역 툴바의 동작을 구분한다.
-- [ ] P3.1.e `examples/editor`에 집중된 액션/선택/노트 도구·상태를 `packages/editor-react` 재사용 가능한 컴포넌트와 hook/API로 이동한다. 호스트 props(`value/onChange/onError/assetAdapter/readonly`), lifecycle/unmount·초안 교체·여러 편집기 독립성, accessibility contract를 공개 예제로 검증한다. 예제는 소비자여야 하며 역의존 금지.
-- [ ] P3.1.f 편집 툴바는 핵심 서식만 기본 노출, 삽입 메뉴·문맥 메뉴·figure/note 속성 패널로 작업을 분산한다. 섹션·목록·주석·그림·인용·코드를 발견/생성/수정하는 작업 경로를 1개 문서 showcase에서 모두 실연한다. 기존 테스트의 역할·이름 변경은 접근성 계약과 함께 명시적으로 이관한다.
-- [ ] P3.1.g **Notion-like 블록 편집 UX** ([추적 이슈 #10](https://github.com/yunskim/lexical-tufte-css/issues/10)): 블록 단위 조작을 기존 Lexical/Tufte 문서 스키마 위의 UI·command 계층으로 구현한다. 특정 제품 UI를 그대로 복제하지 않으며 새 범용 block AST를 문서 정본으로 추가하지 않는다.
-  - [ ] P3.1.g.1 블록 의미·액션 수락 조건 정의: `root → tufte-section → 허용 block`을 유지하고 paragraph/heading/quote/list/definition-list/figure/table/code/embed/fullwidth/footer/hr의 지원 명령 매트릭스를 작성한다. **노트는 독립 이동 블록이 아니라 본문 inline anchor와 payload의 단위**다. figure의 caption/여백 주석, 목록의 listitem/dt/dd는 부모와 함께 관리한다.
-  - [ ] P3.1.g.2 커서가 있는 블록 옆에 더하기(+) 삽입·블록 조작 핸들(드래그 이동 자체는 3차)을 노출하고, `/` 슬래시 메뉴(검색/유형별 삽입: 문단·h2/h3·목록·정의목록·인용·구분선·그림·코드 등)를 제공한다. IME 조합·노트 입력·코드 입력에서는 슬래시 진입/단축키를 가로채지 않는다. 명령 실행 시 입력한 트리거의 처리와 Escape 취소 시 리터럴 `/` 보존·커서 복구를 명시하며, 기존 `INSERT_*/SET_*` 명령과 action registry를 재사용한다.
-  - [ ] P3.1.g.3 블록 선택·위/아래 이동·복제·삭제·유형 전환을 command로 분리한다. 마우스 드래그와 키보드 동등 경로(블록 선택, 위/아래 이동, 메뉴 호출)를 모두 제공한다. section 경계의 이동은 명시적 목적지/스키마 검사 뒤 허용하거나 진단하며, root·section 자체의 재정렬과 자식 블록 이동을 구분한다.
-  - [ ] P3.1.g.4 목록·정의목록·표·figure·epigraph·fullwidth 같은 **복합 블록**의 내부 항목 선택/이동과 상위 블록 이동을 구분한다. 구조를 임의 div로 감싸거나 section 밖으로 노드를 빼내지 않는다. 미지원 drag/drop·다중 블록 변환/중첩은 원문을 유지하고 이유를 알린다.
-  - [ ] P3.1.g.5 블록 복제/붙여넣기에서 note ID·내부 참조를 필요 시 재발급/재연결하고 자산 참조는 보존한다. drag/drop 전후 caret/selection·focus·history(한 번에 undo/redo)·자동저장 상태를 일치시킨다. 블록 외부 drop, 조합 중 drop, 스키마 불허 대상, 취소(Escape)는 무변경.
-  - [ ] P3.1.g.6 모바일 터치에서 핸들·삽입 메뉴·블록 이동을 키보드/마우스와 기능적으로 동등하게 제공하고 screen reader용 블록 종류/위치·이동 결과를 알린다. 손잡이 hover에만 의존하지 않고 touch/assistive 기술로 발견 가능해야 한다.
-  - [ ] P3.1.g.7 적용 순서: **1차** 핸들 표시·삽입/슬래시 메뉴·블록 유형 전환 → **2차** 키보드 이동·삭제·복제/undo → **3차** 실제 포인터 드래그·섹션 간 이동 → **4차** 복합 블록/모바일·접근성 확대. 각 차수마다 최소 반례와 JSON 저장→재열기→발행 HTML 동등성 증거를 남긴다. P2 명령·스키마 gate 및 P3.1.e 재사용 컴포넌트 경계를 먼저 확보한다.
-- [ ] P3.2 키보드·focus·selection·clipboard·undo/redo·한국어 IME·모바일 터치.
-- [ ] P3.3 동일 렌더러로 preview, draft 복구·dirty state·오류 표시.
-  - [ ] P3.3.a `renderArticle` 정본 결과를 독립 sandbox/격리 스타일의 preview로 보여 주고 발행 실패 진단을 위치·원인과 연결한다. JSON/HTML 텍스트 표시를 실제 미리보기로 오인하지 않는다.
-  - [ ] P3.3.b 로컬 복구본 목록·선택적 복원·복원 전 diff/확인, dirty/saving/saved/error/conflict 표시와 navigate-away 보호, 비공개 draft 및 최종 공개 snapshot 분리를 검증한다.
-- [ ] P3.4 assets 업로드/진행/취소/실패 재시도, alt/caption, 본문/여백/전체 폭 전환.
-  - [ ] P3.4.a `AssetStore` 어댑터와 브라우저 임시 blob/외부 URL/저장 asset ID의 소유권·중복 제거·미참조 회수 기준을 명시한다. 업로드 실패 시 공개본 참조 보호, 취소 후 복구·재시도를 검증한다.
-  - [ ] P3.4.b 파일 MIME 매직바이트·크기 제한·SVG 정책·alt 필수/장식 이미지·캡션 수정/삭제를 테스트하고 외부 URL과 호스트 인증 경계를 유지한다.
-- [ ] P3.5 노트의 모바일 작성 UI는 항상 접근 가능하게 제공; 독자용 접힘 상태와 구분.
+- [ ] P3.1 toolbar/삽입 메뉴/노트·그림 속성 패널, 전체 기능 discoverability. 로컬 UI와 패키지 소비자 검증 완료. P3.1.g의 실제 환경 수락을 연결한다.
+- [x] P3.1.a 아이콘·툴팁·단축키 명령 레지스트리를 툴바·+ 삽입·컨텍스트 UI에서 공유한다. Mac의 WebKit·Brave에서 macOS/Windows/Linux 플랫폼 키 분기, 접근성 이름·키 안내와 미지원 키 미처리를 검사했다. Windows/Linux 데스크톱 실장비 검증은 P6 범위다. [실행 기록](PROGRESS.md), E203–E205/M184–M186.
+  - [x] P3.1.a.1 메뉴 아이콘과 macOS·Windows 단축키 표시. **Document Elements**, **Formatting & Layout**, **Editing** 버튼과 우클릭 그룹·명령에 아이콘을 표시하고, 펼친 메뉴의 해당 항목과 툴팁에 운영체제별 키를 표시한다. Bold는 macOS `⌘B`, Windows `Ctrl+B`이며 Redo는 macOS `⌘⇧Z`, Windows `Ctrl+Y / Ctrl+Shift+Z`다. Mac의 WebKit·Brave에서 키 표시와 실제 편집·Undo/Redo, 375px 메뉴 경계를 확인했다. Windows 키 설정은 Mac에서 에뮬레이션했다. [검증 기록](PROGRESS.md#2026-12-13-메뉴-아이콘과-플랫폼별-단축키-표시), E206/M187.
+- [x] P3.1.b 텍스트 선택 플로팅 툴바. 한 블록을 선택해 굵게·기울임·밑줄·링크·인라인 코드·강조 및 지원 위치의 Sidenote/Margin Note를 사용한다. 노트는 선택 범위 끝에 추가하고, 제목·부제목은 인라인 코드만 표시한다. 1440/375px WebKit·Brave에서 노트 안·코드 블록·공백·접힌 선택·합성 조합의 제한, 키보드와 JSON·HTML 왕복을 확인했다. [작업 기록](PROGRESS.md), E207–E209/M188–M190.
+- [x] P3.1.c 블록 컨텍스트 메뉴를 제공한다. 문단·제목·인용문·목록·그림·주석의 종류와 스키마에 따라 가능한 변환·편집 명령만 표시한다. 지원하지 않는 변환은 숨기거나 사유를 알리고 원본 내용을 보존한다. 앵커가 있는 제목·별도 문단 서식의 손실을 차단했다. [작업 기록](PROGRESS.md), E210/M191.
+- [x] P3.1.d 선택 영역 보존, 포커스 복귀, 키보드 열기/닫기(Escape), 스크린리더, 툴바 위치·화면 가장자리, 모바일 터치·IME 및 undo/redo를 회귀 검증한다. 우클릭 메뉴와 선택 영역 툴바의 동작을 구분한다. 접근성 트리와 입력 경로를 자동 검사했으며 VoiceOver는 사용자 지시에 따라 생략했다.
+- [x] P3.1.e `examples/editor`에 집중된 액션/선택/노트 도구·상태를 `packages/editor-react` 재사용 가능한 컴포넌트와 hook/API로 이동한다. 호스트 props(`value/onChange/onError/assetAdapter/readonly`), lifecycle/unmount·초안 교체·여러 편집기 독립성, accessibility contract를 공개 예제로 검증한다. 예제는 소비자여야 하며 역의존 금지.
+- [x] P3.1.f 편집 툴바는 핵심 서식만 기본 노출, 삽입 메뉴·문맥 메뉴·figure/note 속성 패널로 작업을 분산한다. 섹션·목록·주석·그림·인용·코드를 발견/생성/수정하는 작업 경로를 1개 문서 showcase에서 모두 실연한다. 기존 테스트의 역할·이름 변경은 접근성 계약과 함께 명시적으로 이관한다.
+- [ ] P3.1.g **Notion-like 블록 편집 UX** ([추적 이슈 #10](https://github.com/yunskim/lexical-tufte-css/issues/10)): 블록 단위 조작을 기존 Lexical/Tufte 문서 스키마 위의 UI·command 계층으로 구현한다. 특정 제품 UI를 그대로 복제하지 않으며 새 범용 block AST를 문서 정본으로 추가하지 않는다. 네 차수의 로컬 수락은 통과했으며 P6.6/P6.8 실제 입력 환경을 전체 수락 조건으로 유지한다.
+  - [x] P3.1.g.1 [블록 의미·액션 수락표](EDITOR_BLOCK_ACTIONS.ko.md)를 작성했다. 기준은 `root → tufte-section → 허용 block`을 유지하고 paragraph/heading/quote/list/definition-list/figure/table/code/embed/fullwidth/footer/hr의 지원 명령 매트릭스를 작성한다. **노트는 독립 이동 블록이 아니라 본문 inline anchor와 payload의 단위**다. figure의 caption/여백 주석, 목록의 listitem/dt/dd는 부모와 함께 관리한다.
+  - [x] P3.1.g.2 커서가 있는 블록 옆에 더하기(+) 삽입·블록 조작 핸들(드래그 이동 자체는 3차)을 노출하고, `/` 슬래시 메뉴(검색/유형별 삽입: 문단·h2/h3·목록·정의목록·인용·구분선·그림·코드 등)를 제공한다. IME 조합·노트 입력·코드 입력에서는 슬래시 진입/단축키를 가로채지 않는다. 명령 실행 시 입력한 트리거의 처리와 Escape 취소 시 리터럴 `/` 보존·커서 복구를 명시하며, 기존 `INSERT_*/SET_*` 명령과 action registry를 재사용한다. 1440/375px에서 슬래시 검색·리터럴 취소·삽입 확정과 모바일 터치 삽입을 확인했다.
+  - [x] P3.1.g.3 블록 선택·위/아래 이동·복제·삭제·유형 전환을 command로 분리한다. 마우스 드래그와 키보드 동등 경로(블록 선택, 위/아래 이동, 메뉴 호출)를 모두 제공한다. section 경계의 이동은 명시적 목적지/스키마 검사 뒤 허용하거나 진단하며, root·section 자체의 재정렬과 자식 블록 이동을 구분한다. 공용 블록 명령과 영문 컨텍스트 메뉴를 연결했다. 키보드·포인터·터치와 Undo/Redo를 검사했다.
+  - [x] P3.1.g.4 목록·정의목록·표·figure·epigraph·fullwidth 같은 **복합 블록**의 내부 항목 선택/이동과 상위 블록 이동을 구분한다. 구조를 임의 div로 감싸거나 section 밖으로 노드를 빼내지 않는다. 미지원 drag/drop·다중 블록 변환/중첩은 원문을 유지하고 이유를 알린다. 상위 블록과 내부 편집을 구분하고 다중 블록 선택의 변환을 차단했다. Alt 드롭과 불허 드롭의 무변경을 검사했다.
+  - [x] P3.1.g.5 블록 복제/붙여넣기에서 note ID·내부 참조를 필요 시 재발급/재연결하고 자산 참조는 보존한다. drag/drop 전후 caret/selection·focus·history(한 번에 undo/redo)·자동저장 상태를 일치시킨다. 블록 외부 drop, 조합 중 drop, 스키마 불허 대상, 취소(Escape)는 무변경. 노트·제목 앵커·링크와 문서 자산의 복제/붙여넣기, 드래그 이력 및 JSON·HTML을 검증했다.
+  - [x] P3.1.g.6 모바일 터치에서 핸들·삽입 메뉴·블록 이동을 키보드/마우스와 기능적으로 동등하게 제공하고 screen reader용 블록 종류/위치·이동 결과를 알린다. 손잡이 hover에만 의존하지 않고 touch/assistive 기술로 발견 가능해야 한다. 375px의 터치 메뉴와 라이브 발표용 DOM을 검사했다. 실기기와 실제 보조기술 수락은 P6.6/P6.8의 별도 검증이다.
+  - [x] P3.1.g.7 적용 순서: **1차** 핸들 표시·삽입/슬래시 메뉴·블록 유형 전환 → **2차** 키보드 이동·삭제·복제/undo → **3차** 실제 포인터 드래그·섹션 간 이동 → **4차** 복합 블록/모바일·접근성 확대. 각 차수마다 최소 반례와 JSON 저장→재열기→발행 HTML 동등성 증거를 남긴다. P2 명령·스키마 gate 및 P3.1.e 재사용 컴포넌트 경계를 먼저 확보한다. 네 차수의 대표 경로에서 JSON 저장·재열기·발행 바이트를 비교했다. [수락표](EDITOR_BLOCK_ACTIONS.ko.md).
+- [ ] P3.2 키보드·focus·selection·clipboard·undo/redo·한국어 IME·모바일 터치. 로컬 키보드·선택·클립보드·Undo/Redo·터치와 합성 조합 검증을 통과했다. 실제 한국어 IME와 모바일 실기기 수락은 P6.6에 남겼다.
+- [x] P3.3 동일 렌더러로 preview, draft 복구·dirty state·오류 표시. 격리 미리보기와 브라우저의 로컬 초안 복구를 검증했다.
+  - [x] P3.3.a `renderArticle` 정본 결과를 독립 sandbox/격리 스타일의 preview로 보여 주고 발행 실패 진단을 위치·원인과 연결한다. JSON/HTML 텍스트 표시를 실제 미리보기로 오인하지 않는다. 공용 렌더러의 샌드박스 미리보기, 합본 HTML 동등성 및 실패 진단을 확인했다.
+  - [x] P3.3.b 로컬 복구본 목록·선택적 복원·복원 전 diff/확인, dirty/saving/saved/error/conflict 표시와 navigate-away 보호, 비공개 draft 및 최종 공개 snapshot 분리를 검증한다. 로컬 복구본과 변경 경로, 두 JSON 비교, 확인·저장·저장 실패·나가기 보호를 브라우저에서 검사했다.
+- [x] P3.4 assets 업로드/진행/취소/실패 재시도, alt/caption, 본문/여백/전체 폭 전환. 로컬 개발 서버에서 저장·취소·재시도·너비 전환을 확인했다. 운영 저장소 이관과 권한 검증은 P5/P6 범위다.
+  - [x] P3.4.a `AssetStore` 어댑터와 브라우저 임시 blob/외부 URL/저장 asset ID의 소유권·중복 제거·미참조 회수 기준을 명시한다. 업로드 실패 시 공개본 참조 보호, 취소 후 복구·재시도를 검증한다. [개발용 AssetStore와 보존 계약](../playground/README.ko.md#그림-업로드와-자산-보존)을 적용했다.
+  - [x] P3.4.b 파일 MIME 매직바이트·크기 제한·SVG 정책·alt 필수/장식 이미지·캡션 수정/삭제를 테스트하고 외부 URL과 호스트 인증 경계를 유지한다. 실제 파일과 거부 fixture로 10 MiB·MIME·매직바이트·SVG·Alt text·장식·캡션과 origin 경계를 검증했다.
+- [x] P3.5 노트의 모바일 작성 UI는 항상 접근 가능하게 제공; 독자용 접힘 상태와 구분. 375px에서 터치로 두 노트를 직접 편집하고 JSON·HTML 왕복과 독자의 접힘을 확인했다.
 
 P3 gate: 예제 글의 모든 F기능을 HTML 직접 편집 없이 생성·수정·재열기 가능. **P3.1.g 블록 편집은 별도 단계별 gate로 판정**하며, Tufte section/inline note의 무손실 보존·명령/스크린리더·모바일 등 누락된 입력 경로가 있으면 'Notion-like 전체 지원'이라고 표시하지 않는다.
 
 ### P4 — 발행 렌더러와 전체 호환성 (P2/P3 이후)
 
-- [ ] P4.1 Node 서버/정적 renderer, deterministic ID·HTML, JS 없는 공개 글.
-- [ ] P4.2 원본 CSS 전체 페이지 모드와 scoped embedded 모드를 분리 검증; 전역 body 스타일이 관리자 UI를 바꾸지 않게 함.
-- [ ] P4.3 F01–F22 fixture와 공식 baseline 비교, 의도적 차이는 ADR에 명시.
-- [ ] P4.3.a 고정 upstream 예제와 발행 결과를 대표 뷰포트(1440/761/760/759/375px)에서 비교한다. DOM 의미·CSS direct-child 구조·폰트 로딩 상태·노트 위치·표/그림 폭을 분리 기록하고, 의도적 차이는 ADR에 남긴다. P2 단계에서도 기능별 구조/시각 fixture를 준비하되 전체 시각 수락은 P4에서 수행한다.
-- [ ] P4.4 CSS 기본 토글 외에 키보드/스크린리더 가능한 progressive enhancement 결정; JS 없어도 내용 접근 fallback 제공.
-- [ ] P4.5 dark/한글 본명조·본고딕 및 fallback/장문·연속 노트/여러 article/좁은 화면 overflow 검증.
-- [ ] P4.6 `packages/theme`를 편집기 DOM·출판 scoped/full-page 2모드에서 재사용할 수 있게 분리한다. 폰트 subset coverage·ET Book 우선순위·font-display·license·패키지 자산 base URL·CSP/no-JS 및 CSS 충돌을 확인한다.
+- [x] P4.1 Node 서버/정적 renderer, deterministic ID·HTML, JS 없는 공개 글. Node 공개 스냅샷과 정적 HTML을 바이트 단위로 대조하고, 실제 HTTP에서 JS를 끈 5개 폭의 글과 노트 격리를 검증했다.
+- [x] P4.2 원본 CSS 전체 페이지 모드와 scoped embedded 모드를 분리 검증; 전역 body 스타일이 관리자 UI를 바꾸지 않게 함. 테마의 전체 페이지/삽입형 CSS를 분리했다. 삽입형은 호스트 CSS에 영향을 주지 않고 컨테이너 폭에 반응한다.
+- [x] P4.3 F01–F22 fixture와 공식 baseline 비교, 의도적 차이는 ADR에 명시. 공식 9개 섹션 및 F01–F22 로컬 fixture 검증과 [의도적 차이 기록](ADR_PUBLICATION_THEME_P4.ko.md)을 완료했다.
+- [x] P4.3.a 고정 upstream 예제와 발행 결과를 대표 뷰포트(1440/761/760/759/375px)에서 비교한다. DOM 의미·CSS direct-child 구조·폰트 로딩 상태·노트 위치·표/그림 폭을 분리 기록하고, 의도적 차이는 ADR에 남긴다. P2 단계에서도 기능별 구조/시각 fixture를 준비하되 전체 시각 수락은 P4에서 수행한다. 6개 폭의 DOM·레이아웃과 ET Book을 대조했고, 검증된 영상 영역 밖 픽셀 차이는 0이었다.
+- [x] P4.4 CSS 기본 토글 외에 키보드/스크린리더 가능한 progressive enhancement 결정; JS 없어도 내용 접근 fallback 제공. 넓은 폭에서 불필요한 탭 지점을 없앴다. 760px 이하에서 접근 가능한 이름·포커스 표시·Space와 스타일 없는 읽기를 Brave·WebKit에서 검사했다.
+- [x] P4.5 dark/한글 본명조·본고딕 및 fallback/장문·연속 노트/여러 article/좁은 화면 overflow 검증. 합본·장문·연속 노트·가로 넘침, 밝은/어두운 테마와 한글 WOFF2 로딩·실패 시 대체 및 ET Book을 검사했다.
+- [x] P4.6 `packages/theme`를 편집기 DOM·출판 scoped/full-page 2모드에서 재사용할 수 있게 분리한다. 폰트 subset coverage·ET Book 우선순위·font-display·license·패키지 자산 base URL·CSP/no-JS 및 CSS 충돌을 확인한다. [@lexical-tufte/theme](../packages/theme/README.md)에 세 CSS 진입점과 검증된 폰트·라이선스를 패키징했다. Playground 편집 표면이 공유 테마를 사용한다.
 
-P4 gate: F01–F22 완료 증거 확보, 공개 페이지에 editor dependency가 포함되지 않음.
+P4 gate: F01–F22 완료 증거 확보, 공개 페이지에 editor dependency가 포함되지 않음. 로컬 발행·호환성 검증을 완료했고, 실제 모바일/보조기술, 외부 영상 재생과 다른 OS의 글꼴은 P6 및 F기능 수락에 남아 있다.
 
 ### P5 — 블로그 운영 라이브러리 (P4 이후)
 
-- [ ] P5.1 filesystem repository와 asset adapter, 원자적 저장·revision 충돌·초안 복구.
-  - [ ] P5.1.a `packages/adapter-fs` 구현: fsync/원자 rename·expectedRevision CAS·경로/slug 중복·삭제/정리 오류·동시 프로세스 쓰기·복구/백업·Windows 파일명 경계를 테스트한다.
-  - [ ] P5.1.b `packages/blog`의 현 SQLite publication/recovery proof를 실제 호스트 저장소 어댑터와 연결하되 공개 snapshot·초안·편집 세션·복구본 데이터 소유권 및 retention/삭제 규칙을 분리한다.
-- [ ] P5.2 create/edit/preview/publish/update/unpublish/delete; 공개 snapshot과 초안 분리.
-- [ ] P5.3 slug 중복/변경 redirect, 날짜·timezone, 목록·pagination·tag·archive.
-- [ ] P5.4 SEO title/description/canonical/Open Graph, RSS/Atom·sitemap·robots, HTML escape.
-- [ ] P5.5 정적 build, 콘텐츠/자산 누락 검출, 백업·복원 및 포맷 내보내기.
-- [ ] P5.6 호스트가 인증/권한/CSRF/배포를 책임지는 경계 문서화; 예제 관리 API는 인증 또는 로컬 전용으로 제한.
-- [ ] P5.7 업로드 MIME/크기 제한·path traversal 방지·URL protocol allowlist·embed provider 정책·SVG 처리·XSS 회귀 검증.
-- [ ] P5.8 `examples/blog` 소비자 예제로 문서 생성→편집→preview→publish→update→unpublish→restore→delete·검색/목록을 실제 경로로 연결한다. 공개 라우트는 편집 의존성, 초안·복구본·인증 비밀 누출 금지. 호스트의 인증·ACL·Origin/CSRF와 recovery 서비스 연결 책임을 문서화한다.
+- [x] P5.1 filesystem repository와 asset adapter, 원자적 저장·revision 충돌·초안 복구. 소유 디렉터리에서 파일 기반 저장 및 발행·복구 포트를 연결하고 동시 쓰기와 재시작을 검증했다.
+  - [x] P5.1.a `packages/adapter-fs` 구현: fsync/원자 rename·expectedRevision CAS·경로/slug 중복·삭제/정리 오류·동시 프로세스 쓰기·복구/백업·Windows 파일명 경계를 테스트한다. [파일 어댑터](../packages/adapter-fs/README.md)의 파일 동기화·교체, 프로세스 간 CAS, 이름 및 손상 검사, 백업·복원·실패 정리를 검증했다. Windows는 파일명 정책을 로컬 fixture로 검사했다.
+  - [x] P5.1.b `packages/blog`의 현 SQLite publication/recovery proof를 실제 호스트 저장소 어댑터와 연결하되 공개 snapshot·초안·편집 세션·복구본 데이터 소유권 및 retention/삭제 규칙을 분리한다. 기존 발행 서비스 포트와 호스트의 복구 권한 서비스를 파일 스냅샷·복구 시퀀스에 연결했다. 초안과 공개본의 독립성, 비공개 복구와 삭제 후 보존 정책을 확인했다.
+- [x] P5.2 create/edit/preview/publish/update/unpublish/delete; 공개 snapshot과 초안 분리. 생성·편집·미리보기·저장·발행·수정·비공개·복원·삭제를 실제 예제에서 확인했다.
+- [x] P5.3 slug 중복/변경 redirect, 날짜·timezone, 목록·pagination·tag·archive. 슬러그를 리비전 확인과 함께 변경하고 이전 주소를 308 응답으로 연결한다. 시간대 아카이브·페이지 목록·태그를 자동 검사했다.
+- [x] P5.4 SEO title/description/canonical/Open Graph, RSS/Atom·sitemap·robots, HTML escape. 제목·요약·canonical·Open Graph, RSS·Atom·sitemap·robots 응답과 이스케이프를 확인했다.
+- [x] P5.5 정적 build, 콘텐츠/자산 누락 검출, 백업·복원 및 포맷 내보내기. 공개 글·테마·관리 이미지의 정적 내보내기와 유실 자산 차단, 복구/백업 및 기존 출력 보호를 검사했다.
+- [x] P5.6 호스트가 인증/권한/CSRF/배포를 책임지는 경계 문서화; 예제 관리 API는 인증 또는 로컬 전용으로 제한. [로컬 호스트의 인증·Origin·세션 및 운영 경계](../examples/blog/README.md)를 구현했다. 외부 운영 호스트 수락은 P6에 둔다.
+- [x] P5.7 업로드 MIME/크기 제한·path traversal 방지·URL protocol allowlist·embed provider 정책·SVG 처리·XSS 회귀 검증. 크기 제한과 MIME/실제 헤더 검사, SVG 거부와 해시 파일명, 허용 URL 및 공개 결과의 이스케이프를 검증했다.
+- [x] P5.8 `examples/blog` 소비자 예제로 문서 생성→편집→preview→publish→update→unpublish→restore→delete·검색/목록을 실제 경로로 연결한다. 공개 라우트는 편집 의존성, 초안·복구본·인증 비밀 누출 금지. 호스트의 인증·ACL·Origin/CSRF와 recovery 서비스 연결 책임을 문서화한다. [로컬 예제 블로그](../examples/blog/README.md)를 Brave와 WebKit으로 검증했다. 공개 HTML은 편집 스크립트 없이 열리고 복구 데이터는 관리자에서만 조회할 수 있다.
 
-P5 gate: 실제 예제 블로그에서 작성→발행→수정→비공개→복원 및 revision 충돌 시나리오 통과.
+P5 gate: 실제 예제 블로그에서 작성→발행→수정→비공개→복원 및 revision 충돌 시나리오 통과. 로컬 예제와 파일시스템 충돌 검증 완료. Windows 실저장, 운영 호스트와 브라우저 실제 보조기술은 P6에 남아 있다.
 
 ### P6 — 품질과 운영 검증 (P3–P5 이후)
 
-- [ ] P6.1 Chromium/Firefox/WebKit e2e, 375/759/760/761/1440px 및 light/dark 시각 비교.
-- [ ] P6.2 axe 자동 검사 + 키보드/스크린리더 수동 검사, focus visible 및 note 왕복 탐색.
-- [ ] P6.3 HTML conformance 검사, JSON/HTML roundtrip, 자산 유실·저장 실패·악성 입력 테스트.
-- [ ] P6.4 5만 자·노트 200개 장문 fixture에서 입력/저장/렌더 baseline 측정 후 성능 예산 확정, 회귀 기준 적용.
-- [ ] P6.5 package export/ESM/types/SSR·consumer 설치 smoke test, 브라우저에 Node 전용 모듈이 새지 않는지 검증.
-- [ ] P6.6 문서·기능별 evidence matrix를 유지하며 검증 게이트를 분리한다: 정적 타입/빌드, 명령·JSON·렌더, Playwright UI, 실제 OS IME/터치/스크린리더, SSR/정적 빌드, end-to-end 블로그·복원. 메뉴 단독 통과로 전체 기능 완료를 선언하지 않는다.
-- [ ] P6.7 host 안전성: CSP/Trusted Types 가능 범위, URL/iframe/자산 응답 헤더, 비인가 관리 라우트·CSRF·세션 만료·rate limit, 글과 자산의 백업/복구/삭제 권한을 실제 호스트로 검증한다.
-- [ ] P6.8 Notion-like 블록 조작 E2E 매트릭스: 슬래시 메뉴·핸들·키보드·드래그·터치에서 삽입/이동/복제/삭제·취소를 검증한다. section 시작/끝 및 다른 section으로 이동, 노트/그림/복합 블록의 ID·참조 보존, 불허 drop의 무변경, undo/redo·IME·focus, 접근성 발표, JSON 저장→재열기→순수 renderer 출력 비교를 포함한다. 블록 이동 결과에 편집기 전용 wrapper가 HTML에 새지 않는지 확인한다.
+- [x] P6.1 이번 수락 범위는 사용자 지시에 따라 Brave로 한정한다. 375/759/760/761/1440px의 밝은·어두운 테마 및 편집 → JSON 저장 → 재열기 → HTML 발행을 확인했다. 기존 WebKit 증거와 Firefox의 macOS 실행 실패는 수락 증거표에 유지한다. E169/M150, E229–E230/M210–M211.
+- [x] P6.2 Brave 접근성 수락. 밝은·어두운 편집기, 영문 메뉴 3개, 발행 노트의 axe 위반 0건과 대비 확인 대상 422건을 확인했다. 본문 Tab 탈출, 메뉴 방향키·Escape 복귀, 발행 노트의 Space와 Tab/Shift+Tab 왕복, 캡처에서의 포커스 표시를 확인했다. VoiceOver는 사용자 지시에 따라 이번 수락에서 생략했다. E231–E233/M212–M214.
+- [x] P6.3 HTML conformance 검사, JSON/HTML roundtrip, 자산 유실·저장 실패·악성 입력 테스트. 선택한 HTML 구조 제약, JSON·HTML 왕복, 자산 유실, 잘못된 JSON·UTF-8과 파일시스템 실패 후 원본 보존을 검사했다.
+- [x] P6.4 5만 자·노트 200개 장문 fixture에서 입력/저장/렌더 baseline 측정 후 성능 예산 확정, 회귀 기준 적용. [50,000자·노트 200개 로컬 측정 및 회귀 상한](P6_VERIFICATION.ko.md#성능-기준)을 적용했다.
+- [x] P6.5 package export/ESM/types/SSR·consumer 설치 smoke test, 브라우저에 Node 전용 모듈이 새지 않는지 검증. 8개 tarball 독립 소비·타입·React SSR 및 Vite 청크의 Node 모듈 차단을 재검증했다.
+- [x] P6.6 문서·기능별 evidence matrix를 유지하며 검증 게이트를 분리한다: 정적 타입/빌드, 명령·JSON·렌더, Playwright UI, 실제 OS IME/터치/스크린리더, SSR/정적 빌드, end-to-end 블로그·복원. 메뉴 단독 통과로 전체 기능 완료를 선언하지 않는다. [수락 증거표](P6_VERIFICATION.ko.md)에 엔진·자동화·실제 입력/장치·운영 환경을 기록했다.
+- [ ] P6.7 실제 호스트의 CSP/Trusted Types, URL·iframe·자산 헤더, 관리 요청 출처, 세션·로그인 제한, 백업·복원·삭제 권한을 검증한다. 로컬 HTTP와 Brave 관리자 테스트에서 추가 헤더 및 권한 검사를 통과했다. 저장소 문서와 GitHub 배포 기록에서 운영·스테이징 주소를 확인하지 못했다. URL과 테스트용 권한이 확보되면 실제 환경에서 검증한다.
+- [x] P6.8 Notion-like 블록 조작 E2E 매트릭스: 슬래시 메뉴·핸들·키보드·드래그·터치에서 삽입/이동/복제/삭제·취소를 검증한다. section 시작/끝 및 다른 section으로 이동, 노트/그림/복합 블록의 ID·참조 보존, 불허 drop의 무변경, undo/redo·IME·focus, 접근성 발표, JSON 저장→재열기→순수 renderer 출력 비교를 포함한다. 블록 이동 결과에 편집기 전용 wrapper가 HTML에 새지 않는지 확인한다. Brave·WebKit 자동화에서 블록 조작과 JSON/HTML 보존, 복합 표 복제·Undo 및 취소/거부를 통과했다. 실기기, 실제 IME·낭독은 증거표에 남겼다.
 
-P6 gate: 로컬 빌드·타입 검사·관련 테스트 통과, 남은 결함과 지원 브라우저 범위 명시. 검증 미완료 기능은 지원 완료로 홍보하지 않음.
+P6 gate: 로컬 빌드·타입 검사·관련 테스트 통과, 남은 결함과 지원 브라우저 범위 명시. Brave에서 브라우저 및 접근성 수락을 마쳤다. 실제 기기·IME와 운영 호스트 수락을 계속 추적한다. Firefox 검증은 브라우저 범위를 넓힐 때 재개한다.
 
 ### P7 — 문서·출시 (P6 이후)
 
-- [ ] P7.1 quickstart/API/어댑터/노드 확장/업그레이드/기능별 사용법.
-- [ ] P7.2 F표를 보여주는 전체 기능 showcase와 운영 예제 설치 가이드.
-- [ ] P7.3 changeset/SemVer·release dry run·타르볼 검증·지원 버전 표.
-- [ ] P7.4 prerelease를 이용한 개인 블로그 실제 운영, 백업 복원 리허설·발행/수정 회귀.
-- [ ] P7.5 전체 gate 확인 후 1.0. npm 공개는 별도 명시적 지시에 따라 실행.
+- [x] P7.1 [사용 가이드](USER_GUIDE.ko.md)에 빠른 시작, 공개 API, 어댑터, 노드 확장, 업그레이드와 F01–F22 기능별 조작을 정리했다. 문서의 Node 예제와 React 타입 검사, 로컬 패키지 8개 소비 및 Brave의 Playground·블로그 왕복을 확인했다. P6.7 운영 수락과 출시 작업은 별도다.
+- [x] P7.2 [F01–F22 쇼케이스](SHOWCASE.ko.md)에서 세 발행 표본과 편집용 JSON을 생성한다. Brave에서 375/1440px와 두 테마, JSON 재열기·HTML 내보내기, 글별 ID와 그림 크기를 확인했다. [블로그 설치·정적 배포·백업 가이드](../examples/blog/README.md)를 추가했다.
+- [x] P7.3 [출시 리허설과 지원 버전 표](RELEASE.ko.md)를 추가했다. 격리 workspace에서 Changesets `0.1.0-next.0`을 생성하고 같은 후보의 tarball 8개, 내부 의존성, ESM·타입·SSR·정본 재열기를 확인했다. E234–E235/M215–M216.
+- [ ] P7.4 후보 블로그의 작성·수정·발행 및 별도 디렉터리 복원 리허설은 로컬 Brave에서 통과했다. 실제 개인 블로그 운영과 호스트 백업·복원은 P6.7의 운영·스테이징 주소 및 테스트 권한 확인 뒤 검증한다.
+- [ ] P7.5 [1.0 로컬 리허설](RELEASE.ko.md)에서 8개 `1.0.0` tarball과 구형 저장본 이전·재발행, Brave 블로그 백업 복원을 확인했다. 출시 판정은 보류한 운영 환경의 P6.7 및 P7.4 수락 후 진행한다. npm 공개는 별도 명시적 지시에 따라 실행한다.
 
 ## 진행 방식
 
@@ -463,14 +458,14 @@ P6 gate: 로컬 빌드·타입 검사·관련 테스트 통과, 남은 결함과
 
 ## P8 — Docker 패키징 및 실행 배포 (최종 단계)
 
-P0–P7의 기능·보안·복구·배포 검증을 마친 후 수행한다. Docker는 npm 라이브러리 자체의 대체 배포물이 아니라 **블로그 서버·관리 UI·정적 자산을 실행하는 선택적 운영 패키지**로 제공한다.
+Docker는 **블로그 서버·관리 UI·정적 자산을 실행하는 선택적 운영 패키지**로 제공한다. 사용자 지시에 따라 P6.7·P7.4의 실제 운영 서버 검증을 보류하고 P8 패키징과 로컬 수락을 진행했다.
 
-- [ ] P8.1 배포 경계 확정: 정적 발행만 사용하는 경우와 서버/API·관리 UI를 사용하는 경우를 구분하고 이미지의 entrypoint, 포트, 볼륨, 환경 변수, healthcheck를 문서화한다.
-- [ ] P8.2 멀티스테이지 Dockerfile: pnpm lockfile 고정 설치, 빌드와 런타임 분리, 비루트 사용자, 최소 런타임 파일, `.dockerignore`, 재현 가능한 이미지 태그·버전·라이선스 고지.
-- [ ] P8.3 Compose 예제: 영속 문서·자산·SQLite 저장소의 볼륨, 백업·복구 절차, secrets/환경변수 분리, 명시적 포트와 재시작 정책. SQLite 파일은 여러 독립 쓰기 컨테이너에서 공유하지 않는다.
-- [ ] P8.4 보안: 비밀값 이미지 미포함, 권한 최소화, 읽기 전용 root filesystem 가능성, healthcheck·graceful shutdown, 의존성/이미지 취약점 점검, 외부 공개 시 TLS reverse proxy·인증·CSRF 검증.
-- [ ] P8.5 수락 검증: clean build → `docker compose up` → 관리/발행/저장/재시작/볼륨 유지 → 백업·복구 → 비정상 종료·복구 → 이미지 재빌드. Docker 미설치 환경에서는 실행 완료로 체크하지 않는다.
-- [ ] P8.6 사용 설명서: 로컬 개발과 운영 배포의 차이, Docker/Compose 요구 버전, 초기 설정, 업데이트·롤백·데이터 마이그레이션·문제 해결 절차. 기존 pnpm 패키지 설치 경로는 계속 지원한다.
+- [x] P8.1 [Docker 배포 경계](DOCKER.ko.md)를 정리했다. 정적 발행과 관리 서버 경로, Node 실행, 포트, 볼륨, 설정·secret, healthcheck를 확인했다.
+- [x] P8.2 [멀티스테이지 Dockerfile](../Dockerfile)과 [빌드 컨텍스트](../.dockerignore)를 추가했다. 고정 Node digest·pnpm lockfile·OS 보안 패키지 버전, UID 1000, 런타임 파일 및 라이선스를 확인했다. E237/E240–E241.
+- [x] P8.3 [Compose 예제](../compose.yaml)의 파일 어댑터 named volume, 파일 secret, 로컬 포트와 재시작 정책을 확인했다. SQLite는 별도 호스트 어댑터의 전용 볼륨으로 구성하는 경계를 문서화했다. E238/M219.
+- [x] P8.4 읽기 전용 root, 권한 최소화, healthcheck·SIGTERM, 이미지 및 OS·Node 의존성 검사, 로컬 HTTPS 프록시의 출처 검사와 Secure 세션을 확인했다. Trivy에 수정 버전이 없는 Debian High 항목과 외부 운영 수락은 기록에 남겼다. E239/E241.
+- [x] P8.5 Colima의 실제 Linux ARM64 Docker에서 캐시 없는 빌드, Compose 기동, Brave 관리·발행, 볼륨 유지, 정상·비정상 종료 후 재기동, 새 볼륨 백업·복원, 최종 이미지 재빌드 및 재검증을 통과했다.
+- [x] P8.6 [사용 설명서](DOCKER.ko.md)에 로컬·운영 배포, 초기 설정, 백업·복원, 업데이트·롤백·마이그레이션과 문제 해결을 기록했다.
 
 완료 기준: 이미지와 Compose 설정, 재현 가능한 빌드, 실제 컨테이너 기동·지속성·복구 검증, 운영 문서 및 결과 기록. CI 실행 여부는 별도로 결정하며 현재 지시대로 CI는 생략한다.
 

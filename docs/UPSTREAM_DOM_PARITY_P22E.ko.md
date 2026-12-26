@@ -1,41 +1,40 @@
-# 공식 Tufte CSS 데모 DOM 대응표 — P2.2.e (초안)
+# 공식 Tufte CSS 예제 DOM 대응표 — P2.2.e
 
-기준: edwardtufte/tufte-css v1.9.0, commit `b5d7b7bbe5ce9c4c50fcfad4f19ee3646cfd7ae1`, `index.html`.
-고정 원본: `fixtures/tufte/upstream/index.html`. CSS selector 목록은 `fixtures/tufte/inventory.json`.
-이 표는 **원본 예제에서 실제 사용된 구조**와 **추가로 지원하려는 Tufte CSS 기능**을 구분한다. 테스트는 작성했으나 아직 실행하지 않았다.
+기준은 Tufte CSS v1.9.0, commit `b5d7b7bbe5ce9c4c50fcfad4f19ee3646cfd7ae1`의 [고정 HTML](../fixtures/tufte/upstream/index.html)이다. [원본 섹션 목록](UPSTREAM_PARITY_CHECKLIST.ko.md#공식-원본의-섹션-대응표)의 순서대로 9개 섹션, 직계 블록 60개, 노트 7개를 비교한다. <code>pre &gt; code</code>의 설명용 태그는 코드 문자열로 집계한다.
 
-| 예제 DOM/관계 | F | 문서 모델 / Lexical | 발행 렌더러 | 상태·차이 |
-| --- | --- | --- | --- | --- |
-| `article > h1 + p.subtitle + section` | F01/F02 | envelope title/subtitle + tufte-section | article/h1/subtitle/section | 구조 대응. 제목의 원본 `id` 보존은 별도 정책 필요 |
-| `section > p`, `section > h2/h3` | F01–F03 | paragraph/heading | p/h2/h3 | 직접 자식 관계를 유지해야 함 |
-| `span.newthought`, `span.sans`, `.numeral`, `.danger` | F05 | tufte-span(kind) | span class | 종류별 테스트 필요 |
-| `label.margin-toggle[for] + input.margin-toggle[id] + span.sidenote/marginnote` | F10/F11 | tufte-note(kind,noteId) 단일 논리 노드 | data-tufte-note wrapper 내부의 label/input/span | ID 연결·input→payload 인접 관계를 검사; 원본과 wrapper 구조는 다름 |
-| **`span.newthought > label.sidenote-number` 다음 형제 `input + span.sidenote`** | F05/F10 | tufte-span 자식에 note 금지; note는 자체 wrapper 출력 | 원본의 span 경계와 다름 | **미지원 조합: 별도 결정 전 parity 완료 금지** |
-| `div.epigraph > blockquote > p + footer > cite` | F08/F09 | tufte-epigraph/quote/attribution/cite | div/blockquote/p/footer/cite | 자식 순서·중첩을 별도 테스트 |
-| `figure` 및 `figure.fullwidth` | F13/F14 | tufte-figure(width) | figure(.fullwidth) | img/figcaption 조합·폭 비교 필요 |
-| `pre > code` | F17 | tufte-code | pre/code | 공백·탭·이스케이프 비교 필요 |
-| `iframe-wrapper` 예시(원본의 설명용 escaped HTML 포함) | F18 | tufte-embed | iframe 포함 wrapper | 실제 실행 DOM인지 예제 코드인지 구분하여 비교 |
-| `dl/dt/dd`, `table`, `figcaption` 등 원본 데모에 없는 확장 | F06/F13/F16 | 정의된 별도 노드 | 기능별 fixture | **원본 예제의 실제 등장 요소로 오인 금지** |
+| 기능 | 고정 예제의 실제 DOM | 정본 / 편집 명령·경로 | 순수 발행 및 검증 |
+| --- | --- | --- | --- |
+| F01 | `body > article > section` | 문서 envelope, `tufte-section` / 섹션 묶기·추가·분할·병합 | article 경계·클래스, section 직계 순서. body는 호스트가 제공 |
+| F02 | `h1#tufte-css + p.subtitle`, section 직계 h2/h3 | envelope 제목·앵커와 `heading` / 제목 서식·앵커 편집 | 앵커와 제목 순서 유지. 제목 인라인 코드는 별도 fixture |
+| F03 | section 직계 p, `em`, `a[href]` 및 링크 내부 강조 | `paragraph`, `text.format`, `link` / 인라인 서식·링크 | p·em·a의 중첩과 URL 유지. strong·sup은 별도 fixture |
+| F04 | 원본 CSS의 ET Book 4개 face | 글꼴은 테마 자산 / 공통 서체 정책 | 원본 글꼴과 발행 face 확인. 한글 원본·웹폰트·실패 동작은 별도 검증 |
+| F05 | `p.sans > code`, `span.newthought` | `paragraph.tufteClass`, `tufte-span.kind` / 인라인 span 설정 | 클래스·코드 중첩 보존. newthought 끝의 노트 label은 F10 경로. numeral·danger는 별도 fixture |
+| F06 | 목록·정의 목록의 실제 요소 없음 | `list/listitem`, `tufte-definition-list/term/definition` / 목록·정의 쌍 명령 | ul/ol/li, dl/dt/dd는 별도 목록 시험 |
+| F07 | hr·section 직계 footer 없음 | `horizontalrule`, `tufte-section-footer` / 구분선·문헌 삽입 | hr, section > footer는 별도 구획 명령 시험 |
+| F08 | `section > blockquote[cite] > p + footer > a` | `quote`, `tufte-attribution`, link / 인용문·출처 | cite 속성·출처 순서 유지. 인용문 안 두 노트는 별도 fixture |
+| F09 | `div.epigraph > blockquote` 3개, `footer > cite` 또는 텍스트 | `tufte-epigraph`, quote, attribution, `tufte-cite` / 제사·인용 추가·이동 | 직접 자식, 텍스트 또는 p 본문, 끝 출처 보존 |
+| F10 | label/input/sidenote, 한 곳의 `newthought > label` | `tufte-sidenote.noteId`, 인접 `tufte-span` / 사이드노트 삽입 | 노드 1개가 label·input·span으로 발행. 지정된 인접 형태에서 label만 newthought에 위치 |
+| F11 | label/input/marginnote, ⊕ 기호 | `tufte-marginnote` / 마진노트 삽입 | `label[for]`↔`input[id]`, 다음 형제 span. 발행용 ID와 접근성 이름 추가 |
+| F12 | `span.marginnote > img` | `tufte-inline-image` / 노트 이미지 삽입·속성 | 원본 src·alt 보존. 자산·치수·복사는 별도 fixture |
+| F13 | `section > figure > img`, 그림의 직계 노트 | `tufte-figure`, inline image, marginnote / 그림과 여백 주석 편집 | figure 직계 note/이미지 구조. 원본에 figcaption이 없어 별도 검증 |
+| F14 | `section > figure.fullwidth > img` | `tufte-figure.width` / 본문 폭·전체 폭 전환 | fullwidth 클래스·이미지 순서 유지 |
+| F15 | div.fullwidth·table.fullwidth 없음 | `tufte-fullwidth`, `tufte-table-layout` / 전체 폭 그룹·표 폭 | 별도 레이아웃 fixture |
+| F16 | table 및 스크롤 wrapper 없음 | `tufte-table-layout`, table/row/cell / 표·헤더·폭 편집 | 별도 표 fixture에서 th/td, scope, wrapper 검증 |
+| F17 | `p > code` 또는 `pre > code` | text format, `tufte-code` / 인라인 코드·코드 블록 | 원문 공백·줄바꿈 유지. 전체 폭·탭·서식 거부는 별도 fixture |
+| F18 | `figure.iframe-wrapper > iframe` 1개와 앞 코드 예시 | `tufte-embed(layout:'tufte')` / 비디오 삽입·속성 | 직계 구조 유지, 허용 URL·제목·샌드박스·16:9 적용. div는 별도 fixture |
+| F19 | ImageQuilts 섹션의 일반 `figure > img` 2개 | 원본은 `tufte-figure`+inline image / 전용 ImageQuilt는 별도 노드·메뉴 | 같은 콘텐츠 원본 비교는 일반 img. 크기 지정·전용 클래스는 별도 fixture |
+| F20 | CSS 미디어 쿼리와 input 토글 | 읽기 화면 CSS / 편집 중 노트는 펼쳐 편집 | 760px 경계는 화면 검증, 물리 터치는 별도 수락 |
+| F21 | CSS 밝은/어두운 테마 | 테마 CSS / OS 테마 연동 | 한글 fallback과 어두운 테마는 별도 반응형 fixture |
+| F22 | 원본 article 1개 | 다중 article 렌더·미리보기 | 합본 counter·앵커·노트 격리는 별도 회귀 |
 
-## newthought와 sidenote 결합 정책 검토
+## 변경을 허용하는 경계
 
-원본에는 `<span class="newthought">텍스트<label ...></label></span><input ...><span class="sidenote">...</span>` 구조가 있다. 이때 label은 newthought의 자식이지만 input과 note payload는 형제다. 현재 `tufte-span`은 note 자식을 금지하고 `tufte-note`는 label/input/payload를 하나의 wrapper 아래 렌더링한다. 따라서 **렌더러의 단순 태그 치환만으로는 원본 DOM을 정확히 재현할 수 없다.**
+- 발행 article에 ID·언어·scoped CSS 클래스를 붙인다. 노트에는 발행 이름공간과 접근 가능한 이름을 추가한다. 제목과 섹션 앵커는 보존한다. newthought 안에 label을 발행하는 모델은 [앵커 결정 기록](ADR_NEWTHOUGHT_NOTE_ANCHOR.ko.md)을 따른다.
+- 영상은 원본의 레거시 YouTube 주소와 frameborder 대신 허용된 주소와 안전 속성으로 출력한다. 바로 앞 설명용 코드도 같은 내용으로 갱신한다. 원본은 부모 폭의 56.25%와 상단 25px으로 높이를 계산하며 발행은 래퍼 자체 폭 기준 16:9를 사용한다. 둘의 너비·높이는 독립적으로 검증한다. [영상 배치 계약](EMBED_LAYOUT.ko.md).
+- 원본에 나타나는 구조의 일반화에는 별도 스키마가 적용된다. 같은 콘텐츠 시험의 fixture 재구성기는 원본 밖의 태그·속성 및 불완전한 노트 구조를 거부한다. 대표 거부 fixture에서는 원본 레거시 주소를 정본에 그대로 넣으면 편집기 로드와 발행이 동일한 경로의 `UNSAFE_EMBED`를 반환하는지 확인한다. 열린 편집기의 문서는 그대로 유지된다.
 
-당장은 기존 note ID·선택·복사·IME 불변식을 보존한다. 스키마를 변경하기 전에 (1) 해당 구조의 실제 CSS 계산 결과, (2) newthought 범위에서 label을 포함하는 의미, (3) 편집 중 note anchor가 이동할 때의 동작, (4) HTML import/export 무손실성을 검증한다. 해결 후보는 별도 anchor 모델 또는 렌더 시 note anchor를 인라인 문맥에 배치하는 구조적 변환이다. 어느 쪽도 검증 없이 채택하지 않는다.
+## 실행 경로
 
-## 테스트와 수락 기준
-
-- `packages/render/test/upstream-demo.test.mjs`: 원본 구조 존재, label/input ID 대응, input/payload 인접 관계, 현재 known gap 회귀. **작성 완료, 사용자 보고상 실행·통과(로그 미확인)**.
-- 원본 HTML을 일반적인 regex만으로 완전한 DOM 동등성이라고 주장하지 않는다. P2.2.e에서는 DOM 파서 기반 부모·자식·순서 매트릭스와 기능별 fixture를 확장한다.
-- P4에서 뷰포트별 시각 차이를 확인하기 전까지 전체 parity 및 F01–F22 완료 선언 금지.
-
-## 테스트 실행 보고와 다음 수락 경계 (2026-10-19)
-
-사용자가 기존 테스트를 실행하고 “모두 통과한 것 같은데요”라고 보고했다. 테스트 로그·실행 환경·커밋 SHA를 직접 확인하지 못했으므로 **사용자 보고상 통과**로만 기록한다. 이후 추가한 코드까지 검증되었다는 뜻은 아니다.
-
-### 원본과 발행 DOM의 차이를 다루는 원칙
-
-1. 현재 `tufte-note`의 단일 논리 노드와 wrapper는 편집 안정성 및 ID 네임스페이스에 기여한다. 원본의 label/input/payload를 1:1로 복제하려고 즉시 wrapper를 제거하지 않는다.
-2. `newthought > label` 결합을 표현하려면 단순 `tufte-span > tufte-note` 허용만으로 충분하지 않다. label은 span 내부, input/payload는 span 외부여야 하므로 **한 논리 노드를 서로 다른 부모로 분할 렌더링**해야 한다.
-3. DOM 비교는 구조의 불변식(직접 자식, 인접 형제, ID 연결)과 의도적인 차이(발행 네임스페이스, wrapper)를 별도 보고한다. 비지원 결합은 테스트에서 명시적으로 드러내되, 무손실 지원으로 표시하지 않는다.
-4. 다음 단계는 원본의 실제 `newthought`+note 사례를 최소 fixture로 분리하고, Lexical의 노트 anchor 편집/이동·복사/붙여넣기·undo/redo 시나리오를 정의한 후, ADR에서 anchor 모델을 선택하는 것이다. 결정 전에는 schema version을 변경하지 않는다.
+- `tests/helpers/pinned-upstream-article.mjs`에서 브라우저 DOM을 정본 fixture로 재구성한다. `tests/upstream-full-document-roundtrip-browser.mjs`로 v1→v2 이전, Lexical 저장·재열기, 전체 9개 섹션의 속성·자식·형제 순서, 대표 거부와 6개 화면 폭의 영상 규격을 검증한다.
+- `tests/upstream-full-document-editor-browser.mjs`에서 실제 키 입력, Undo/Redo, 저장·재열기와 순수 발행을 실행한다.
+- 별도 제품 fixture는 [Playground 수락표](VERIFICATION_PLAYGROUND_ACCEPTANCE_2026-12-11.ko.md)와 [진행 기록](PROGRESS.md)에 연결한다. 전체 화면 픽셀 및 실제 기기·외부 공급자 수락은 P4/P6에서 관리한다.

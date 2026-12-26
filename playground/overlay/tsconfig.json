@@ -20,9 +20,12 @@
     "customConditions": ["source"],
     "paths": {
       "@lexical-tufte/document": ["../lexical-tufte-css/packages/document/src/index.ts"],
+      "@lexical-tufte/document/html-document": ["../lexical-tufte-css/packages/document/src/htmlTufteDocument.ts"],
+      "@lexical-tufte/document/html-media-fragment": ["../lexical-tufte-css/packages/document/src/htmlMediaFragment.ts"],
       "@lexical-tufte/editor-ports": ["../lexical-tufte-css/packages/editor-ports/src/index.ts"],
       "@lexical-tufte/editor-react": ["../lexical-tufte-css/packages/editor-react/src/index.ts"],
       "@lexical-tufte/lexical": ["../lexical-tufte-css/packages/lexical/src/index.ts"],
+      "@lexical-tufte/render": ["../lexical-tufte-css/packages/render/src/index.ts"],
       "lexical": ["./packages/lexical/src/index.ts"],
       "@lexical/a11y": ["./packages/lexical-a11y/src/index.ts"],
       "@lexical/clipboard": ["./packages/lexical-clipboard/src/index.ts"],

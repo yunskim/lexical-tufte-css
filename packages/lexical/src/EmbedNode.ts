@@ -1,4 +1,4 @@
-import {isEmbedURL} from '@lexical-tufte/document';
+import {EMBED_FRAME_POLICY,isEmbedURL} from '@lexical-tufte/document';
 import {$applyNodeReplacement,DecoratorNode,type NodeKey,type SerializedLexicalNode,type DOMExportOutput} from 'lexical';
 export type EmbedProvider='youtube'|'vimeo';
 export type EmbedWrapper='figure'|'div';
@@ -44,9 +44,8 @@ export class EmbedNode extends DecoratorNode<null>{
  updateDOM(previous:EmbedNode):boolean{return previous.__src!==this.__src||previous.__title!==this.__title||previous.__provider!==this.__provider||previous.__width!==this.__width||previous.__aspectRatio!==this.__aspectRatio;}
  private createFrame(doc:Document):HTMLIFrameElement{
   const frame=doc.createElement('iframe');
-  frame.src=this.__src;frame.title=this.__title;frame.loading='lazy';frame.referrerPolicy='strict-origin-when-cross-origin';
-  frame.setAttribute('sandbox','allow-scripts allow-same-origin allow-presentation');
-  frame.setAttribute('allowfullscreen','');
+  frame.src=this.__src;frame.title=this.__title;
+  for(const [name,value] of Object.entries(EMBED_FRAME_POLICY))frame.setAttribute(name,value);
   frame.width='960';frame.height=String(Math.round(960/this.__aspectRatio));
   return frame;
  }

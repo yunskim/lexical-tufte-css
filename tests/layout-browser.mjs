@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {placeCaret} from './editor-caret.mjs';
 import {chromium} from 'playwright';
 import {spawn} from 'node:child_process';
 import {setTimeout} from 'node:timers/promises';
@@ -19,8 +20,10 @@ try {
  assert.equal(await page.locator('.editor figure').count(),2);
  assert.equal(await page.locator('.editor table').count(),3);
  // Edit real caption/cell content before export, not just a prebuilt HTML string.
- await page.locator('.editor figcaption').first().click();await page.keyboard.press('End');await page.keyboard.insertText(' 편집');
- await page.locator('.editor table').first().locator('td').first().click();await page.keyboard.press('End');await page.keyboard.insertText(' 수정');
+ for(const [selector,suffix] of [['.editor figcaption',' 편집'],['.editor table td',' 수정']]){
+  await placeCaret(page.locator(selector).first(),{atEnd:true});
+  await page.keyboard.insertText(suffix);
+ }
  await page.getByRole('button',{name:'저장',exact:true}).click();
  async function exported(){
   await page.getByRole('button',{name:'JSON·HTML 확인',exact:true}).click();

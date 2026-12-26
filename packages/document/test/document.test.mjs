@@ -111,16 +111,15 @@ test('R03 canonical serialization is deterministic, reversible and rejects unkno
  assert.equal(canonicalizeDocument(original).value,a.value);
 });
 
-test('P2.2.d.1 F01-F09 capability matrix tracks every canonical node field',()=>{
+test('P2.2.d.1 capability matrix tracks every canonical node field',()=>{
  const source=readFileSync(new URL('../../../docs/CAPABILITY_F01_F09_P22D.ko.md',import.meta.url),'utf8');
- const section=source.split('## NODE_SCHEMA 기반 F01–F09 필드 전수 목록 (정적 대조, 실행 전)')[1]?.split('## 남은 체크리스트')[0];
- assert.ok(section,'F01-F09 schema matrix section is missing');
- const expected=['root','tufte-section','paragraph','heading','text','linebreak','tufte-span','list','listitem',
-  'tufte-definition-list','tufte-term','tufte-definition','horizontalrule','quote','tufte-epigraph',
-  'tufte-attribution','tufte-cite','tufte-section-footer','link','host-link'];
+ const section=source.split('## NODE_SCHEMA 필드 대조표')[1]?.split('## 남은 체크리스트')[0];
+ assert.ok(section,'Schema matrix section is missing');
+ const expected=Object.keys(NODE_SCHEMA);
  const rows=[...section.matchAll(/^\| ([a-z][a-z-]*) \| ([^|]+) \|/gm)];
  const actual=new Map(rows.map(([,type,fields])=>[type,fields.trim()]));
- assert.deepEqual([...actual.keys()].sort(),[...expected].sort(),'F01-F09 capability rows changed');
+ assert.equal(rows.length,actual.size,'Duplicate capability row');
+ assert.deepEqual([...actual.keys()].sort(),[...expected].sort(),'Canonical capability rows changed');
  for(const type of expected){
   const fields=NODE_SCHEMA[type]?.fields;
   assert.ok(fields,'NODE_SCHEMA no longer contains '+type);
@@ -133,4 +132,74 @@ test('P2.2.d.1 F01-F09 capability matrix tracks every canonical node field',()=>
    assert.deepEqual(listed,[...fields],type+' fields drifted from NODE_SCHEMA');
   }
  }
+});
+
+test('P2.5.b directly validated arrays must contain enumerable indexed data',()=>{
+ const tablePath='$.lexicalState.root.children[0].children[4].children[0].colWidths';
+ const childrenPath='$.lexicalState.root.children[0]';
+ let invoked=0;
+ const getter=fixture();
+ Object.defineProperty(getter.lexicalState.root.children,0,{
+  enumerable:true,get(){invoked++;throw Error('array accessor must not run');},
+ });
+ const arrayResult=validateDocument(getter);
+ assert.ok(has(arrayResult,'INVALID_DOCUMENT'));
+ assert.equal(arrayResult.diagnostics[0].path,childrenPath);
+ assert.equal(invoked,0);
+ const sparse=fixture();
+ const table=sparse.lexicalState.root.children[0].children[4].children[0];
+ table.colWidths=Array(table.children[0].children.length);
+ table.colWidths[0]=150;
+ const result=validateDocument(sparse);
+ assert.ok(has(result,'INVALID_DOCUMENT'));
+ assert.equal(result.diagnostics[0].path,tablePath);
+});
+
+test('P2.5.b concrete note identities, asset references and unknown fields report exact paths',()=>{
+ const prefix='$.lexicalState.root.children[0].children[0].children';
+ const cases=[
+  [d=>d.lexicalState.root.children[0].children[0].children.push({...structuredClone(note(d)),type:'tufte-marginnote'}),'INVALID_NOTE_ID',d=>prefix+'['+(d.lexicalState.root.children[0].children[0].children.length-1)+'].noteId'],
+  [d=>d.assets=[{id:'img',src:'/one.png',mimeType:'image/png'},{id:'img',src:'/two.png',mimeType:'image/png'}],'INVALID_ASSET_ID',()=> '$.assets[1].id'],
+  [d=>note(d).children[2].assetId='missing','MISSING_ASSET',()=>prefix+'[1].children[2].assetId'],
+  [d=>note(d).children[2].src='data:image/svg+xml,bad','UNSAFE_URL',()=>prefix+'[1].children[2].src'],
+  [d=>note(d).children[0].futureField=true,'UNKNOWN_FIELD',()=>prefix+'[1].children[0].futureField'],
+ ];
+ for(const [mutate,code,path] of cases){
+  const document=fixture();
+  mutate(document);
+  const source=JSON.stringify(document);
+  const result=parseDocument(source);
+  assert.equal(result.ok,false,code);
+  assert.ok(result.diagnostics.some(item=>item.code===code&&item.path===path(document)),JSON.stringify(result.diagnostics));
+  assert.equal(JSON.stringify(document),source);
+ }
+});
+
+test('P2.5.b exact JSON, text, node, depth and asset limits accept the boundary and reject overflow',()=>{
+ const document=fixture();
+ document.lexicalState.root.children=[el('tufte-section',[p(text('x'))])];
+ const paragraph=document.lexicalState.root.children[0].children[0];
+ const raw=JSON.stringify(document);
+ const atLimit=raw.padEnd(DOCUMENT_LIMITS.jsonCharacters);
+ assert.equal(parseDocument(atLimit).ok,true);
+ assert.ok(has(parseDocument(atLimit+' '),'INVALID_JSON'));
+ paragraph.children=[text('x'.repeat(DOCUMENT_LIMITS.textCharacters))];
+ assert.equal(validateDocument(document).ok,true);
+ paragraph.children[0].text+='x';
+ assert.ok(has(validateDocument(document),'LIMIT_EXCEEDED'));
+ paragraph.children=Array.from({length:DOCUMENT_LIMITS.nodes-3},()=>text('x'));
+ assert.equal(validateDocument(document).ok,true);
+ paragraph.children.push(text('x'));
+ assert.ok(has(validateDocument(document),'LIMIT_EXCEEDED'));
+ let nested=text('x');
+ for(let depth=3;depth<DOCUMENT_LIMITS.depth;depth++)nested=el('tufte-span',[nested],{kind:'sans'});
+ paragraph.children=[nested];
+ assert.equal(validateDocument(document).ok,true);
+ paragraph.children=[el('tufte-span',[nested],{kind:'sans'})];
+ assert.ok(has(validateDocument(document),'LIMIT_EXCEEDED'));
+ paragraph.children=[text('x')];
+ document.assets=Array.from({length:DOCUMENT_LIMITS.assets},(_,i)=>({id:'asset-'+i,src:'/image.png',mimeType:'image/png'}));
+ assert.equal(validateDocument(document).ok,true);
+ document.assets.push({id:'asset-overflow',src:'/image.png',mimeType:'image/png'});
+ assert.ok(has(validateDocument(document),'INVALID_ASSETS'));
 });

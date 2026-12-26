@@ -1,4 +1,5 @@
 import {useEffect,useRef} from 'react';
+import type {AssetRef} from '@lexical-tufte/document';
 import {useLexicalComposerContext} from '@lexical/react/LexicalComposerContext';
 import {isImeKeyboardEvent} from './imeKeyboard.js';
 import {
@@ -11,7 +12,8 @@ import {
  COMMAND_PRIORITY_HIGH,createCommand,type LexicalNode
 } from 'lexical';
 import {
- NoteNode,InlineImageNode,$insertNotePhrasing,$reidentifyPastedNotes,registerNoteStructureCommands,
+ NoteNode,InlineImageNode,ImageQuiltNode,$insertNotePhrasing,$reidentifyPastedNotes,
+ $reidentifyPastedHeadingAnchors,registerNoteStructureCommands,
  registerNoteCompositionGuard,registerNoteEdgeTypingGuard
 } from '@lexical-tufte/lexical';
 
@@ -29,6 +31,7 @@ function containingNote(node:LexicalNode|null):NoteNode|null{
 export interface TufteNoteInteractionPluginProps {
  /** Host-owned nonpersistent status message, not part of the document JSON. */
  onNotice?:(message:string)=>void;
+ getDocumentAssets?:()=>readonly AssetRef[];
 }
 
 /**
@@ -49,10 +52,12 @@ export function TufteNoteStructurePlugin({onNotice}:TufteNoteInteractionPluginPr
  * LexicalComposer owns the state. Registration/unregistration is scoped to one
  * editor instance, with the latest host callback read via ref.
  */
-export function TufteNoteInteractionPlugin({onNotice}:TufteNoteInteractionPluginProps){
+export function TufteNoteInteractionPlugin({onNotice,getDocumentAssets}:TufteNoteInteractionPluginProps){
  const [editor]=useLexicalComposerContext();
  const noticeRef=useRef(onNotice);
  noticeRef.current=onNotice;
+ const assetsRef=useRef(getDocumentAssets);
+ assetsRef.current=getDocumentAssets;
  const setStatus=(message:string)=>noticeRef.current?.(message);
   function enterNote():boolean {
     if(editor.isComposing())return false;
@@ -91,7 +96,10 @@ export function TufteNoteInteractionPlugin({onNotice}:TufteNoteInteractionPlugin
       event.preventDefault();editor.focus();return true;
     },COMMAND_PRIORITY_HIGH);
     const escape=editor.registerCommand(KEY_ESCAPE_COMMAND,event=>{
-      if(isImeKeyboardEvent(event)||editor.isComposing()||!leaveNote())return false;
+      // Claim composition Escape before Lexical rich text's blur handler.
+      // The browser can still pass the key to the OS input method.
+      if(isImeKeyboardEvent(event)||editor.isComposing())return true;
+      if(!leaveNote())return false;
       event?.preventDefault();return true;
     },COMMAND_PRIORITY_HIGH);
     const down=editor.registerCommand(KEY_ARROW_DOWN_COMMAND,event=>{
@@ -123,12 +131,32 @@ export function TufteNoteInteractionPlugin({onNotice}:TufteNoteInteractionPlugin
     },COMMAND_PRIORITY_HIGH);
     const pasting=editor.registerCommand(SELECTION_INSERT_CLIPBOARD_NODES_COMMAND,({nodes,selection})=>{
       const notes:NoteNode[]=[];
-      function scan(n:LexicalNode){if(n instanceof NoteNode)notes.push(n);if($isElementNode(n))n.getChildren().forEach(scan);}
+      const catalog=assetsRef.current?.();
+      const assets=catalog && new Map(catalog.map(asset=>[asset.id,asset]));
+      let incompatibleAsset=false;
+      function scan(node:LexicalNode){
+        if(node instanceof NoteNode)notes.push(node);
+        if(assets&&(node instanceof InlineImageNode||node instanceof ImageQuiltNode)){
+          const image=node.getImageProperties();
+          if(image.assetId){
+            const asset=assets.get(image.assetId);
+            if(!asset||asset.src!==image.src||(['width','height'] as const).some(
+              field=>asset[field]!==undefined&&image[field]!==undefined&&asset[field]!==image[field]
+            ))incompatibleAsset=true;
+          }
+        }
+        if($isElementNode(node))node.getChildren().forEach(scan);
+      }
       nodes.forEach(scan);
+      if(incompatibleAsset){
+        setStatus('붙여넣을 이미지의 문서 자산 참조를 확인할 수 없습니다.');
+        return true;
+      }
       if($isRangeSelection(selection)&&containingNote(selection.anchor.getNode())&&notes.length){
         setStatus('노트 안에는 다른 노트를 붙여넣을 수 없습니다.');return true;
       }
       $reidentifyPastedNotes(nodes,cutIds,()=>crypto.randomUUID());
+      $reidentifyPastedHeadingAnchors(nodes);
       cutIds.clear();
       if($isRangeSelection(selection)&&containingNote(selection.anchor.getNode())){
         const phrasing:LexicalNode[]=[];

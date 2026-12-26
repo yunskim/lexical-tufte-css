@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {migrateStoredDocument,validateDocumentV2} from '../dist/index.js';
+import {inspectStoredDocument,migrateStoredDocument,validateDocumentV2} from '../dist/index.js';
 
 const text=(value)=>({type:'text',version:1,text:value,format:0});
 const note=(kind,id)=>({type:'tufte-note',version:1,kind,noteId:id,children:[text(kind)]});
@@ -59,5 +59,47 @@ test('nested accessors are never invoked during legacy migration',()=>{
  });
  const result=migrateStoredDocument(original);
  assert.equal(result.ok,false);
+ assert.equal(invoked,0);
+});
+
+test('P2.5.a migration rejects unsupported node versions without rewriting the source',()=>{
+ const original=document();
+ original.lexicalState.root.children[0].children[0].children[1].version=2;
+ const before=JSON.stringify(original);
+ const result=migrateStoredDocument(original);
+ assert.equal(result.ok,false);
+ assert.ok(result.diagnostics.some(item=>item.code==='UNSUPPORTED_NODE_VERSION'));
+ assert.equal(JSON.stringify(original),before);
+});
+
+test('P2.5.a preflight rejects a deeply nested input with diagnostics instead of throwing',()=>{
+ const original=document();
+ let extra={};
+ for(let depth=0;depth<5000;depth++)extra={extra};
+ original.extra=extra;
+ const result=migrateStoredDocument(original);
+ assert.equal(result.ok,false);
+ assert.equal(result.diagnostics[0].code,'LIMIT_EXCEEDED');
+});
+
+test('P2.5.a migration never reads values from accessor-backed array entries',()=>{
+ const original=document();
+ const children=original.lexicalState.root.children;
+ let invoked=0;
+ Object.defineProperty(children,0,{enumerable:true,get(){invoked++;throw Error('entry must not run');}});
+ const result=migrateStoredDocument(original);
+ assert.equal(result.ok,false);
+ assert.equal(result.diagnostics[0].code,'INVALID_DOCUMENT');
+ assert.equal(invoked,0);
+});
+
+test('P2.5.a standalone format inspection also rejects nested accessor-backed arrays',()=>{
+ const original=document();
+ const children=original.lexicalState.root.children;
+ let invoked=0;
+ Object.defineProperty(children,0,{enumerable:true,get(){invoked++;throw Error('entry must not run');}});
+ const result=inspectStoredDocument(original);
+ assert.equal(result.ok,false);
+ assert.equal(result.diagnostics[0].path,'$.lexicalState.root.children[0]');
  assert.equal(invoked,0);
 });

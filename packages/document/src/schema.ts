@@ -17,7 +17,7 @@ export const NODE_SCHEMA:Readonly<Record<string,{readonly fields:readonly string
  'tufte-inline-image':{fields:['src','alt','assetId','hostAsset','width','height']},'tufte-imagequilt':{fields:['src','alt','assetId','hostAsset','width','height']},
  'tufte-figure':{fields:['width'],children:['tufte-inline-image','tufte-imagequilt','tufte-caption','tufte-marginnote']},
  'tufte-caption':{fields:[],children:inline},'tufte-fullwidth':{fields:[],children:blocks.filter(t=>t!=='tufte-fullwidth'&&t!=='tufte-section-footer')},
- 'tufte-table-layout':{fields:['layout'],children:['table']},
+ 'tufte-table-layout':{fields:['layout','caption'],children:['table']},
  table:{fields:['colWidths','rowStriping','frozenColumnCount','frozenRowCount'],children:['tablerow']},
  tablerow:{fields:['height'],children:['tablecell']},
  tablecell:{fields:['colSpan','rowSpan','headerState','backgroundColor','verticalAlign','width'],children:['paragraph']},

@@ -21,8 +21,10 @@ import {
   type LexicalNode,
   PASTE_COMMAND,
 } from 'lexical';
-import {type JSX, useEffect, useMemo} from 'react';
+import {type JSX, useEffect, useMemo, useState} from 'react';
+import {createPortal} from 'react-dom';
 
+import useModal from '../../hooks/useModal';
 import {createTufteContextOptions} from './tufteOptions';
 
 function $canDeletePlaygroundNode(node: LexicalNode): boolean {
@@ -38,16 +40,24 @@ function $canDeletePlaygroundNode(node: LexicalNode): boolean {
 
 export default function ContextMenuPlugin({
   tufteEnabled = false,
+  touchActions,
 }: {
   tufteEnabled?: boolean;
+  touchActions?: HTMLElement | null;
 }): JSX.Element {
   const [editor] = useLexicalComposerContext();
-  const tufte = useMemo(() => createTufteContextOptions(editor), [editor]);
+  const [modal, showModal] = useModal();
+  const [announcement, setAnnouncement] = useState('');
+  const tufte = useMemo(
+    () => createTufteContextOptions(editor, showModal, setAnnouncement),
+    [editor, showModal],
+  );
   useEffect(() => {
     if (tufteEnabled) return tufte.register();
   }, [tufte, tufteEnabled]);
 
   const items = useMemo(() => {
+    if (tufteEnabled) return tufte.items;
     return [
       new NodeContextMenuOption(`Remove Link`, {
         $onSelect: () => {
@@ -159,16 +169,39 @@ export default function ContextMenuPlugin({
           <i className="PlaygroundEditorTheme__contextMenuItemIcon clear" />
         ),
       }),
-      ...(tufteEnabled ? tufte.items : []),
     ];
   }, [editor, tufte, tufteEnabled]);
 
   return (
-    <NodeContextMenuPlugin
-      className="PlaygroundEditorTheme__contextMenu"
-      itemClassName="PlaygroundEditorTheme__contextMenuItem"
-      separatorClassName="PlaygroundEditorTheme__contextMenuSeparator"
-      items={items}
-    />
+    <>
+      {modal}
+      {touchActions && createPortal(
+        <button
+          type="button"
+          className="tufte-touch-block-actions"
+          onMouseDown={event => event.preventDefault()}
+          onClick={() => {
+            setAnnouncement('');
+            if (!tufte.openAtSelection(true)) {
+              setAnnouncement('Place the cursor in a document block first.');
+            }
+          }}>
+          Block Actions
+        </button>,
+        touchActions,
+      )}
+      {tufteEnabled && (
+        <span className="tufte-block-announcement" aria-live="polite">{announcement}</span>
+      )}
+      <NodeContextMenuPlugin
+        className={
+          'PlaygroundEditorTheme__contextMenu' +
+          (tufteEnabled ? ' tufte-context-menu' : '')
+        }
+        itemClassName="PlaygroundEditorTheme__contextMenuItem"
+        separatorClassName="PlaygroundEditorTheme__contextMenuSeparator"
+        items={items}
+      />
+    </>
   );
 }

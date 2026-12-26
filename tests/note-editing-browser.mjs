@@ -19,7 +19,26 @@ try {
   catch(e){results.push({name,status:'failed',message:e.stack});}
   finally{await page.close();}
  }
- async function enter(page){await page.locator('.editor').click();await page.keyboard.press('Control+Home');await page.keyboard.press('Alt+ArrowDown');}
+ async function placeBodyCaret(page,atEnd=false){
+  await page.locator('.editor').evaluate((editor,end)=>{
+   editor.focus();
+   const walker=document.createTreeWalker(editor,NodeFilter.SHOW_TEXT,{
+    acceptNode:text=>text.length&&!text.parentElement.closest('[data-note-id]')?
+     NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT
+   });
+   let text=walker.nextNode();
+   if(!text)throw Error('Expected body text in the note fixture');
+   if(end){
+    for(let next=walker.nextNode();next;next=walker.nextNode())text=next;
+   }
+   window.getSelection().collapse(text,end?text.length:0);
+  },atEnd);
+ }
+ async function enter(page){
+  await placeBodyCaret(page);
+  await page.keyboard.press('Alt+ArrowDown');
+  assert.equal(await page.evaluate(()=>Boolean(window.getSelection()?.anchorNode?.parentElement?.closest('[data-note-id]'))),true);
+ }
  async function state(page){
   await page.getByRole('button',{name:'JSON·HTML 확인',exact:true}).click();
   if(!await page.locator('details').evaluate(e=>e.open))await page.getByText('JSON과 발행 HTML 검사',{exact:true}).click();
@@ -32,8 +51,8 @@ try {
  await scenario('copy/paste creates independent note identity',async page=>{
   await enter(page);await page.getByRole('button',{name:'노트 링크 삽입',exact:true}).click();
   await page.getByRole('button',{name:'노트 이미지 삽입',exact:true}).click();
-  await selectNote(page);await page.keyboard.press('Control+c');
-  await page.keyboard.press('Control+End');await page.keyboard.press('Control+v');
+  await selectNote(page);await page.keyboard.press('ControlOrMeta+c');
+  await placeBodyCaret(page,true);await page.keyboard.press('ControlOrMeta+v');
   
   await page.waitForFunction(()=>document.querySelectorAll('[data-note-id]').length===2);
   const ids=await page.locator('[data-note-id]').evaluateAll(es=>es.map(e=>e.dataset.noteId));assert.equal(new Set(ids).size,2);
@@ -51,8 +70,7 @@ try {
   assert.equal(note.children.map(n=>n.text??'').join('').startsWith('Z'),true);
  });
  await scenario('ordinary body typing does not get intercepted by note guard',async page=>{
-  await page.locator('.editor').click();
-  await page.keyboard.press('Control+Home');
+  await placeBodyCaret(page);
   await page.keyboard.type('Q');
   const json=await state(page);
   assert.equal(json.root.children[0].children[0].text.startsWith('Q'),true);
@@ -61,9 +79,9 @@ try {
  await scenario('whole note delete/undo/redo preserves atomic payload',async page=>{
   const before=await state(page);await selectNote(page);await page.keyboard.press('Backspace');
   assert.equal(await page.locator('[data-note-id]').count(),0);
-  await page.keyboard.press('Control+z');assert.equal(await page.locator('[data-note-id]').count(),1);
+  await page.keyboard.press('ControlOrMeta+z');assert.equal(await page.locator('[data-note-id]').count(),1);
   assert.deepEqual(await state(page),before);
-  await page.locator('.editor').focus();await page.keyboard.press('Control+Shift+z');assert.equal(await page.locator('[data-note-id]').count(),0);
+  await page.locator('.editor').focus();await page.keyboard.press('ControlOrMeta+Shift+z');assert.equal(await page.locator('[data-note-id]').count(),0);
  });
  await scenario('body paragraph split and merge keeps note identity',async page=>{
   await enter(page);await page.keyboard.press('Escape');await page.keyboard.press('Enter');
@@ -96,7 +114,7 @@ try {
   await enter(page);await page.getByRole('button',{name:'노트 링크 삽입',exact:true}).click();
   await page.getByRole('button',{name:'노트 이미지 삽입',exact:true}).click();
   const original=await page.locator('[data-note-id]').innerText();
-  await page.locator('.editor').focus();await page.keyboard.press('Control+Home');await page.keyboard.press('Alt+ArrowDown');
+  await enter(page);
   await page.keyboard.press('ArrowRight');await page.keyboard.press('ArrowRight');
   await page.getByRole('button',{name:'노트 나누기',exact:true}).click();
   assert.equal(await page.locator('[data-note-id]').count(),2);
@@ -104,7 +122,7 @@ try {
   const ids=await page.locator('[data-note-id]').evaluateAll(es=>es.map(e=>e.dataset.noteId));assert.equal(new Set(ids).size,2);assert.equal(ids[0],'seed-note');
   await page.getByRole('button',{name:'실행 취소',exact:true}).click();assert.equal(await page.locator('[data-note-id]').count(),1);
   await page.getByRole('button',{name:'다시 실행',exact:true}).click();assert.equal(await page.locator('[data-note-id]').count(),2);
-  await page.locator('.editor').focus();await page.keyboard.press('Control+Home');await page.keyboard.press('Alt+ArrowDown');
+  await enter(page);
   await page.getByRole('button',{name:'다음 노트와 합치기',exact:true}).click();
   assert.equal(await page.locator('[data-note-id]').count(),1);assert.equal(await page.locator('[data-note-id]').innerText(),original);
   assert.equal(await page.locator('[data-note-id] a').count(),1,'merged link count');assert.equal(await page.locator('[data-note-id] img').count(),1,'merged image count');
@@ -118,9 +136,9 @@ try {
   assert.equal(await page.locator('.editor p > :first-child').getAttribute('data-note-id'),'seed-note');
  });
  await scenario('cut/paste moves a whole note without changing identity',async page=>{
-  await selectNote(page);await page.keyboard.press('Control+x');
+  await selectNote(page);await page.keyboard.press('ControlOrMeta+x');
   assert.equal(await page.locator('[data-note-id]').count(),0);
-  await page.keyboard.press('Control+End');await page.keyboard.press('Control+v');
+  await placeBodyCaret(page,true);await page.keyboard.press('ControlOrMeta+v');
   await page.waitForFunction(()=>document.querySelectorAll('[data-note-id]').length===1);
   assert.equal(await page.locator('[data-note-id]').getAttribute('data-note-id'),'seed-note');
  });
@@ -135,14 +153,14 @@ try {
  await scenario('plain multiline paste at note edge stays phrasing content',async page=>{
   await page.context().grantPermissions(['clipboard-read','clipboard-write']);
   await page.evaluate(()=>navigator.clipboard.writeText('여러\n줄'));
-  await enter(page);await page.keyboard.press('Control+v');
+  await enter(page);await page.keyboard.press('ControlOrMeta+v');
   assert.match(await page.locator('[data-note-id]').innerText(),/^여러\n줄/);
   assert.equal(await page.locator('[data-note-id] br').count(),1);
   assert.equal(await page.locator('[data-note-id] p').count(),0);
  });
  await scenario('paste a copied note into another note is explicitly refused',async page=>{
-  const before=await page.locator('[data-note-id]').innerText();await selectNote(page);await page.keyboard.press('Control+c');
-  await page.keyboard.press('Control+Home');await page.keyboard.press('Alt+ArrowDown');await page.keyboard.press('Control+v');
+  const before=await page.locator('[data-note-id]').innerText();await selectNote(page);await page.keyboard.press('ControlOrMeta+c');
+  await enter(page);await page.keyboard.press('ControlOrMeta+v');
   assert.equal(await page.locator('[data-note-id]').count(),1);assert.equal(await page.locator('[data-note-id]').innerText(),before);
   assert.match(await page.getByRole('status',{name:'편집 작업 상태',exact:true}).innerText(),/붙여넣을 수 없습니다/);
  });

@@ -14,7 +14,7 @@ try{
   try{if((await fetch(url)).ok)break;}catch{}
   if(i===99)throw Error('Editor server not ready');await setTimeout(100);
  }
- browser=await chromium.launch({headless:true,args:['--no-sandbox']});
+ browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),args:['--no-sandbox']});
  for(const width of [1440,375]){
  const page=await browser.newPage();await page.setViewportSize({width,height:1000});page.setDefaultTimeout(6000);
  const errors=[];page.on('pageerror',error=>errors.push(error.message));

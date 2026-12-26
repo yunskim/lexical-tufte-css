@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {spawn} from 'node:child_process';
 import {setTimeout as sleep} from 'node:timers/promises';
 import {chromium} from 'playwright';
+import {renderArticle} from '../packages/render/dist/index.js';
 
 const base=process.env.EDITOR_URL??'http://127.0.0.1:5195/';
 const url=new URL('host-assets.html',base).href;
@@ -64,10 +65,10 @@ try{
 
  // Replacement must be undoable without losing other host's document.
  await first.getByRole('textbox',{name:'Alpha 편집기'}).click();
- await page.keyboard.press('Control+z');
+ await page.keyboard.press('ControlOrMeta+z');
  await page.waitForFunction(()=>!document.querySelector('[data-testid="host-first-json"]')?.textContent?.includes('"hostAsset"'));
  assert.deepEqual(await getDoc('second'),beforeSecond);
- await page.keyboard.press('Control+Shift+z');
+ await page.keyboard.press('ControlOrMeta+Shift+z');
  await page.waitForFunction(()=>document.querySelector('[data-testid="host-first-json"]')?.textContent?.includes('"hostAsset"'));
 
  // A rejected URL cannot modify the selected image or silently drop its locator.
@@ -135,6 +136,37 @@ try{
  const inserted=images(await getDoc('first')).find(node=>node.alt==='새 노트 이미지');
  assert.deepEqual(inserted.hostAsset,{namespace:'alpha',assetId:'photo'});
  assert.deepEqual(await getDoc('second'),beforeSecond);
+
+ // An ordinary figure can bind a host revision without altering its caption or width.
+ const fullFigure=document=>document.lexicalState.root.children.flatMap(section=>section.children??[])
+  .find(node=>node.type==='tufte-figure'&&node.width==='fullwidth');
+ const figureBefore=fullFigure(await getDoc('first'));
+ assert.ok(figureBefore);
+ const caption=first.locator('figure[data-width="fullwidth"] figcaption');
+ await caption.click();
+ await pickFirst.click();await dialog.waitFor();
+ const figureRadio=dialog.getByRole('radio',{name:/그림 2 \(서버 그림 캡션\) · 그림/});
+ assert.ok(await figureRadio.isChecked(),'figure selection should preselect its own image');
+ await dialog.getByRole('radio',{name:/Atlas image/}).check();
+ await dialog.getByRole('combobox',{name:'버전'}).selectOption('rev-2');
+ await dialog.getByRole('textbox',{name:/대체 텍스트/}).fill('호스트 그림 개정본');
+ const newFigureURL='/fixture.svg?revision=rev-2';
+ await page.evaluate(url=>{window.__hostAssetHarness.url=url;},newFigureURL);
+ await dialog.getByRole('button',{name:'외부 이미지 연결'}).click();
+ await dialog.waitFor({state:'hidden'});
+ await first.getByRole('img',{name:'호스트 그림 개정본'}).waitFor();
+ const afterFigureDoc=await getDoc('first');
+ const figureAfter=fullFigure(afterFigureDoc);
+ assert.equal(figureAfter.width,figureBefore.width);
+ assert.deepEqual(figureAfter.children.slice(1),figureBefore.children.slice(1));
+ assert.equal(figureAfter.children[0].src,newFigureURL);
+ assert.deepEqual(figureAfter.children[0].hostAsset,{namespace:'alpha',assetId:'atlas',revisionId:'rev-2'});
+ const published=renderArticle(JSON.parse(JSON.stringify(afterFigureDoc)));
+ assert.equal(published.ok,true,JSON.stringify(published.diagnostics));
+ assert.match(published.html,/<figure class="fullwidth"><img[^>]+revision=rev-2/);
+ assert.match(published.html,/서버 그림 캡션/);
+ assert.deepEqual(await getDoc('second'),beforeSecond);
+
  assert.equal(await page.getByTestId('host-errors').innerText(),'');
  assert.deepEqual(errors,[]);
  console.log('Host image picker: search/filter, pinned revision, canonical host locator, undo/redo, invalid URLs, cancelled stale response, note insert and two-host isolation PASS.');

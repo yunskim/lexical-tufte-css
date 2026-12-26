@@ -1,0 +1,16 @@
+:root {font:100%/1.5 system-ui,sans-serif;color:#20312c;background:#f6f5ef;}
+body {margin:0;}
+main {width:min(100% - 2rem, 76rem);margin:2rem auto;}
+header {border-bottom:1px solid #c9cec5;margin-bottom:1.5rem;}
+header h1 {margin-bottom:.2rem;}
+header a {display:inline-block;margin-bottom:.85rem;}
+.workspace {display:grid;grid-template-columns:minmax(12rem,1fr) minmax(0,3fr);gap:2rem;}
+label {display:block;margin:.6rem 0;}
+input,select,button {font:inherit;}
+input:not([type="file"]),select {display:block;width:min(100%,36rem);padding:.35rem;box-sizing:border-box;}
+button {padding:.38rem .65rem;cursor:pointer;margin:.18rem 0;}
+button:disabled {cursor:default;}
+.actions {display:flex;flex-wrap:wrap;gap:.45rem;margin:1rem 0;}
+.editor-host {background:#fffff8;border:1px solid #bdc7be;padding:1rem;min-height:12rem;}
+iframe {margin-top:1rem;width:100%;min-height:20rem;border:1px solid #bdc7be;}
+@media(max-width:700px) {.workspace {grid-template-columns:minmax(0,1fr);gap:1rem;}}

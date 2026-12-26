@@ -1,42 +1,46 @@
-import {isEmbedURL, isSafeURL} from '@lexical-tufte/document';
+import {OPEN_TUFTE_NOTE_IMAGE_EDITOR_COMMAND} from '@lexical-tufte/editor-react';
 import {
-  $createEmbedNode,
-  $createFigureNode,
+  $canConvertTufteNote,
+  $canInsertTufteNoteAt,
+  $createCaptionNode,
   $createFullwidthNode,
-  $createImageQuiltNode,
-  $createInlineImageNode,
+  canonicalBlockType,
+  CaptionNode,
+  FigureNode,
   $createSectionNode,
-  $createTableLayoutNode,
   $createTufteCodeNode,
-  $createTufteParagraphNode,
+  $createTufteHeadingNode,
   $getContainingNote,
-  INSERT_TUFTE_DEFINITION_LIST_COMMAND,
-  INSERT_TUFTE_QUOTATION_COMMAND,
-  INSERT_TUFTE_SECTION_COMMAND,
+  InlineImageNode,
+  ImageQuiltNode,
   SectionNode,
 } from '@lexical-tufte/lexical';
-import {$createTableNodeWithDimensions} from '@lexical/table';
 import {
   $addUpdateTag,
   $createParagraphNode,
-  $getNodeByKey,
   $getRoot,
   $getSelection,
   $isElementNode,
+  $isNodeSelection,
+  $isParagraphNode,
   $isRangeSelection,
   HISTORY_PUSH_TAG,
   type LexicalEditor,
   type LexicalNode,
-  type NodeKey,
 } from 'lexical';
-import {type JSX, useState} from 'react';
+import type {JSX} from 'react';
+
+import {tufteActions as actions} from '../tufteActions';
 
 import type useModal from '../../hooks/useModal';
-import {$createDocumentHeadingNode} from '../../nodes/DocumentHeadingNode';
-import Button from '../../ui/Button';
-import {DialogActions} from '../../ui/Dialog';
-import {DropDownItem} from '../../ui/DropDown';
-import TextInput from '../../ui/TextInput';
+import {
+  $createDocumentHeadingNode,
+  DocumentHeadingNode,
+  type DocumentHeadingKind,
+} from '../../nodes/DocumentHeadingNode';
+import {openTufteDetail} from './TufteDetailDialog';
+import {headingPreviewStyle, TufteMenuGroup} from './TufteMenuGroup';
+import {openTufteInsertDialog} from './TufteInsertDialog';
 
 function $sectionBlock(): LexicalNode | null {
   const selection = $getSelection();
@@ -52,297 +56,487 @@ function $sectionBlock(): LexicalNode | null {
   return null;
 }
 
-type MediaKind = 'figure' | 'imagequilt' | 'embed';
-
-function normalizeYouTubeURL(value: string): string | null {
-  if (isEmbedURL(value, 'youtube')) return value;
-  if (!/^https:\/\//i.test(value) || !isSafeURL(value, 'link')) return null;
-  const url = new URL(value);
-  if (url.protocol !== 'https:' || url.port) return null;
-
-  let videoId: string | null = null;
-  if (url.hostname === 'youtu.be') {
-    videoId = url.pathname.slice(1);
-  } else if (
-    ['youtube.com', 'www.youtube.com', 'm.youtube.com'].includes(url.hostname)
-  ) {
-    videoId =
-      url.pathname === '/watch'
-        ? url.searchParams.get('v')
-        : (/^\/(?:embed|shorts)\/([^/]+)$/.exec(url.pathname)?.[1] ?? null);
-  } else if (url.hostname === 'www.youtube-nocookie.com') {
-    videoId = /^\/embed\/([^/]+)$/.exec(url.pathname)?.[1] ?? null;
-  }
-
-  if (!videoId || !/^[A-Za-z0-9_-]{11}$/.test(videoId)) return null;
-  return `https://www.youtube-nocookie.com/embed/${videoId}`;
-}
-
-function TufteMediaForm({
-  kind,
-  insert,
-}: {
-  kind: MediaKind;
-  insert: (create: () => LexicalNode) => void;
-}): JSX.Element {
-  const [src, setSrc] = useState('');
-  const [description, setDescription] = useState('');
-  const [wide, setWide] = useState(false);
-  const [width, setWidth] = useState('');
-  const [height, setHeight] = useState('');
-  const url = src.trim();
-  const youtubeURL = kind === 'embed' ? normalizeYouTubeURL(url) : null;
-  const provider = youtubeURL
-    ? 'youtube'
-    : isEmbedURL(url, 'vimeo')
-      ? 'vimeo'
-      : null;
-  const dimensions = [Number(width), Number(height)];
-  const valid =
-    kind === 'embed'
-      ? provider !== null && description.trim().length <= 1000
-      : isSafeURL(url, 'image') &&
-        (kind !== 'imagequilt' ||
-          dimensions.every(n => Number.isSafeInteger(n) && n > 0));
-
+function $hasImage(node: LexicalNode): boolean {
   return (
-    <>
-      <TextInput
-        autoFocus
-        label={
-          kind === 'embed' ? 'YouTube 링크 또는 Vimeo 임베드 URL' : '이미지 URL'
-        }
-        value={src}
-        onChange={setSrc}
-        placeholder={kind === 'embed' ? 'https://youtu.be/…' : ''}
-      />
-      <TextInput
-        label={kind === 'embed' ? '동영상 제목 (선택)' : '대체 텍스트'}
-        value={description}
-        onChange={setDescription}
-        placeholder=""
-      />
-      {kind === 'imagequilt' && (
-        <>
-          <TextInput
-            label="너비(px)"
-            value={width}
-            onChange={setWidth}
-            placeholder=""
-          />
-          <TextInput
-            label="높이(px)"
-            value={height}
-            onChange={setHeight}
-            placeholder=""
-          />
-        </>
-      )}
-      <label>
-        <input
-          type="checkbox"
-          checked={wide}
-          onChange={event => setWide(event.target.checked)}
-        />{' '}
-        전체 폭
-      </label>
-      <DialogActions>
-        <Button
-          disabled={!valid}
-          onClick={() => {
-            if (!valid) return;
-            const layout = wide ? 'fullwidth' : 'body';
-            if (kind === 'embed' && provider) {
-              insert(() =>
-                $createEmbedNode(
-                  provider,
-                  youtubeURL ?? url,
-                  description.trim() ||
-                    (provider === 'youtube'
-                      ? 'YouTube 동영상'
-                      : 'Vimeo 동영상'),
-                  'figure',
-                  layout,
-                ),
-              );
-            } else if (kind === 'imagequilt') {
-              insert(() =>
-                $createFigureNode(layout).append(
-                  $createImageQuiltNode(
-                    url,
-                    description,
-                    undefined,
-                    Number(width),
-                    Number(height),
-                  ),
-                ),
-              );
-            } else {
-              insert(() =>
-                $createFigureNode(layout).append(
-                  $createInlineImageNode(url, description),
-                ),
-              );
-            }
-          }}>
-          삽입
-        </Button>
-      </DialogActions>
-    </>
+    node instanceof InlineImageNode ||
+    ($isElementNode(node) && node.getChildren().some($hasImage))
   );
 }
 
 export default function TufteBlockMenu({
   editor,
   showModal,
+  insertLink,
 }: {
   editor: LexicalEditor;
   showModal: ReturnType<typeof useModal>[1];
+  insertLink: () => void;
 }): JSX.Element {
-  function insertBlock(create: () => LexicalNode, targetKey?: NodeKey) {
+  function insertBlock(create: () => LexicalNode) {
     editor.update(() => {
       if (!editor.isEditable() || editor.isComposing()) return;
-      const target = targetKey ? $getNodeByKey(targetKey) : $sectionBlock();
-      if (!target?.isAttached() || !(target.getParent() instanceof SectionNode))
-        return;
-      $addUpdateTag(HISTORY_PUSH_TAG);
+      const target = $sectionBlock();
+      if (!target) return;
       const block = create();
+      $addUpdateTag(HISTORY_PUSH_TAG);
       target.insertAfter(block);
       if ($isElementNode(block)) block.selectStart();
       else block.selectNext();
     });
   }
 
-  function insertHeading(kind: 'title' | 'subtitle') {
+  function insertHeading(kind: DocumentHeadingKind) {
     editor.update(() => {
       if (!editor.isEditable() || editor.isComposing()) return;
       const root = $getRoot();
-      const heading = $createDocumentHeadingNode(kind);
-      const firstSection = root
+      const existing = root
         .getChildren()
-        .find(node => node instanceof SectionNode);
+        .find(
+          node =>
+            node instanceof DocumentHeadingNode && node.getKind() === kind,
+        );
+      if (existing instanceof DocumentHeadingNode) {
+        existing.selectEnd();
+        return;
+      }
+      const heading = $createDocumentHeadingNode(kind);
+      const first = root.getFirstChild();
+      const before =
+        kind === 'subtitle' &&
+        first instanceof DocumentHeadingNode &&
+        first.getKind() === 'title'
+          ? first.getNextSibling()
+          : first;
       $addUpdateTag(HISTORY_PUSH_TAG);
-      if (firstSection) firstSection.insertBefore(heading);
+      if (before) before.insertBefore(heading);
       else root.append(heading);
       heading.selectStart();
     });
   }
 
   function insertSection() {
-    const inSection = editor.read(() => $sectionBlock() !== null);
-    if (inSection) {
-      editor.dispatchCommand(INSERT_TUFTE_SECTION_COMMAND, undefined);
+    if (editor.read(() => $sectionBlock() !== null)) {
+      actions.section.run(editor);
       return;
     }
     editor.update(() => {
       if (!editor.isEditable() || editor.isComposing()) return;
-      const paragraph = $createParagraphNode();
+      const root = $getRoot();
+      const last = root.getLastChild();
+      const paragraph =
+        $isParagraphNode(last) &&
+        last.getTextContentSize() === 0 &&
+        last.getType() === 'paragraph'
+          ? last
+          : $createParagraphNode();
       $addUpdateTag(HISTORY_PUSH_TAG);
-      $getRoot().append($createSectionNode().append(paragraph));
+      const section = $createSectionNode();
+      root.append(section);
+      section.append(paragraph);
       paragraph.selectStart();
     });
   }
 
-  function openMedia(kind: MediaKind, title: string) {
-    const targetKey = editor.read(() => $sectionBlock()?.getKey());
-    if (!targetKey) return;
-    showModal(title, onClose => (
-      <TufteMediaForm
-        kind={kind}
-        insert={create => {
-          insertBlock(create, targetKey);
-          onClose();
-        }}
-      />
-    ));
+  function $selectedFigure() {
+    const selection = $getSelection();
+    const selected = $isNodeSelection(selection) ? selection.getNodes() : [];
+    let node: LexicalNode | null = $isRangeSelection(selection)
+      ? selection.anchor.getNode()
+      : selected.length === 1
+        ? selected[0]
+        : null;
+    if (
+      $isRangeSelection(selection) &&
+      selection.anchor.type === 'element' &&
+      node instanceof SectionNode
+    ) {
+      const next = node.getChildAtIndex(selection.anchor.offset);
+      if (next instanceof FigureNode) return next;
+    }
+    for (; node; node = node.getParent()) {
+      if (node instanceof FigureNode) return node;
+    }
+    return null;
   }
 
-  const inSection = editor.read(() => $sectionBlock() !== null);
-  const items: [string, () => void][] = [
-    ['문서 제목 삽입', () => insertHeading('title')],
-    ['부제목 삽입', () => insertHeading('subtitle')],
-    ['Tufte 섹션 삽입', insertSection],
-  ];
-  if (inSection) {
-    items.push(
-      [
-        '산세리프 문단 삽입',
-        () => insertBlock(() => $createTufteParagraphNode('sans')),
-      ],
-      [
-        '제사(Epigraph) 삽입',
-        () =>
-          editor.dispatchCommand(INSERT_TUFTE_QUOTATION_COMMAND, 'epigraph'),
-      ],
-      [
-        '정의 목록 삽입',
-        () =>
-          editor.dispatchCommand(
-            INSERT_TUFTE_DEFINITION_LIST_COMMAND,
-            undefined,
-          ),
-      ],
-      [
-        '섹션 출처 삽입',
-        () =>
-          editor.dispatchCommand(
-            INSERT_TUFTE_QUOTATION_COMMAND,
-            'section-footer',
-          ),
-      ],
-      [
-        '전체 폭 코드 블록 삽입',
-        () => insertBlock(() => $createTufteCodeNode('fullwidth')),
-      ],
-      [
-        '전체 폭 블록 삽입',
-        () =>
-          insertBlock(() =>
-            $createFullwidthNode().append($createParagraphNode()),
-          ),
-      ],
-      [
-        '본문 폭 표 삽입',
-        () =>
-          insertBlock(() =>
-            $createTableLayoutNode('body').append(
-              $createTableNodeWithDimensions(2, 2),
-            ),
-          ),
-      ],
-      [
-        '전체 폭 표 삽입',
-        () =>
-          insertBlock(() =>
-            $createTableLayoutNode('fullwidth').append(
-              $createTableNodeWithDimensions(2, 2),
-            ),
-          ),
-      ],
-      [
-        '스크롤 표 삽입',
-        () =>
-          insertBlock(() =>
-            $createTableLayoutNode('scroll').append(
-              $createTableNodeWithDimensions(2, 2),
-            ),
-          ),
-      ],
-      ['Tufte 그림 삽입', () => openMedia('figure', 'Tufte 그림 삽입')],
-      ['ImageQuilt 삽입', () => openMedia('imagequilt', 'ImageQuilt 삽입')],
-      ['동영상 임베드 삽입', () => openMedia('embed', '동영상 임베드 삽입')],
-    );
+  function figureCaption() {
+    editor.update(() => {
+      if (!editor.isEditable() || editor.isComposing()) return;
+      const figure = $selectedFigure();
+      if (!figure) return;
+      const caption = figure
+        .getChildren()
+        .find(node => node instanceof CaptionNode);
+      if (caption instanceof CaptionNode) {
+        caption.selectEnd();
+        return;
+      }
+      const created = $createCaptionNode();
+      $addUpdateTag(HISTORY_PUSH_TAG);
+      figure.append(created);
+      created.selectStart();
+    });
   }
+
+  function $selectedAncestor(type: string): LexicalNode | null {
+    const selection = $getSelection();
+    if (!$isRangeSelection(selection) || !selection.isCollapsed()) return null;
+    for (
+      let node: LexicalNode | null = selection.anchor.getNode();
+      node;
+      node = node.getParent()
+    ) {
+      if (canonicalBlockType(node.getType()) === type) return node;
+    }
+    return null;
+  }
+
+  function $selectedNote() {
+    const selection = $getSelection();
+    if ($isRangeSelection(selection)) {
+      const note = $getContainingNote(selection.anchor.getNode());
+      return note?.is($getContainingNote(selection.focus.getNode()))
+        ? note
+        : null;
+    }
+    const nodes = $isNodeSelection(selection) ? selection.getNodes() : [];
+    return nodes.length === 1 ? $getContainingNote(nodes[0]) : null;
+  }
+
+  function editNoteImage() {
+    editor.update(() => {
+      const note = $selectedNote();
+      if (!note || !editor.isEditable() || editor.isComposing()) return;
+      if ($isNodeSelection($getSelection())) note.selectEnd();
+      editor.dispatchCommand(
+        OPEN_TUFTE_NOTE_IMAGE_EDITOR_COMMAND,
+        editor.getRootElement(),
+      );
+    });
+  }
+
+  const availability = editor.read(() => {
+    const block = $sectionBlock();
+    const selection = $getSelection();
+    const quote = block ? $selectedAncestor('quote') : null;
+    const footer = block ? $selectedAncestor('tufte-section-footer') : null;
+    const note = $selectedNote();
+    const noteConversion = note?.getType() === 'tufte-sidenote' ? 'marginnote' : 'sidenote';
+    const quoteInEpigraph = quote?.getParent()?.getType() === 'tufte-epigraph';
+    const figure = $selectedFigure();
+    const figureImage = figure
+      ?.getChildren()
+      .find(node => node instanceof InlineImageNode);
+    return {
+      inSection: !!block,
+      list: !!block && !!$selectedAncestor('list'),
+      definitionList: !!block && !!$selectedAncestor('tufte-definition-list'),
+      canAttribute:
+        $isElementNode(quote) &&
+        !quote
+          .getChildren()
+          .some(child => child.getType() === 'tufte-attribution'),
+      quote,
+      quoteInEpigraph,
+      canCiteFooter:
+        $isElementNode(footer) &&
+        !footer.getChildren().some(child => child.getType() === 'tufte-cite'),
+      figure,
+      figureImage,
+      imageQuilt: figure
+        ?.getChildren()
+        .find(node => node instanceof ImageQuiltNode),
+      note,
+      canInsertNote:
+        $isRangeSelection(selection) &&
+        selection.isCollapsed() &&
+        !editor.isComposing() &&
+        $canInsertTufteNoteAt(
+          selection.anchor.getNode(),
+          'sidenote',
+          selection.anchor.offset,
+        ),
+      noteConversion,
+      canConvertNote: !!note && !editor.isComposing() && $canConvertTufteNote(note, noteConversion),
+      noteHasImage: !!note && $hasImage(note),
+      text: $isRangeSelection(selection),
+    } as const;
+  });
+  const sectionHint = availability.inSection
+    ? undefined
+    : 'Place the cursor in a section.';
+  const textHint = availability.text ? undefined : 'Place the cursor in text.';
   return (
     <>
-      {items.map(([label, onClick]) => (
-        <DropDownItem
-          className="item wide tufte-block-option"
-          key={label}
-          onClick={onClick}>
-          <span className="text">{label}</span>
-        </DropDownItem>
-      ))}
+      <TufteMenuGroup
+        label="Structure"
+        style={headingPreviewStyle(editor)}
+        items={[
+          [actions.title, () => insertHeading('title'), undefined],
+          [actions.subtitle, () => insertHeading('subtitle'), undefined],
+          [actions.section, insertSection],
+          [actions.paragraph, () => insertBlock($createParagraphNode), sectionHint],
+          [
+            actions.h2,
+            () => insertBlock(() => $createTufteHeadingNode('h2')),
+            sectionHint,
+          ],
+          [
+            actions.h3,
+            () => insertBlock(() => $createTufteHeadingNode('h3')),
+            sectionHint,
+          ],
+          [
+            actions.divider,
+            () => actions.divider.run(editor),
+            sectionHint,
+          ],
+          [
+            actions.fullwidth,
+            () =>
+              insertBlock(() =>
+                $createFullwidthNode().append($createParagraphNode()),
+              ),
+            sectionHint,
+          ],
+        ]}
+      />
+      <TufteMenuGroup
+        label="Lists"
+        items={[
+          [
+            actions.bulletList,
+            () => actions.bulletList.run(editor),
+            sectionHint,
+          ],
+          [
+            actions.numberedList,
+            () => actions.numberedList.run(editor),
+            sectionHint,
+          ],
+          [
+            actions.definitionList,
+            () => actions.definitionList.run(editor),
+            sectionHint,
+          ],
+          [
+            actions.listItem,
+            () => actions.listItem.run(editor),
+            availability.list ? undefined : 'Place the cursor in a list.',
+          ],
+          [
+            actions.definitionPair,
+            () => actions.definitionPair.run(editor),
+            availability.definitionList
+              ? undefined
+              : 'Place the cursor in a definition list.',
+          ],
+        ]}
+      />
+      <TufteMenuGroup
+        label="Quotations"
+        items={[
+          [
+            actions.quote,
+            () => actions.quote.run(editor),
+            sectionHint,
+          ],
+          [
+            actions.epigraph,
+            () => actions.epigraph.run(editor),
+            sectionHint,
+          ],
+          [
+            actions.attribution,
+            () => actions.attribution.run(editor),
+            availability.canAttribute
+              ? undefined
+              : 'Place the cursor in a quote without an attribution.',
+          ],
+          [
+            actions.sectionFooter,
+            () => actions.sectionFooter.run(editor),
+            sectionHint,
+          ],
+          [
+            actions.quoteURL,
+            () => {
+              if (availability.quote)
+                openTufteDetail(
+                  editor,
+                  showModal,
+                  'quote-url',
+                  availability.quote,
+                );
+            },
+            availability.quote ? undefined : 'Place the cursor in a quote.',
+          ],
+          [
+            actions.sectionCitation,
+            () => actions.sectionCitation.run(editor),
+            availability.canCiteFooter
+              ? undefined
+              : 'Place the cursor in a section footer without a citation.',
+          ],
+          [
+            actions.epigraphQuote,
+            () => actions.epigraphQuote.run(editor),
+            availability.quoteInEpigraph
+              ? undefined
+              : 'Place the cursor in an epigraph quote.',
+          ],
+        ]}
+      />
+      <TufteMenuGroup
+        label="Notes"
+        items={[
+          [
+            actions.sidenote,
+            () => actions.sidenote.run(editor),
+            availability.canInsertNote
+              ? undefined
+              : 'Place the cursor in supported body or quote text.',
+          ],
+          [
+            actions.marginnote,
+            () => actions.marginnote.run(editor),
+            availability.canInsertNote
+              ? undefined
+              : 'Place the cursor in supported body or quote text.',
+          ],
+          [
+            availability.noteConversion === 'marginnote'
+              ? actions.toMarginnote
+              : actions.toSidenote,
+            () => (availability.noteConversion === 'marginnote'
+              ? actions.toMarginnote
+              : actions.toSidenote).run(editor),
+            availability.canConvertNote ? undefined : 'Select a convertible note.',
+          ],
+          [
+            actions.noteImage,
+            () => {
+              if (availability.note)
+                openTufteDetail(
+                  editor,
+                  showModal,
+                  'note-image',
+                  availability.note,
+                );
+            },
+            availability.note
+              ? undefined
+              : 'Place the cursor in a sidenote or margin note.',
+          ],
+          [
+            actions.editNoteImage,
+            editNoteImage,
+            availability.noteHasImage
+              ? undefined
+              : 'Place the cursor in a note containing an image.',
+          ],
+        ]}
+      />
+      <TufteMenuGroup
+        label="Figures"
+        items={[
+          [
+            actions.figure,
+            () => openTufteInsertDialog(editor, showModal, 'figure'),
+            sectionHint,
+          ],
+          [
+            actions.editFigure,
+            () => {
+              if (availability.figureImage)
+                openTufteDetail(
+                  editor,
+                  showModal,
+                  'figure-image',
+                  availability.figureImage,
+                );
+            },
+            availability.figureImage
+              ? undefined
+              : 'Select a figure containing an image.',
+          ],
+          [
+            actions.caption,
+            figureCaption,
+            availability.figure ? undefined : 'Select a figure.',
+          ],
+          [
+            actions.quilt,
+            () => openTufteInsertDialog(editor, showModal, 'imagequilt'),
+            sectionHint,
+          ],
+          [
+            actions.editQuilt,
+            () => {
+              if (availability.imageQuilt)
+                openTufteDetail(
+                  editor,
+                  showModal,
+                  'imagequilt',
+                  availability.imageQuilt,
+                );
+            },
+            availability.imageQuilt
+              ? undefined
+              : 'Select an ImageQuilt figure.',
+          ],
+          [
+            actions.figureNote,
+            () => {
+              if (availability.figure)
+                openTufteDetail(
+                  editor,
+                  showModal,
+                  'figure-note',
+                  availability.figure,
+                );
+            },
+            availability.figure ? undefined : 'Select a figure.',
+          ],
+        ]}
+      />
+      <TufteMenuGroup
+        label="Tables"
+        items={[
+          [
+            actions.table,
+            () => openTufteInsertDialog(editor, showModal, 'table'),
+            sectionHint,
+          ],
+          [
+            actions.headerTable,
+            () => openTufteInsertDialog(editor, showModal, 'table', true),
+            sectionHint,
+          ],
+        ]}
+      />
+      <TufteMenuGroup
+        label="Video"
+        items={[
+          [
+            actions.video,
+            () => openTufteInsertDialog(editor, showModal, 'video'),
+            sectionHint,
+          ],
+        ]}
+      />
+      <TufteMenuGroup
+        label="Links and Code"
+        items={[
+          [actions.link, insertLink, textHint],
+          [actions.inlineCode, () => actions.inlineCode.run(editor), textHint],
+          [
+            actions.codeBlock,
+            () => insertBlock(() => $createTufteCodeNode()),
+            sectionHint,
+          ],
+        ]}
+      />
     </>
   );
 }

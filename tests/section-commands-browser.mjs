@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {placeCaret} from './editor-caret.mjs';
 import {chromium} from 'playwright';
 import {spawn} from 'node:child_process';
 import {setTimeout} from 'node:timers/promises';
@@ -15,14 +16,14 @@ try{
  const page=await browser.newPage();page.setDefaultTimeout(5000);const errors=[];page.on('pageerror',error=>errors.push(error.message));await page.goto(url);const editor=page.locator('.editor');await editor.waitFor();
  async function snapshot(){await page.getByRole('button',{name:'JSON·HTML 확인',exact:true}).click();if(!await page.locator('details').evaluate(e=>e.open))await page.getByText('JSON과 발행 HTML 검사',{exact:true}).click();return JSON.parse(await page.getByRole('textbox',{name:'문서 JSON',exact:true}).inputValue());}
  const click=name=>page.getByRole('button',{name,exact:true}).click();
- await editor.click();await page.keyboard.press('Control+Home');const initial=await snapshot();
+ await placeCaret(editor.locator('p').first());const initial=await snapshot();
  await click('본문을 섹션으로 묶기');const wrapped=await snapshot();assert.equal(wrapped.root.children.length,1);assert.equal(wrapped.root.children[0].type,'tufte-section');assert.deepEqual(wrapped.root.children[0].children,initial.root.children);
  await click('본문 제목 h2');assert.match(await page.getByRole('status',{name:'편집 작업 상태',exact:true}).innerText(),/주석/);assert.deepEqual(await snapshot(),wrapped);
  await click('다음 섹션 추가');await page.keyboard.insertText('제목 검증');assert.equal(await editor.locator(':scope > section').count(),2);
  const paragraph=await snapshot();await click('본문 제목 h2');const heading=await snapshot();assert.equal(await editor.locator('h2').innerText(),'제목 검증');
  await click('실행 취소');assert.deepEqual(await snapshot(),paragraph);await click('다시 실행');assert.deepEqual(await snapshot(),heading);
  await click('본문 제목 h3');assert.equal(await editor.locator('h3').innerText(),'제목 검증');await click('본문 문단');assert.equal(await editor.locator('h3').count(),0);
- await page.getByText('제목 검증',{exact:true}).click();await page.keyboard.press('End');await page.keyboard.press('Enter');await page.keyboard.insertText('둘째 블록');await click('현재 블록 앞에서 섹션 나누기');
+ await placeCaret(page.getByText('제목 검증',{exact:true}),{atEnd:true});await page.keyboard.press('Enter');await page.keyboard.insertText('둘째 블록');await click('현재 블록 앞에서 섹션 나누기');
  assert.equal(await editor.locator(':scope > section').count(),3);assert.equal(await editor.locator(':scope > section').nth(2).innerText(),'둘째 블록');
  await page.getByText('제목 검증',{exact:true}).click();await click('다음 섹션과 합치기');assert.equal(await editor.locator(':scope > section').count(),2);assert.match(await editor.locator(':scope > section').nth(1).innerText(),/제목 검증[\s\S]*둘째 블록/);
  const merged=await snapshot();
@@ -39,8 +40,7 @@ try{
  await click('실행 취소');assert.deepEqual(await snapshot(),merged);
  await click('다시 실행');assert.deepEqual(await snapshot(),withRule);
  await click('실행 취소');assert.deepEqual(await snapshot(),merged);
- await page.getByText('둘째 블록',{exact:true}).click();
- await page.keyboard.press('End');
+ await placeCaret(page.getByText('둘째 블록',{exact:true}),{atEnd:true});
  await click('섹션 출처 삽입');
  const withFooter=await snapshot();
  assert.equal(withFooter.root.children[1].children.at(-1).type,'tufte-section-footer');
@@ -56,8 +56,7 @@ try{
  await click('실행 취소');
  await click('실행 취소');
  assert.deepEqual(await snapshot(),merged);
- await page.getByText('둘째 블록',{exact:true}).click();
- await page.keyboard.press('End');
+ await placeCaret(page.getByText('둘째 블록',{exact:true}),{atEnd:true});
  await click('인용문 삽입');
  const withQuote=await snapshot();
  assert.equal(withQuote.root.children[1].children.at(-1).type,'quote');
@@ -73,8 +72,7 @@ try{
  await click('실행 취소');
  await click('실행 취소');
  assert.deepEqual(await snapshot(),merged);
- await page.getByText('둘째 블록',{exact:true}).click();
- await page.keyboard.press('End');
+ await placeCaret(page.getByText('둘째 블록',{exact:true}),{atEnd:true});
  await click('Epigraph 삽입');
  const withEpigraph=await snapshot();
  assert.equal(withEpigraph.root.children[1].children.at(-1).type,'tufte-epigraph');

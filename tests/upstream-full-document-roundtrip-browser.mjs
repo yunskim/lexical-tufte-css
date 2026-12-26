@@ -97,6 +97,27 @@ try{
   return result.html;
  };
  const published=publishV2(roundtrip.value);
+
+ // The snapshot fixture translates the known legacy iframe. A raw legacy
+ // provider URL must fail without replacing the open editor.
+ const rejected=structuredClone(input);
+ const figureSection=rejected.lexicalState.root.children[5];
+ const embedIndex=figureSection.children.findIndex(node=>node.type==='tufte-embed');
+ assert.ok(embedIndex>=0);
+ figureSection.children[embedIndex].src=originalFrame.src;
+ const embedPath='$.lexicalState.root.children[5].children['+embedIndex+'].src';
+ const rejectedSnapshot=JSON.stringify(rejected);
+ const deniedLoad=loadMigratedDocumentIntoEditor(reopened,rejected);
+ const deniedPublish=renderArticle(rejected);
+ assert.equal(deniedLoad.ok,false);
+ assert.equal(deniedPublish.ok,false);
+ assert.equal(deniedPublish.html,null);
+ for(const denial of [deniedLoad,deniedPublish]){
+  assert.ok(denial.diagnostics.some(item=>item.code==='UNSAFE_EMBED'&&item.path===embedPath),
+   JSON.stringify(denial.diagnostics));
+ }
+ assert.deepEqual(exportCanonicalEditorState(reopened.getEditorState()),onDisk.lexicalState);
+ assert.equal(JSON.stringify(rejected),rejectedSnapshot);
  assert.equal((published.match(/<section>/g)||[]).length,9);
  assert.equal((published.match(/class="iframe-wrapper"/g)||[]).length,1);
  assert.equal((published.match(/aria-label="Toggle /g)||[]).length,7);
@@ -281,6 +302,7 @@ try{
      throw Error('Pinned iframe wrapper geometry hierarchy disappeared');
     const outer=wrapper.getBoundingClientRect(),inner=frame.getBoundingClientRect();
     return {
+     sectionWidth:wrapper.parentElement.getBoundingClientRect().width,
      wrapper:[outer.width,outer.height],
      iframe:[inner.width,inner.height],
      wrapperPosition:getComputedStyle(wrapper).position,
@@ -297,11 +319,19 @@ try{
    [newLayout.wrapperPosition,newLayout.iframePosition],
    ['relative','absolute']
   );
-  for(const target of ['wrapper','iframe']){
-   for(let i=0;i<2;i++)
-    assert.ok(Math.abs(oldLayout[target][i]-newLayout[target][i])<=1,
-     width+'px: '+target+' dimension '+i+' deviates from official CSS');
+  const near=(actual,expected,description)=>{
+   assert.ok(Math.abs(actual-expected)<=1,
+    width+'px: '+description+' expected '+expected+'px, observed '+actual+'px');
+  };
+  const widthFraction=width<=760?0.9:0.55;
+  for(const layout of measures){
+   near(layout.wrapper[0],layout.sectionWidth*widthFraction,'wrapper width');
+   near(layout.iframe[0],layout.wrapper[0],'iframe fills wrapper width');
+   near(layout.iframe[1],layout.wrapper[1],'iframe fills wrapper height');
   }
+  near(oldLayout.wrapper[1],oldLayout.sectionWidth*9/16+25,
+   'official parent-relative padding and extra 25px');
+  near(newLayout.wrapper[1],newLayout.wrapper[0]*9/16,'published 16:9 aspect ratio');
  }
  console.log('All-nine-section document: pinned DOM/7 notes, safe iframe/code exceptions, v1->v2 strict Lexical persistence/reopen, one isolated edit, and six iframe CSS viewport checks.');
 }finally{

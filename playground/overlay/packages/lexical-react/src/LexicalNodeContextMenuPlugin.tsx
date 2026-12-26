@@ -137,6 +137,7 @@ class NodeContextMenuGroup {
   constructor(
     readonly title: string,
     readonly items: ContextMenuType[],
+    readonly icon?: JSX.Element,
   ) {}
 }
 
@@ -154,7 +155,7 @@ function getVisibleItems(
     if (item instanceof NodeContextMenuGroup) {
       const children = getVisibleItems(item.items, node);
       if (children.length > 0) {
-        visible.push(new NodeContextMenuGroup(item.title, children));
+        visible.push(new NodeContextMenuGroup(item.title, children, item.icon));
       }
     } else if (!item.$showOn || item.$showOn(node)) {
       if (
@@ -242,7 +243,7 @@ const NodeContextMenuPlugin = /* @__PURE__ */ forwardRef<
   const nodeKey = useRef<NodeKey | null>(null);
   const group = groups.at(-1);
   const renderItems = group?.items ?? rootItems;
-  const backLabel = groups.at(-2)?.title ?? '편집 메뉴';
+  const backLabel = groups.at(-2)?.title ?? 'Context Menu';
   listContentRef.current = [
     ...(group ? [backLabel] : []),
     ...renderItems.map(item =>
@@ -354,11 +355,14 @@ const NodeContextMenuPlugin = /* @__PURE__ */ forwardRef<
                   return (
                     <ContextMenuItem
                       icon={
-                        <span
-                          aria-hidden="true"
-                          style={{marginInlineStart: 'auto', order: 1}}>
-                          ›
-                        </span>
+                        <>
+                          {item.icon}
+                          <span
+                            aria-hidden="true"
+                            style={{marginInlineStart: 'auto', order: 1}}>
+                            ›
+                          </span>
+                        </>
                       }
                       label={item.title}
                       {...getItemProps({
@@ -380,6 +384,7 @@ const NodeContextMenuPlugin = /* @__PURE__ */ forwardRef<
                 return (
                   <ContextMenuItem
                     disabled={item.disabled}
+                    title={item.title}
                     icon={item.icon}
                     label={item.title}
                     {...getItemProps({

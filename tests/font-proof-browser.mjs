@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
+import {createHash} from 'node:crypto';
 import {readFileSync,existsSync,writeFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -9,6 +10,15 @@ const files=new Map([['/fonts.css',{file:'fonts.css',type:'text/css'}],...manife
 const originalDir=process.env.FONT_SOURCE_DIR,updating=Boolean(process.env.FONT_SOURCE_DIR&&process.env.UPDATE_FONT_METRICS==='1');
 const metricsPath=new URL('reference-metrics.json',root),reference=existsSync(metricsPath)?JSON.parse(readFileSync(metricsPath,'utf8')):null;
 assert.ok(reference||updating,'Required original-font metric fixture is missing; regenerate explicitly with pinned originals');
+// The recorded widths use the Linux browser's font metrics. Elsewhere, the
+// exact same original fonts provide the geometry reference when supplied.
+const useRecordedMetrics=reference&&!updating&&(!originalDir||process.platform==='linux');
+if(originalDir){
+ for(const source of manifest.sources){
+  const digest=createHash('sha256').update(readFileSync(join(originalDir,source.file))).digest('hex');
+  assert.equal(digest,source.sha256,`Unpinned original font: ${source.file}`);
+ }
+}
 const csp="default-src 'none'; style-src 'self'; font-src 'self'; script-src 'none'; object-src 'none'; base-uri 'none'";
 const html=mixed=>`<!doctype html><html lang="ko"><head><meta charset="utf-8"><link rel="stylesheet" href="/fonts.css"></head><body>${manifest.sources.map(source=>`<section id="${source.kind}" class="${source.kind}"><h1>Latin ABC 123</h1>${source.chunks.map(chunk=>`<p><span class="metric" id="${source.kind}-${chunk.kind}">${mixed?chunk.sampleNonAscii:'Latin ABC 123'}</span></p>`).join('')}<p class="sidenote">${mixed?'한글 주석 漢字':'Latin note'}</p><figure><figcaption>${mixed?'그림 캡션':'Figure caption'}</figcaption></figure><table><tbody><tr><td>${mixed?'표 항목':'Table item'}</td></tr></tbody></table></section>`).join('')}</body></html>`;
 const server=createServer((req,res)=>{
@@ -43,14 +53,14 @@ try{
   assert.ok(fonts.every(font=>font.isCustomFont),JSON.stringify({selector,fonts}));
   const measured=await page.locator(selector).evaluate(e=>({width:e.getBoundingClientRect().width,height:e.getBoundingClientRect().height,fontSize:parseFloat(getComputedStyle(e).fontSize)}));
   if(originalDir){const original=await page.locator('#reference-'+source.kind+'-'+chunk.kind).evaluate(e=>({width:e.getBoundingClientRect().width,height:e.getBoundingClientRect().height}));assert.ok(Math.abs(measured.width-original.width)<0.5,JSON.stringify({selector,measured,original}));assert.ok(Math.abs(measured.height-original.height)<0.5);}
-  if(reference&&!updating)assert.ok(Math.abs(measured.width-reference.find(m=>m.selector===selector).width)<0.5,JSON.stringify({selector,measured,reference}));
+  if(useRecordedMetrics)assert.ok(Math.abs(measured.width-reference.find(m=>m.selector===selector).width)<0.5,JSON.stringify({selector,measured,reference}));
   metrics.push({selector,width:measured.width,height:measured.height});
  }
  for(const source of manifest.sources)for(const part of ['.sidenote','figcaption','td']){
   const selector='#'+source.kind+' '+part,{nodeId}=await cdp.send('DOM.querySelector',{nodeId:doc.nodeId,selector}),{fonts}=await cdp.send('CSS.getPlatformFontsForNode',{nodeId});assert.ok(fonts.some(font=>font.isCustomFont&&font.postScriptName.startsWith(source.family.replaceAll(' ',''))));
   const measured=await page.locator(selector).evaluate(e=>({width:e.getBoundingClientRect().width,height:e.getBoundingClientRect().height}));
   if(originalDir){const original=await page.locator('#reference-'+source.kind+' '+part).evaluate(e=>({width:e.getBoundingClientRect().width,height:e.getBoundingClientRect().height}));assert.ok(Math.abs(measured.width-original.width)<0.5&&Math.abs(measured.height-original.height)<0.5,JSON.stringify({selector,measured,original}));}
-  if(reference&&!updating){const expected=reference.find(m=>m.selector===selector);assert.ok(expected,'Missing reference '+selector);assert.ok(Math.abs(measured.width-expected.width)<0.5&&Math.abs(measured.height-expected.height)<0.5);}
+  if(useRecordedMetrics){const expected=reference.find(m=>m.selector===selector);assert.ok(expected,'Missing reference '+selector);assert.ok(Math.abs(measured.width-expected.width)<0.5&&Math.abs(measured.height-expected.height)<0.5);}
   metrics.push({selector,...measured});
  }
  if(originalDir&&process.env.UPDATE_FONT_METRICS==='1')writeFileSync(metricsPath,JSON.stringify(metrics,null,2)+'\n');

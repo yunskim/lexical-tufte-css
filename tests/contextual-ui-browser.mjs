@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {placeCaret} from './editor-caret.mjs';
 import {chromium} from 'playwright';
 import {spawn} from 'node:child_process';
 import {setTimeout} from 'node:timers/promises';
@@ -12,10 +13,18 @@ try{
  browser=await chromium.launch({headless:true,args:['--no-sandbox']});
  const page=await browser.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto('http://127.0.0.1:5177/');const editor=page.locator('.editor');await editor.waitFor();
+ const selectText=locator=>locator.evaluate(element=>{
+  element.closest('[contenteditable=true]').focus();
+  const range=document.createRange();
+  range.selectNodeContents(element);
+  const selection=window.getSelection();
+  selection.removeAllRanges();
+  selection.addRange(range);
+ });
  const main=page.getByRole('toolbar',{name:'노트 편집',exact:true});
- await editor.click();await page.keyboard.press('Control+Home');await main.getByRole('button',{name:'본문을 섹션으로 묶기',exact:true}).click();
+ await placeCaret(editor.locator('p').first());await main.getByRole('button',{name:'본문을 섹션으로 묶기',exact:true}).click();
  await main.getByRole('button',{name:'다음 섹션 추가',exact:true}).click();await page.keyboard.insertText('선택 영역 검사');
- await page.keyboard.press('Home');await page.keyboard.down('Shift');await page.keyboard.press('End');await page.keyboard.up('Shift');
+ await selectText(editor.getByText('선택 영역 검사',{exact:true}));
  const floating=page.getByRole('toolbar',{name:'선택 영역 서식',exact:true});await floating.waitFor();
  assert.equal(await floating.getByRole('button').count(),6);
  await floating.getByRole('button',{name:'굵게',exact:true}).click();assert.equal(await editor.locator('strong').innerText(),'선택 영역 검사');
@@ -101,7 +110,7 @@ try{
  assert.equal(await page.locator('.block-context-menu.is-floating').count(),0);
  assert.equal(await page.evaluate(()=>document.activeElement?.matches('[role="menu"][aria-label="블록 유형"] button')),false);
 
- await editor.locator('h3').click();await page.keyboard.press('Home');await page.keyboard.down('Shift');await page.keyboard.press('End');await page.keyboard.up('Shift');await floating.waitFor();
+ await selectText(editor.locator('h3'));await floating.waitFor();
  const box=await floating.boundingBox();assert.ok(box.x>=0&&box.x+box.width<=375,JSON.stringify(box));
  // Section-level insertion actions reuse existing schema-checked commands.
  await editor.locator('h3').click({button:'right'});await group.waitFor();

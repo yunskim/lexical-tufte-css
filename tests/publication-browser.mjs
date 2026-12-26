@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {placeCaret} from './editor-caret.mjs';
 import {chromium} from 'playwright';
 import {spawn} from 'node:child_process';
 import {setTimeout} from 'node:timers/promises';
@@ -19,8 +20,8 @@ try {
  const harnessPath='/@fs'+new URL('../packages/lexical/test/publication-browser-harness.mjs',import.meta.url).pathname;
  const initial=await page.evaluate(async path=>{const mod=await import(path);window.publicationHarness=mod.mountPublicationHarness();return window.publicationHarness.snapshot();},harnessPath);
  assert.equal(initial.document.lexicalState.root.children[0].children.length,11);
- await page.getByText('검증 용어',{exact:true}).click();await page.keyboard.press('End');await page.keyboard.insertText(' 편집');
- await page.getByText('출처',{exact:true}).click();await page.keyboard.press('End');await page.keyboard.insertText(' 수정');
+ await placeCaret(page.getByText('검증 용어',{exact:true}),{atEnd:true});await page.keyboard.insertText(' 편집');
+ await placeCaret(page.getByText('출처',{exact:true}),{atEnd:true});await page.keyboard.insertText(' 수정');
  const edited=await page.evaluate(()=>window.publicationHarness.snapshot());
  assert.match(JSON.stringify(edited.document),/용어 편집/);assert.match(JSON.stringify(edited.document),/출처 수정/);assert.deepEqual(errors,[]);
  const publicationDoc=structuredClone(edited.document);
@@ -50,6 +51,25 @@ try {
   assert.equal(measured.inline,0);assert.equal(measured.overflow,false,`overflow ${width}`);
  }
  await staticPage.setContent(edited.html);assert.equal(await staticPage.locator('pre').getAttribute('dir'),'rtl');assert.match(await staticPage.locator('pre').getAttribute('class'),/tufte-align-right/);assert.equal(await staticPage.locator('.tufte-embed > svg[aria-hidden="true"]').count(),2);assert.equal(await staticPage.locator('.iframe-wrapper > iframe').count(),2);assert.equal(await staticPage.locator('.iframe-wrapper > svg').count(),0);assert.equal(await staticPage.locator('pre > code').textContent(),'  <code>&\t\n    preserved');
+ const codeSemantics=markup=>staticPage.evaluate(html=>{
+  const fragment=document.createElement('template');
+  fragment.innerHTML=html;
+  const pre=fragment.content.querySelector('pre');
+  const code=pre.querySelector(':scope > code');
+  return {
+   direction:pre.dir,classes:[...pre.classList].sort(),
+   language:code.dataset.language??null,
+   value:code.textContent,
+   tokens:[...code.querySelectorAll(':scope > .tufte-code-token')].map(token=>({
+    type:token.getAttribute('data-highlight'),text:token.textContent
+   })),
+  };
+ },markup);
+ const publishedCode=await codeSemantics(result.html);
+ assert.equal(publishedCode.language,'text');
+ assert.deepEqual(publishedCode.tokens,[{type:'keyword',text:'preserved'}]);
+ assert.deepEqual(await codeSemantics(edited.html),publishedCode,
+  'Lexical DOM export must retain code language, tokens and whitespace');
  assert.doesNotMatch(edited.html,/contenteditable|data-lexical-/);
  console.log('Publication regression: real definition/cite editing, strict document export, code/ImageQuilt, 5 embed ratios and both Tufte wrappers at 5 widths under enforced CSP (no inline styles/scripts).' );
 }finally{await browser.close();server?.kill();}

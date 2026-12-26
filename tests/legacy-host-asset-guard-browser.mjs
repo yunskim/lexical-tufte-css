@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {placeCaret} from './editor-caret.mjs';
 import {chromium} from 'playwright';
 import {spawn} from 'node:child_process';
 import {setTimeout as delay} from 'node:timers/promises';
@@ -56,11 +57,9 @@ try{
  await page.goto(url);
  const editor=page.getByRole('textbox',{name:'본문과 사이드노트 편집'});
  const button=name=>page.getByRole('button',{name,exact:true});
- await editor.click();
- await page.keyboard.press('Control+Home');
+ await placeCaret(editor);
  await button('본문을 섹션으로 묶기').click();
- await editor.focus();
- await page.keyboard.press('Control+Home');
+ await placeCaret(editor);
  await page.keyboard.press('Alt+ArrowDown');
  await button('노트 이미지 삽입').click();
  const original=await page.locator('[data-note-id="seed-note"] img').first().getAttribute('src');

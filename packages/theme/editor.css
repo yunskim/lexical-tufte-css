@@ -1,0 +1,17 @@
+@import url("./editor-et-book.css");
+@import url("./fonts/fonts.css");
+
+:where(.tufte-editor-theme) {
+  --tufte-serif: "ET Book", "Lexical Tufte Han Serif", "Source Han Serif K", "Source Han Serif KR", Palatino, Georgia, serif;
+  --tufte-sans: "Lexical Tufte Han Sans", "Source Han Sans K", "Source Han Sans KR", "Gill Sans", Calibri, sans-serif;
+  --tufte-numeral: "ET Book Old Style";
+  font-family: var(--tufte-serif);
+}
+
+:where(.tufte-editor-theme) .sans {
+  font-family: var(--tufte-sans);
+}
+
+:where(.tufte-editor-theme) .numeral {
+  font-family: var(--tufte-numeral), var(--tufte-serif);
+}

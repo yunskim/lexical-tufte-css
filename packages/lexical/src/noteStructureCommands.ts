@@ -1,5 +1,5 @@
 import {
- $addUpdateTag,$createTextNode,$getSelection,$isRangeSelection,
+ $addUpdateTag,$createTextNode,$getSelection,$isElementNode,$isNodeSelection,$isRangeSelection,
  createCommand,COMMAND_PRIORITY_EDITOR,HISTORY_PUSH_TAG,
  type LexicalCommand,type LexicalEditor,type LexicalNode
 } from 'lexical';
@@ -15,9 +15,32 @@ export type TufteNoteKind='sidenote'|'marginnote';
 export type TufteNoteMoveDirection='previous'|'next';
 
 export const INSERT_TUFTE_NOTE_COMMAND:LexicalCommand<TufteNoteKind>=createCommand('INSERT_TUFTE_NOTE');
+export const SET_TUFTE_NOTE_KIND_COMMAND:LexicalCommand<TufteNoteKind>=createCommand('SET_TUFTE_NOTE_KIND');
 export const SPLIT_TUFTE_NOTE_COMMAND:LexicalCommand<void>=createCommand('SPLIT_TUFTE_NOTE');
 export const MERGE_TUFTE_NOTE_COMMAND:LexicalCommand<void>=createCommand('MERGE_TUFTE_NOTE');
 export const MOVE_TUFTE_NOTE_COMMAND:LexicalCommand<TufteNoteMoveDirection>=createCommand('MOVE_TUFTE_NOTE');
+
+/** Whether a caret can place a note directly under its current text block. */
+export function $canInsertTufteNoteAt(anchor:LexicalNode,kind:TufteNoteKind,offset?:number):boolean{
+ if($getContainingNote(anchor))return false;
+ const containers=['paragraph','listitem','quote'];
+ const anchorType=canonicalBlockType(anchor.getType());
+ const parent=containers.includes(anchorType)?anchor:anchor.getParent();
+ if(!parent||!$isElementNode(parent)||(anchor!==parent&&$isElementNode(anchor)))return false;
+ const parentType=canonicalBlockType(parent.getType());
+ if(!containers.includes(parentType)||!NODE_SCHEMA[parentType]?.children?.includes('tufte-'+kind))return false;
+ // A quote attribution must remain the final child.
+ if(parentType==='quote'&&parent===anchor&&offset!==undefined&&offset>0&&
+    parent.getChildAtIndex(offset-1)?.getType()==='tufte-attribution')return false;
+ return true;
+}
+
+export function $canConvertTufteNote(note:NoteNode,kind:TufteNoteKind):boolean{
+ const parent=note.getParent();
+ const target='tufte-'+kind;
+ return !!parent&&canonicalBlockType(note.getType())!==target&&
+  NODE_SCHEMA[canonicalBlockType(parent.getType())]?.children?.includes(target)===true;
+}
 
 /**
  * Host-neutral structural note commands. Register once per Lexical editor,
@@ -63,14 +86,7 @@ export function registerNoteStructureCommands(
    const anchor=selection.anchor.getNode();
    if($getContainingNote(anchor)||$getContainingNote(selection.focus.getNode()))
     return report('노트 안에 노트를 넣을 수 없습니다.');
-   // The note must become an allowed direct child of a paragraph or listitem,
-   // never of a link, heading, caption or other unsupported inline container.
-   let current:LexicalNode|null=anchor;
-   while(current&&canonicalBlockType(current.getType())!=='paragraph'&&
-    canonicalBlockType(current.getType())!=='listitem')current=current.getParent();
-   const target=kind==='sidenote'?'tufte-sidenote':'tufte-marginnote';
-   if(!current||!NODE_SCHEMA[canonicalBlockType(current.getType())]?.children?.includes(target)||
-    (anchor!==current&&!anchor.getParent()?.is(current)))
+   if(!$canInsertTufteNoteAt(anchor,kind,selection.anchor.offset))
     return report('이 위치에는 노트를 삽입할 수 없습니다.');
    const id=allocate();
    if(!id)return report('고유한 노트 ID를 생성하지 못했습니다.');
@@ -80,6 +96,22 @@ export function registerNoteStructureCommands(
    selection.insertNodes([note]);
    note.selectStart();
    return report('새 노트를 삽입했습니다. Escape로 본문에 돌아갑니다.');
+  },COMMAND_PRIORITY_EDITOR),
+
+  editor.registerCommand(SET_TUFTE_NOTE_KIND_COMMAND,kind=>{
+   if(!editor.isEditable())return report('읽기 전용 문서는 변경할 수 없습니다.');
+   if(kind!=='sidenote'&&kind!=='marginnote')return report('지원하지 않는 노트 종류입니다.');
+   if(editor.isComposing())return report('입력 조합이 끝난 뒤 노트 종류를 변경하세요.');
+   const selection=$getSelection();
+   const selected=$isNodeSelection(selection)?selection.getNodes():[];
+   const note=selected.length===1?$getContainingNote(selected[0]):selectedNote(false);
+   if(!note||!$canConvertTufteNote(note,kind))return report('이 위치에서 노트 종류를 변경할 수 없습니다.');
+   const replacement=kind==='sidenote'?$createSidenoteNode(note.getNoteId()):$createMarginnoteNode(note.getNoteId());
+   replacement.updateFromJSON(note.exportJSON());
+   $addUpdateTag(HISTORY_PUSH_TAG);
+   note.replace(replacement,true);
+   if(selected[0]?.is(note))replacement.selectStart();
+   return report('노트 종류를 변경했습니다.');
   },COMMAND_PRIORITY_EDITOR),
 
   editor.registerCommand(SPLIT_TUFTE_NOTE_COMMAND,()=>{

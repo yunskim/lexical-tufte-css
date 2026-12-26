@@ -6,6 +6,7 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {SqlitePostRevisionStoreV2,InMemoryPostRevisionStoreV2} from '@lexical-tufte/document';
 import {SqlitePublicationStore} from '../dist/index.js';
+import {renderArticle} from '@lexical-tufte/render';
 const document=()=>JSON.parse(readFileSync(new URL('../../../fixtures/tufte/server-document-v2.json',import.meta.url),'utf8'));
 const initial=()=>({document:document(),metadata:{slug:'publication',summary:'original',tags:[],authors:['editor'],status:'draft',createdAt:'2026-10-16T00:00:00Z',updatedAt:'2026-10-16T00:00:00Z',revision:1}});
 const adapter=db=>({prepare(sql){return {bind(...values){return {async run(){return {meta:{changes:db.prepare(sql).run(...values).changes}};}};}};}});
@@ -23,6 +24,12 @@ test('R11 actual SQLite draft/publish/edit/update/unpublish/republish lifecycle'
   const sources=[];const first=ok(await store.publish(id,{...options(),assetExists:async src=>{sources.push(src);return true;}}));
   assert.ok(sources.includes('/fixture.svg'));assert.equal(first.snapshot.firstPublishedAt,options().publishedAt);assert.equal(first.snapshot.publishedRevision,1);assert.equal(first.snapshot.post.metadata.status,'draft');
   const originalHTML=first.snapshot.html;
+  const {editorFormat, schemaVersion, ...article}=post.document;
+  const staticOutput=renderArticle({...article,schemaVersion:1});
+  assert.equal(staticOutput.ok,true,JSON.stringify(staticOutput.diagnostics));
+  assert.equal(originalHTML,staticOutput.html);
+  assert.deepEqual(renderArticle(structuredClone({...article,schemaVersion:1})),staticOutput);
+  assert.doesNotMatch(originalHTML,/<script\b|contenteditable|data-lexical|data-tufte-editor/i);
   first.snapshot.html='caller mutation';first.snapshot.post.document.title='caller mutation';
   const immutable=ok(await store.readPublic(id));assert.equal(immutable.snapshot.html,originalHTML);assert.notEqual(immutable.snapshot.post.document.title,'caller mutation');
   const next=structuredClone(post);next.metadata.revision=2;next.metadata.updatedAt='2026-10-16T01:30:00Z';next.document.title='edited draft';ok(await drafts.compareAndSwap(next,1));
@@ -41,7 +48,7 @@ test('R11 render/missing asset/asset checker failure retain the previous public 
   const first=ok(await store.publish(id,options()));
   error(await store.publish(id,{...options(1,1,'2026-10-16T02:00:00Z'),assetExists:async()=>false}),'MISSING_PUBLICATION_ASSET');
   error(await store.publish(id,{...options(1,1,'2026-10-16T02:00:00Z'),assetExists:async()=>{throw Error('asset failure');}}),'PUBLICATION_STORAGE_ERROR');
-  const next=structuredClone(post);next.metadata.revision=2;next.document.lexicalState.root.children[0].children.push({type:'tufte-code',version:1,width:'body',language:'js',children:[]});ok(await drafts.compareAndSwap(next,1));
+  const next=structuredClone(post);next.metadata.revision=2;next.document.lexicalState.root.children[0].children.push({type:'tufte-code',version:1,width:'body',language:'js',indent:1,children:[]});ok(await drafts.compareAndSwap(next,1));
   error(await store.publish(id,options(2,1,'2026-10-16T02:00:00Z')),'UNSUPPORTED_RENDER_PROPERTY');
   assert.equal(ok(await store.readPublic(id)).snapshotId,first.snapshotId);assert.equal(ok(store.readState(id)).generation,1);assert.equal(db.prepare('SELECT count(*) AS n FROM publication_snapshots_v1').get().n,1);
  }finally{db.close();}

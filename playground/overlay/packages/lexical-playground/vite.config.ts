@@ -15,6 +15,7 @@ import {defineConfig, searchForWorkspaceRoot, type PluginOption, type UserConfig
 import transformErrorMessages from '../../scripts/error-codes/transform-error-messages.mjs';
 import viteMonorepoResolutionPlugin from '../../scripts/vite/lexicalMonorepoPlugin.ts';
 import viteCopyEsm from './viteCopyEsm.ts';
+import {viteTufteAssetStore} from './viteTufteAssetStore.ts';
 import viteCopyExcalidrawAssets from './viteCopyExcalidrawAssets.ts';
 
 // react() returns Plugin[]; widening it to PluginOption[] here lets the plugins
@@ -40,6 +41,12 @@ export default defineConfig(
         {find: /^@lexical-tufte\/editor-react$/, replacement: tufte('packages/editor-react/src/index.ts')},
         {find: /^@lexical-tufte\/lexical$/, replacement: tufte('packages/lexical/src/index.ts')},
         {find: /^@lexical-tufte\/document$/, replacement: tufte('packages/document/src/index.ts')},
+        {find: /^@lexical-tufte\/document\/html-document$/, replacement: tufte('packages/document/src/htmlTufteDocument.ts')},
+        {find: /^@lexical-tufte\/document\/html-media-fragment$/, replacement: tufte('packages/document/src/htmlMediaFragment.ts')},
+        {find: /^tufte-korean-font-css(?=\?|$)/, replacement: tufte('packages/render/fonts/fonts.css')},
+        {find: /^tufte-publication-css(?=\?|$)/, replacement: tufte('packages/render/styles.css')},
+        {find: /^tufte-upstream-css(?=\?|$)/, replacement: tufte('fixtures/tufte/upstream/tufte.css')},
+        {find: /^@lexical-tufte\/render$/, replacement: tufte('packages/render/src/index.ts')},
         {find: /^@lexical-tufte\/editor-ports$/, replacement: tufte('packages/editor-ports/src/index.ts')},
       ],
     },
@@ -71,6 +78,7 @@ export default defineConfig(
     },
     plugins: [
       viteMonorepoResolutionPlugin(),
+      viteTufteAssetStore(tufte('playground/.cache/uploads-v1')),
       babel({
         babelHelpers: 'bundled',
         babelrc: false,

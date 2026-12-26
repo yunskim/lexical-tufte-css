@@ -5,9 +5,9 @@
 | 저장 값 | 출력 | 배치 |
 | --- | --- | --- |
 | layout 생략 | figure/div.tufte-embed, SVG 비율 공간, iframe | aspectRatio 0.1~10의 실제 반응형 비율 |
-| layout: 'tufte' | figure/div.iframe-wrapper > iframe 하나 | 원본 CSS의 padding-bottom:56.25%, padding-top:25px, height:0 |
+| layout: 'tufte' | figure/div.iframe-wrapper > iframe 하나 | 발행 보조 CSS에서 래퍼 자체 폭 기준 16:9 |
 
-Tufte 레이아웃은 원본 padding 규칙을 그대로 사용한다. 이 규칙의 퍼센트 기준은 부모 너비이므로 표시되는 iframe의 실측 가로/세로 비율이 항상16:9인 것은 아니다. 임의 비율 레이아웃과 혼동하지 않도록 `layout:'tufte'`에는 `aspectRatio:16/9`만 허용하고 충돌값을 거부한다. wrapper의 figure/div 및 body/fullwidth 선택은 유지한다.
+고정 원본 CSS는 부모 너비의 56.25%와 상단 25px 여백을 더했다. 발행 보조 CSS는 래퍼의 실제 너비에 `aspect-ratio: 16 / 9`를 적용한다. `layout:'tufte'`는 `aspectRatio:16/9`를 요구하고 다른 값은 거부한다. wrapper의 figure/div 및 body/fullwidth 선택은 유지한다.
 
 `$createEmbedNode(provider, src, title, wrapper, width, aspectRatio, 'tufte')`로 생성한다. 마지막 인자를 생략하면 기존 레이아웃이다. 선택 필드는 JSON import/export·clone·v1/v2 bridge에서 보존된다. node/schema 버전은 개발 중인 기존1을 유지하며, 이 필드를 모르는 이전 소비자는 strict validator에서 거부하므로 관련 document/lexical/render 패키지를 함께 갱신한다. 기존 golden과 layout 없는 저장 파일은 재작성하지 않는다.
 

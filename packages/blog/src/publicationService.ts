@@ -1,5 +1,6 @@
 import {isIdentifier,isTimestamp,validatePostRecordV2,type PostRecordV2,type Result,type TufteDocument} from '@lexical-tufte/document';
 import {renderArticle,RENDER_PROFILE} from '@lexical-tufte/render';
+import {publicationAssetSources} from './publicAssets.js';
 import type {PublicationStore,PublicationCommit} from './publicationStore.js';
 import type {PublicationSnapshot,PublishedSnapshot,PublicationState,PublishOptions} from './publication.js';
 
@@ -33,22 +34,17 @@ export class PublicationService{
    if(head.lastSnapshotId){
     const last=await this.store.readSnapshot(head.lastSnapshotId);if(!last.ok)return last;
     if(last.value.snapshot.post.metadata.createdAt!==record.metadata.createdAt)return fail('CREATED_AT_IMMUTABLE','Creation timestamp differs from publication history');
-    if(last.value.snapshot.post.metadata.slug!==record.metadata.slug)return fail('SLUG_RENAME_REQUIRED','Published slug changes require a redirect transaction');
+    if(last.value.snapshot.post.metadata.slug!==record.metadata.slug&&!await this.store.allowsSlugTransition?.(postId,last.value.snapshot.post.metadata.slug,record.metadata.slug))return fail('SLUG_RENAME_REQUIRED','Published slug changes require a redirect transaction');
    }
    const {editorFormat:_,schemaVersion:__,...legacy}=record.document;
    const rendered=renderArticle({...legacy,schemaVersion:1} satisfies TufteDocument);if(!rendered.ok)return rendered;
-   const sources=new Set(record.document.assets.map(asset=>asset.src));
-   const scan=(node:{type:string;src?:string;children?:unknown[]})=>{
-    if((node.type==='tufte-inline-image'||node.type==='tufte-imagequilt')&&node.src)sources.add(node.src);
-    for(const child of node.children??[])scan(child as Parameters<typeof scan>[0]);
-   };
-   scan(record.document.lexicalState.root);
+   const sources=publicationAssetSources({...legacy,schemaVersion:1});
    for(const src of sources)if(!await options.assetExists(src))return fail('MISSING_PUBLICATION_ASSET','Referenced asset unavailable');
    const snapshot:PublicationSnapshot={
     snapshotVersion:1,post:structuredClone(record),publishedRevision:options.expectedRevision,
     generation:head.generation+1,firstPublishedAt:head.firstPublishedAt??options.publishedAt,
     publishedAt:options.publishedAt,rendererProfile:RENDER_PROFILE,
-    assets:structuredClone(record.document.assets),assetSources:[...sources].sort(),html:rendered.html
+    assets:structuredClone(record.document.assets),assetSources:sources,html:rendered.html
    };
    const snapshotId=await sha256(JSON.stringify(snapshot));
    const command:PublicationCommit={
@@ -80,7 +76,7 @@ export class PublicationService{
    if(candidate.value.snapshot.post.document.id!==postId)return fail('SNAPSHOT_POST_MISMATCH','Snapshot belongs to another post');
    const draft=await this.store.readDraft(postId);if(!draft.ok)return draft;
    if(candidate.value.snapshot.post.metadata.createdAt!==draft.value.metadata.createdAt)return fail('CREATED_AT_IMMUTABLE','Creation timestamp differs');
-   if(candidate.value.snapshot.post.metadata.slug!==draft.value.metadata.slug)return fail('SLUG_RENAME_REQUIRED','Restoring a different slug requires redirect handling');
+   if(candidate.value.snapshot.post.metadata.slug!==draft.value.metadata.slug&&!await this.store.allowsSlugTransition?.(postId,candidate.value.snapshot.post.metadata.slug,draft.value.metadata.slug))return fail('SLUG_RENAME_REQUIRED','Restoring a different slug requires redirect handling');
    for(const src of candidate.value.snapshot.assetSources)if(!await options.assetExists(src))return fail('MISSING_PUBLICATION_ASSET','Historical asset unavailable');
    return await this.store.restorePublication({postId,snapshotId,expectedGeneration:options.expectedGeneration});
   }catch{return fail('PUBLICATION_SERVICE_ERROR','Restore orchestration failed');}

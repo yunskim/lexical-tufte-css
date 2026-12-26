@@ -2,11 +2,12 @@ import {
  $getNodeByKey,$createTextNode,HISTORY_PUSH_TAG,type LexicalEditor
 } from 'lexical';
 import type {AssetProvider,AssetLocator} from '@lexical-tufte/editor-ports';
-import {InlineImageNode,NoteNode,$createInlineImageNode,$getContainingNote} from '@lexical-tufte/lexical';
+import {FigureNode,InlineImageNode,NoteNode,$createInlineImageNode,$getContainingNote} from '@lexical-tufte/lexical';
 import {isUsableResolvedImage} from './hostAssetPolicy.js';
 
 export type HostImageTarget=
  | {kind:'replace';imageKey:string;noteId:string;expectedImage:string}
+ | {kind:'replace-figure';imageKey:string;figureKey:string;expectedImage:string}
  | {kind:'append';noteKey:string;noteId:string};
 
 export interface ConnectHostImageOptions{
@@ -61,9 +62,11 @@ export async function connectHostImage({
   }else{
    const image=$getNodeByKey(target.imageKey);
    if(!(image instanceof InlineImageNode))return;
-   const note=$getContainingNote(image);
-   if(!note||note.getNoteId()!==target.noteId||
-    JSON.stringify(image.getImageProperties())!==target.expectedImage)return;
+   if(JSON.stringify(image.getImageProperties())!==target.expectedImage)return;
+   if(target.kind==='replace-figure'){
+    const figure=image.getParent();
+    if(!(figure instanceof FigureNode)||figure.getKey()!==target.figureKey)return;
+   }else if($getContainingNote(image)?.getNoteId()!==target.noteId)return;
    image.setHostAsset({
     namespace,assetId:locator.assetId,
     ...(locator.revisionId?{revisionId:safe.revisionId}:{})

@@ -22,3 +22,12 @@ export type EditorCapabilities={references?:ReferenceProvider;assets?:AssetProvi
 export {ReferenceSelection} from './referenceSelection.js';
 
 export {mountReferencePicker,type ReferencePickerOptions} from './referencePicker.js';
+
+export {
+ IMAGE_UPLOAD_EXTENSIONS,
+ IMAGE_UPLOAD_LIMIT,
+ validateImageUpload,
+ type AssetStore,
+ type StoredImageAsset,
+ type UploadImageType,
+} from './imageUpload.js';

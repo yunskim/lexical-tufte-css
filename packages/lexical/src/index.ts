@@ -9,10 +9,11 @@ export {SidenoteNode,$createSidenoteNode} from './SidenoteNode.js';
 export {MarginnoteNode,$createMarginnoteNode} from './MarginnoteNode.js';
 export {$createInlineImageNode, InlineImageNode} from './InlineImageNode.js';
 export {$getContainingNote,$splitNoteAtSelection,$mergeNoteWithNext,$moveNote,$insertNotePhrasing} from './noteOperations.js';
-export {registerNoteStructureCommands,INSERT_TUFTE_NOTE_COMMAND,SPLIT_TUFTE_NOTE_COMMAND,MERGE_TUFTE_NOTE_COMMAND,MOVE_TUFTE_NOTE_COMMAND,type TufteNoteKind,type TufteNoteMoveDirection} from './noteStructureCommands.js';
+export {$canConvertTufteNote,$canInsertTufteNoteAt,registerNoteStructureCommands,INSERT_TUFTE_NOTE_COMMAND,SET_TUFTE_NOTE_KIND_COMMAND,SPLIT_TUFTE_NOTE_COMMAND,MERGE_TUFTE_NOTE_COMMAND,MOVE_TUFTE_NOTE_COMMAND,type TufteNoteKind,type TufteNoteMoveDirection} from './noteStructureCommands.js';
 export {registerDocumentAssetCommands,CONNECT_TUFTE_DOCUMENT_ASSET_COMMAND,type ConnectTufteDocumentAsset} from './documentAssetCommands.js';
 export {SectionNode,FigureNode,CaptionNode,TableLayoutNode,$createSectionNode,$createFigureNode,$createCaptionNode,$createTableLayoutNode,type FigureWidth,type TableLayout} from './LayoutNodes.js';
 export {$collectNoteIds,$reidentifyPastedNotes} from './clipboardNotes.js';
+export {$reidentifyPastedHeadingAnchors} from './clipboardAnchors.js';
 export {$prepareNoteComposition,registerNoteCompositionGuard} from './noteComposition.js';
 export {$insertNoteEdgeText,registerNoteEdgeTypingGuard} from './noteEdgeTyping.js';
 export {TufteSpanNode,$createTufteSpanNode,type TufteSpanKind,type SerializedTufteSpan} from './TufteSpanNode.js';
@@ -29,7 +30,7 @@ export {TufteCodeHighlightNode,$createTufteCodeHighlightNode,type SerializedTuft
 
 export {$inspectEditorStructure,inspectEditorStructure,focusStructureIssue,type StructureIssue} from './structureRecovery.js';
 
-export {registerSectionCommands,WRAP_TUFTE_ROOT_COMMAND,INSERT_TUFTE_SECTION_COMMAND,SPLIT_TUFTE_SECTION_COMMAND,MERGE_TUFTE_SECTION_COMMAND,SET_TUFTE_BLOCK_COMMAND,type TufteBlockType} from './sectionCommands.js';
+export {$canPreserveTufteBlockPresentation,registerSectionCommands,WRAP_TUFTE_ROOT_COMMAND,INSERT_TUFTE_SECTION_COMMAND,SPLIT_TUFTE_SECTION_COMMAND,MERGE_TUFTE_SECTION_COMMAND,SET_TUFTE_BLOCK_COMMAND,type TufteBlockType} from './sectionCommands.js';
 
 export {registerInlineCommands,SET_TUFTE_SPAN_KIND_COMMAND,WRAP_TUFTE_SPAN_COMMAND,UNWRAP_TUFTE_SPAN_COMMAND} from './inlineCommands.js';
 
@@ -39,7 +40,7 @@ export {registerListKeyboardCommands,registerListCommands,INSERT_TUFTE_LIST_COMM
 
 export {APPEND_TUFTE_EPIGRAPH_ITEM_COMMAND,MOVE_TUFTE_EPIGRAPH_ITEM_COMMAND,SET_TUFTE_QUOTE_CITE_COMMAND,REMOVE_TUFTE_QUOTATION_COMMAND,type TufteQuotationRemoval,registerQuotationCommands,INSERT_TUFTE_QUOTATION_COMMAND,INSERT_TUFTE_HORIZONTAL_RULE_COMMAND,APPEND_TUFTE_SECTION_CITE_COMMAND,APPEND_TUFTE_ATTRIBUTION_COMMAND,type TufteQuotationKind} from './quotationCommands.js';
 
-export {registerFigureCommands,INSERT_TUFTE_FIGURE_COMMAND,SET_TUFTE_FIGURE_WIDTH_COMMAND,INSERT_TUFTE_FIGURE_MARGINNOTE_COMMAND,REMOVE_TUFTE_FIGURE_MARGINNOTE_COMMAND,UPDATE_TUFTE_FIGURE_MARGINNOTE_COMMAND,type UpdateFigureMarginNote,type InsertTufteFigure,type InsertFigureMarginNote} from './figureCommands.js';
+export {$canMoveTufteFigureImage,MOVE_TUFTE_FIGURE_IMAGE_COMMAND,registerFigureCommands,INSERT_TUFTE_FIGURE_COMMAND,SET_TUFTE_FIGURE_WIDTH_COMMAND,INSERT_TUFTE_FIGURE_MARGINNOTE_COMMAND,REMOVE_TUFTE_FIGURE_MARGINNOTE_COMMAND,UPDATE_TUFTE_FIGURE_MARGINNOTE_COMMAND,type UpdateFigureMarginNote,type InsertTufteFigure,type InsertFigureMarginNote} from './figureCommands.js';
 
 export {registerCodeCommands,INSERT_TUFTE_CODE_COMMAND,type InsertTufteCode} from './codeCommands.js';
 
@@ -50,3 +51,5 @@ export {INSERT_HOST_LINK_COMMAND,registerHostLinkCommands} from './hostLinkComma
 export {mountHostLinkPicker,type HostLinkPickerOptions} from './hostLinkPicker.js';
 
 export {hasDocumentChanged} from './hostLinkPicker.js';
+
+export {$getOperableTufteBlock,$canOperateTufteBlock,OPERATE_TUFTE_BLOCK_COMMAND,registerBlockOperations,type TufteBlockOperation} from './blockOperations.js';

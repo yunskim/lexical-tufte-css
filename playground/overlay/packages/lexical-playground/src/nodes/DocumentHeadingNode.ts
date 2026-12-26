@@ -24,6 +24,14 @@ export class DocumentHeadingNode extends ParagraphNode {
     return $getState(this, kindState);
   }
 
+  getId(): string | undefined {
+    return $getState(this, idState) || undefined;
+  }
+
+  setId(id?: string): this {
+    return $setState(this, idState, id ?? '');
+  }
+
   $config() {
     return this.config('document-heading', {
       extends: ParagraphNode,

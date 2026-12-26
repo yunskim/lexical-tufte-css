@@ -103,7 +103,7 @@ try{
  await dialog.getByRole('button',{name:'이미지 변경 저장'}).click();
  assert.match(await dialog.getByRole('alert').innerText(),/이미지 위치가 변경되었습니다/);
  assert.deepEqual(await read('first'),replaced,'Stale presentation edit must be rejected');
- await dialog.getByRole('button',{name:'취소'}).click();
+ await dialog.getByRole('button',{name:'취소',exact:true}).click();
 
  await setCaret();await trigger.click();await dialog.waitFor();
  await button('첫 번째 편집기 마운트 전환').evaluate(element=>element.click());
@@ -111,7 +111,7 @@ try{
  await page.waitForFunction(()=>document.querySelector('[data-testid="first-editor"] [aria-haspopup="dialog"]')?.getAttribute('aria-expanded')==='false');
  await button('첫 번째 편집기 마운트 전환').click();
  await first.waitFor();await setCaret();await trigger.click();await dialog.waitFor();
- await dialog.getByRole('button',{name:'취소'}).click();
+ await dialog.getByRole('button',{name:'취소',exact:true}).click();
  assert.equal(await trigger.getAttribute('aria-expanded'),'false');
  assert.deepEqual(await read('second'),sibling);
  assert.deepEqual(errors,[]);

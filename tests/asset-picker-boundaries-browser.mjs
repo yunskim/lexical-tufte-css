@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {placeCaret} from './editor-caret.mjs';
 import {chromium} from 'playwright';
 import {spawn} from 'node:child_process';
 import {setTimeout as delay} from 'node:timers/promises';
@@ -46,6 +47,7 @@ try{
  const button=name=>page.getByRole('button',{name,exact:true});
  const localButton=button('이미지 라이브러리에서 선택');
  const hostButton=button('호스트 이미지 자산 선택');
+ await localButton.waitFor();
  assert.equal(await localButton.count(),1);
  assert.equal(await hostButton.count(),1);
  const localDialog=page.getByRole('dialog',{name:'문서 이미지 선택'});
@@ -60,9 +62,9 @@ try{
  await localDialog.waitFor({state:'hidden'});
 
  const editable=page.getByRole('textbox',{name:'본문과 사이드노트 편집'});
- await editable.click();await page.keyboard.press('Control+Home');
+ await placeCaret(editable.locator('p').first());
  await button('본문을 섹션으로 묶기').click();
- await editable.focus();await page.keyboard.press('Control+Home');
+ await placeCaret(editable.locator('p').first());
  await page.keyboard.press('Alt+ArrowDown');
  await button('노트 이미지 삽입').click();
  const prompts=['catalog-image','/fixture.svg','image/svg+xml','80','60'];

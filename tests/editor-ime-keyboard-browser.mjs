@@ -88,7 +88,15 @@ try{
   const element=node instanceof Element?node:node?.parentElement;
   return Boolean(element?.closest('[data-note-id="first-server-note"]'));
  });
- await editor.click();await controlled.keyboard.press('Control+Home');
+ const noteParagraph=editor.locator('p').filter({has:controlled.locator('[data-note-id="first-server-note"]')}).first();
+ await noteParagraph.evaluate(async paragraph=>{
+  paragraph.closest('[contenteditable]').focus();
+  const range=document.createRange();
+  range.selectNodeContents(paragraph);range.collapse(true);
+  const selection=window.getSelection();
+  selection.removeAllRanges();selection.addRange(range);
+  await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+ });
  await controlled.keyboard.press('Alt+ArrowDown');
  await controlled.waitForFunction(()=>{
   const node=window.getSelection()?.anchorNode;

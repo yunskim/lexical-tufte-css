@@ -22,11 +22,16 @@ sock.bind(('127.0.0.1',0))
 print(sock.getsockname()[1],flush=True)
 uvicorn.Server(uvicorn.Config(create_app(db,authorize),log_level='error')).run(sockets=[sock])
 `;
-const child=spawn(process.env.RECOVERY_PYTHON??'python',['-c',program,join(folder,'recovery.sqlite')],{stdio:['ignore','pipe','pipe']});
+const interpreter=process.env.RECOVERY_PYTHON??'python3';
+const child=spawn(interpreter,['-c',program,join(folder,'recovery.sqlite')],{stdio:['ignore','pipe','pipe']});
+const stopped=once(child,'close').catch(()=>undefined);
+let startupError;
+child.once('error',error=>{startupError=error;});
 let output='',stderr='';child.stdout.on('data',data=>output+=data);child.stderr.on('data',data=>stderr+=data);
 try{
  let base;
  for(let i=0;i<200;i++){
+  if(startupError)throw Error('Could not start the recovery Python interpreter. Set RECOVERY_PYTHON to the project virtualenv.',{cause:startupError});
   if(child.exitCode!==null)throw Error(stderr);
   const port=output.trim().split('\n')[0];
   if(/^\d+$/.test(port)){
@@ -50,6 +55,7 @@ try{
  assert.equal((await client.read(fixture.postId,fixture.sessionId)).value,null);
  console.log('Actual TypeScript client -> Python HTTP -> SQLite: save/read/list/checksum/CAS/denied access/CSRF/delete PASS.');
 }finally{
- if(child.exitCode===null){const ended=once(child,'exit');child.kill();await ended;}
+ if(child.pid&&child.exitCode===null&&child.signalCode===null)child.kill();
+ await stopped;
  await rm(folder,{recursive:true,force:true});
 }

@@ -1,6 +1,6 @@
 import type {SVGProps} from 'react';
 
-export type ToolbarIconName = 'bold'|'italic'|'code'|'quote'|'epigraph'|'sidenote'|'marginnote'|'rule'|'undo'|'redo'|'list'|'numbered'|'definition'|'attribution'|'figure'|'underline'|'strike'|'highlight';
+export type ToolbarIconName = 'bold'|'italic'|'code'|'quote'|'epigraph'|'sidenote'|'marginnote'|'rule'|'undo'|'redo'|'list'|'numbered'|'definition'|'attribution'|'figure'|'underline'|'strike'|'highlight'|'heading'|'paragraph'|'section'|'table'|'link'|'video'|'superscript'|'subscript'|'edit'|'trash'|'split'|'merge'|'up'|'down'|'indent'|'outdent';
 
 const paths: Record<ToolbarIconName,string> = {
  bold:'M7 4h6a4 4 0 0 1 0 8H7zm0 8h7a4 4 0 0 1 0 8H7z',
@@ -20,7 +20,23 @@ const paths: Record<ToolbarIconName,string> = {
  figure:'M3 4h18v16H3zM7 15l4-4 3 3 2-2 4 4M8 8h.01',
  underline:'M6 4v7a6 6 0 0 0 12 0V4M4 21h16',
  strike:'M4 12h16M7 7a5 5 0 0 1 10 0M7 17a5 5 0 0 0 10 0',
- highlight:'M5 17 15 7l4 4-10 10H5z'
+ highlight:'M5 17 15 7l4 4-10 10H5z',
+ heading:'M5 5v14M19 5v14M5 12h14',
+ paragraph:'M12 5H8a4 4 0 0 0 0 8h4m0-8v14m5-14v14M12 5h8',
+ section:'M4 5h16v14H4zM4 10h16',
+ table:'M3 5h18v14H3zM3 10h18M3 15h18M9 5v14m6-14v14',
+ link:'M10 14l4-4m-6 6-2 2a3 3 0 0 1-4-4l4-4a3 3 0 0 1 4 0m4 0a3 3 0 0 1 0-4l4-4a3 3 0 0 1 4 4l-2 2',
+ video:'M3 5h18v14H3zM10 9l5 3-5 3z',
+ superscript:'m4 12 6 7m0-7-6 7M14 7a3 3 0 1 1 5 2l-5 4h6',
+ subscript:'m4 6 6 7m0-7-6 7m10 2a3 3 0 1 1 5 2l-5 4h6',
+ edit:'m4 20 4-1L20 7l-3-3L5 16zM14 7l3 3',
+ trash:'M4 6h16M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7',
+ split:'M4 5h16M4 19h16M4 12h3m4 0h2m4 0h3',
+ merge:'M4 5h16M4 19h16M12 8v8M9 13l3 3 3-3',
+ up:'M12 20V4m-6 6 6-6 6 6',
+ down:'M12 4v16m-6-6 6 6 6-6',
+ indent:'M4 5h16m-9 5h9m-9 4h9M4 19h16m-16-9 3 2-3 2',
+ outdent:'M4 5h16m-9 5h9m-9 4h9M4 19h16m-13-9-3 2 3 2'
 };
 
 export function ToolbarIcon({name,...props}:{name:ToolbarIconName}&SVGProps<SVGSVGElement>){

@@ -48,3 +48,13 @@
 ## 2026-11-11 참조 환경 재현
 
 새 Linux 실행 이미지의 라틴 공백 fallback이 Liberation Serif로 바뀌어 기존 DejaVu 기반 표 너비와 달랐다(E150). `font-proof-browser.mjs`는 Linux에 DejaVu가 있고 명시적 `FONTCONFIG_FILE`이 없을 때 `tests/fixtures/fontconfig-dejavu.conf`를 해당 browser 프로세스에만 적용한다. 기존 8개 custom font 샘플/6개 의미 위치 기준과 오차는 유지한다. OS 전역 fontconfig는 변경하지 않는다. 명시적 폰트 환경과 다른 OS는 별도 수락 대상이다. 이번 검사의 `knownKoreanFallback:false`는 기존 한글 시스템 fallback 한계를 그대로 나타낸다.
+
+## 2026-12-12 F04 제품 웹폰트
+
+[발행 패키지의 폰트](../packages/render/fonts/FONTLOG.md)는 위의 소형 R13 검증 fixture와 같은 고정 OTF에서 빌드한다. 본명조·본고딕 Regular 각각의 KS X 1001 한글과 자모, 추가 현대 한글, 원본의 한자, CJK 문장부호를 분리했다. 현대 한글 U+AC00–D7A3 11,172음절을 각 계열에서 포함한다. 라틴·ASCII는 ET Book 및 기존 산세리프 스택을 사용한다. 총 8개 WOFF2는 7,524,680바이트이며 CSS `unicode-range`로 필요한 조각을 요청한다. 굵은/기울임 한글은 브라우저 합성을 사용한다.
+
+```sh
+python scripts/build-korean-webfonts.py --source-dir /path/to/originals
+```
+
+원본 해시, 각 서브셋의 cmap과 원본 hmtx, 재생성 바이트 일치, 배포 파일 목록을 확인했다. 배포 CSS/라이선스와 고정 해시는 `packages/render/fonts/`에 있다.

@@ -15,7 +15,7 @@ const fail=(code:string,path:string,message:string):V2ValidationResult=>({
 });
 const dataOnly=(value:Record<string,unknown>)=>
  Object.getOwnPropertySymbols(value).length===0&&
- Object.values(Object.getOwnPropertyDescriptors(value)).every(d=>'value'in d);
+ Object.values(Object.getOwnPropertyDescriptors(value)).every(d=>'value'in d&&d.enumerable);
 
 /** Validate the v2 envelope without weakening the strict v1 content contract. */
 export function validateDocumentV2(input:unknown):V2ValidationResult{

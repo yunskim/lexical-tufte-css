@@ -8,8 +8,8 @@ import {$createLinkNode} from '@lexical/link';
 import {registerHistory,createEmptyHistoryState} from '@lexical/history';
 import {createFixtureEditor} from './all-nodes-fixture.mjs';
 import {
- $createSectionNode,$createSidenoteNode,$createMarginnoteNode,$createInlineImageNode,$createTufteHeadingNode,
- registerNoteStructureCommands,INSERT_TUFTE_NOTE_COMMAND,SPLIT_TUFTE_NOTE_COMMAND,
+ $createSectionNode,$createSidenoteNode,$createMarginnoteNode,$createInlineImageNode,$createTufteHeadingNode,$createFigureNode,
+ registerNoteStructureCommands,INSERT_TUFTE_NOTE_COMMAND,SET_TUFTE_NOTE_KIND_COMMAND,SPLIT_TUFTE_NOTE_COMMAND,
  MERGE_TUFTE_NOTE_COMMAND,MOVE_TUFTE_NOTE_COMMAND,exportCanonicalEditorState
 } from '../dist/index.js';
 
@@ -44,6 +44,41 @@ test('reusable note commands insert both note kinds and preserve host-independen
  assert.deepEqual(ids(editor),['new-note-1','new-note-2']);
  assert.equal(content(editor).find(node=>node.noteId==='new-note-2').type,'tufte-marginnote');
  dispose();
+});
+
+test('note conversion preserves rich content, note ID, and text selection',()=>{
+ const {editor}=setup(()=>{
+  const text=$createTextNode('linked note').toggleFormat('bold');
+  const note=$createSidenoteNode('convertible').append(
+   $createLinkNode('/reference').append(text),
+   $createInlineImageNode('/fixture.svg','note image')
+  );
+  $getRoot().append($createSectionNode().append($createParagraphNode().append(note)));
+  text.select(1,5);
+ });
+ const before=content(editor)[0];
+ run(editor,SET_TUFTE_NOTE_KIND_COMMAND,'marginnote');
+ assert.deepEqual(content(editor)[0],{...before,type:'tufte-marginnote'});
+ editor.getEditorState().read(()=>{
+  assert.equal($getSelection().getTextContent(),'inke');
+ });
+ run(editor,SET_TUFTE_NOTE_KIND_COMMAND,'sidenote');
+ assert.deepEqual(content(editor)[0],before);
+});
+
+test('figure margin notes reject conversion to sidenote without changing the document',()=>{
+ const {editor,notices}=setup(()=>{
+  const text=$createTextNode('figure note');
+  $getRoot().append($createSectionNode().append($createFigureNode('body').append(
+   $createMarginnoteNode('figure-note').append(text),
+   $createInlineImageNode('/fixture.svg','figure image')
+  )));
+  text.select(1,1);
+ });
+ const before=snapshot(editor);
+ run(editor,SET_TUFTE_NOTE_KIND_COMMAND,'sidenote');
+ assert.deepEqual(snapshot(editor),before);
+ assert.match(notices.at(-1),/변경할 수 없습니다/);
 });
 
 test('reusable note commands fail closed on nested, heading and noncollapsed selection',()=>{

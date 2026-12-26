@@ -85,7 +85,7 @@ try{
  await page.context().grantPermissions(['clipboard-read','clipboard-write']);
  await page.evaluate(()=>navigator.clipboard.writeText('첫째줄\r\n둘째줄'));
  await caretInNote(firstNote);
- await page.keyboard.press('Control+v');
+ await page.keyboard.press('ControlOrMeta+v');
  await page.waitForFunction(()=>{
   const text=document.querySelector('[data-testid="first-document-json"]')?.textContent??'';
   return text.includes('첫째줄')&&text.includes('둘째줄');
@@ -108,7 +108,7 @@ try{
  // registration, but it must have its own selection and canonical state.
  await page.evaluate(()=>navigator.clipboard.writeText('독립-첫줄\n독립-둘째줄'));
  await caretInNote(secondNote);
- await page.keyboard.press('Control+v');
+ await page.keyboard.press('ControlOrMeta+v');
  await page.waitForFunction(()=>{
   const text=document.querySelector('[data-testid="second-document-json"]')?.textContent??'';
   return text.includes('독립-첫줄')&&text.includes('독립-둘째줄');

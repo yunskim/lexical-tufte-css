@@ -1,32 +1,17 @@
 # ADR: newthought와 sidenote의 anchor 표현
 
-- 상태: **제안(미채택)**
+- 상태: **채택·구현·검증**
 - 범위: P2.2.e, F05/F10
 - 참조: `fixtures/tufte/newthought-sidenote-reference.html`
 
-## 문제
+## 결정
 
-원본은 `<span class="newthought">텍스트<label ...></label></span><input ...><span class="sidenote">...</span>`이다. 현재 문서 모델의 `tufte-note`는 하나의 논리 노드이고, 발행 시 `span[data-tufte-note]` 내부에 label/input/payload를 함께 배치한다. `tufte-span`의 자식에 `tufte-note`를 추가하는 것만으로 원본과 같은 DOM이 되지 않는다.
+정본에서는 `tufte-span(kind:'newthought')`과 `tufte-sidenote`가 인접 형제다. `packages/render/src/index.ts`에서 두 노드가 바로 이어질 때 label을 newthought 안의 마지막 요소로 발행하고, input과 payload는 바깥의 인접 형제로 발행한다. 편집과 저장에서는 노트 ID, 노트 본문, 선택 대상이 기존 단일 노트에 속한다.
 
-## 선택지
+원본은 두 부모에 걸친 관계를 사용한다. 편집 트리에 별도 anchor를 만들면 참조가 끊어질 수 있고 복사·이동·삭제 때 두 노드를 함께 다뤄야 한다. 인접성에 따른 렌더링은 별도 anchor 노드나 새 스키마 버전을 요구하지 않는다. 중간에 다른 노드가 있거나 뒤의 노트가 마진노트이면 일반 label/input/payload 순서를 사용한다.
 
-1. **현행 wrapper 유지**: 편집과 직렬화가 단순하다. 단, 원본의 부모/형제 관계와 CSS 선택자를 정확히 재현하지 못한다.
-2. **렌더 단계의 분할 anchor**: 편집 모델은 하나의 노트를 유지하고, 특정 `newthought` 끝에 연결된 노트만 label을 span 안에, input/payload를 span 밖에 출력한다. 출력 트리가 서로 다른 부모를 가지므로 일반적인 재귀 렌더링 대신 명시적인 부모 수준 변환이 필요하다.
-3. **별도 anchor 노드**: span 안에는 anchor를, span 밖에는 노트 본문을 저장한다. 원본 구조를 직접 표현하지만 anchor와 본문이 분리되면 고아 노드, 중복 ID, 복사·삭제·이동 문제를 새로 해결해야 한다.
+## 증거
 
-## 잠정 방향
-
-**2번을 우선 검증**한다. 편집 노트의 원자성과 기존 문서 호환성을 유지할 가능성이 높기 때문이다. 단, 노트가 `newthought`의 마지막 자식이고, 뒤에 실제 입력/본문이 이어지는 경우에만 분할 렌더링을 허용하는 제한을 먼저 검토한다. 이는 구현 확정이 아니다. 현재 스키마에서는 `tufte-span`이 `tufte-note`를 자식으로 받지 않으므로 새 fixture는 아직 문서 JSON의 유효성을 주장하지 않는다.
-
-## 구현 전 수락 테스트(미실행)
-
-- 원본 최소 fixture: `newthought > label`, 그 다음 형제 `input.margin-toggle + span.sidenote` 및 `for/id` 일치.
-- 노트가 없는 `newthought`, 일반 sidenote 및 marginnote는 기존 발행 구조 유지.
-- 동일 문서에서 note ID 중복 없음. 서로 다른 문서/namespace의 ID 충돌 없음.
-- 새 anchor가 텍스트 입력, IME 조합, 선택 범위, 삭제, 복사·붙여넣기, undo/redo 후에도 연결 유지.
-- 저장→재열기→발행 HTML의 구조 및 note 내용 유지.
-- CSS 뷰포트 비교: 원본과 좁은 화면에서 margin-toggle 동작 확인.
-
-## 보류 조건
-
-위의 편집 불변식이나 무손실 왕복을 만족하지 못하면 스키마 확장과 렌더러 변경을 보류하고 대안을 재검토한다. 사용자 요청에 따라 테스트 코드는 누적하되 일괄 실행 전까지 검증 완료로 표시하지 않는다.
+- `tests/upstream-newthought-sidenote-browser.mjs`와 `tests/upstream-full-document-roundtrip-browser.mjs`가 부모 분할, `label[for]`와 `input[id]`, 정본 저장·재열기와 발행을 검증한다.
+- `packages/render/test/upstream-demo.test.mjs`가 일반 노트, 중간 텍스트, 마진노트에서 label이 이동하지 않는 것을 검증한다.
+- 모바일 실기기·운영체제 입력·실제 보조기술은 P6 수락표를 따른다.

@@ -8,6 +8,7 @@ usage() {
   -p, --port PORT       시작 포트 (기본값 5191, 환경변수 TUFTE_PLAYGROUND_PORT)
   -H, --host HOST       수신 주소 (기본값 127.0.0.1, 환경변수 TUFTE_PLAYGROUND_HOST)
       --allow-port-fallback
+      --typecheck        Playground 진입점 TypeScript 검사 후 종료
                         지정 포트가 사용 중이면 다음 빈 포트를 사용
   -h, --help            도움말 표시
 
@@ -26,6 +27,7 @@ fail() {
 port="${TUFTE_PLAYGROUND_PORT:-5191}"
 host="${TUFTE_PLAYGROUND_HOST:-127.0.0.1}"
 strict_port=true
+typecheck=false
 vite_args=()
 
 while [[ $# -gt 0 ]]; do
@@ -41,6 +43,7 @@ while [[ $# -gt 0 ]]; do
     --port=*) port="${1#*=}" ;;
     --host=*) host="${1#*=}" ;;
     --allow-port-fallback) strict_port=false ;;
+    --typecheck) typecheck=true ;;
     -h|--help)
       usage
       exit 0
@@ -72,6 +75,9 @@ if [[ ! -x packages/lexical-playground/node_modules/.bin/vite ||
       ! -f packages/lexical-compiler/node_modules/@babel/parser/package.json ]]; then
   pnpm --config.manage-package-manager-versions=false \
     --filter 'lexical-playground...' --filter '@lexical/compiler...' install --frozen-lockfile
+fi
+if [[ "$typecheck" == true ]]; then
+  exec node_modules/.bin/tsc -p tsconfig.playground.json
 fi
 if [[ "$strict_port" == true ]]; then
   vite_args+=(--strictPort)

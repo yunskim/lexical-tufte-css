@@ -36,7 +36,12 @@ if ! (cd "$repository" && node --input-type=module -e \
   node "$repository/scripts/sync-upstream-visual-assets.mjs"
 fi
 public_subdir="$lexical/packages/lexical-playground/public/tufte-sample"
-cp -R "$assets/img" "$assets/et-book" "$public_subdir/"
+mkdir -p "$public_subdir"
+node "$repository/scripts/build-theme-styles.mjs" --require-et-book
+theme="$repository/packages/theme/dist"
+cp -R "$assets/img" "$theme/et-book" "$theme/fonts" "$public_subdir/"
+cp "$theme/editor.css" "$theme/editor-et-book.css" "$repository/packages/render/table-scroll.js" "$public_subdir/"
+cp "$theme/publication.css" "$public_subdir/styles.css"
 
 export TUFTE_PLAYGROUND_SOURCE_DIR="$repository"
 exec bash "$cache/run-vite.sh" "$@"

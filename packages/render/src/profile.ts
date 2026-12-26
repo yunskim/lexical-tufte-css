@@ -26,18 +26,19 @@ export function validateRenderProfile(doc:TufteDocument):Diagnostic[]{
     if(item.type==='listitem'&&item.children[0]?.type!=='list')derivedValue++;
    }
   }
-  if(n.type==='tufte-code'&&n.language!==undefined&&n.language!==null)add('language','Code language metadata is not yet published');
-  if(n.type==='code-highlight')add('highlightType','Code syntax highlighting is not yet published');
+  if(n.type==='tufte-code'){
+   for(const [index,child] of n.children.entries()){
+    if((child.type==='text'||child.type==='tab'||child.type==='code-highlight')&&child.format&&diagnostics.length<100)
+     diagnostics.push({code:'UNSUPPORTED_RENDER_PROPERTY',path:`${path}.children[${index}].format`,
+      message:'Inline text formatting in code blocks has no publication representation'});
+   }
+  }
   if(n.type==='tufte-table-layout'&&n.layout!=='scroll'&&(n.format||n.direction))add('','Unwrapped layout attributes must be defaults');
-  if(n.type==='tufte-inline-image')for(const key of ['assetId','width','height'] as const)if(n[key]!==undefined)add(key,'Managed/sized image output is deferred');
   if(n.type==='table'){
    if(n.rowStriping)add('rowStriping','Table striping is deferred');
    if(n.frozenColumnCount)add('frozenColumnCount','Frozen columns are deferred');
    if(n.frozenRowCount)add('frozenRowCount','Frozen rows are deferred');
-   if(n.colWidths!==undefined)add('colWidths','Explicit table sizing is deferred');
   }
-  if(n.type==='tablerow'&&n.height!==undefined)add('height','Explicit row sizing is deferred');
-  if(n.type==='tablecell'){if(n.width!==undefined)add('width','Explicit cell sizing is deferred');if(n.verticalAlign!==undefined)add('verticalAlign','Cell alignment is deferred');}
  }
  visit(doc.lexicalState.root,'$.lexicalState.root');return diagnostics;
 }

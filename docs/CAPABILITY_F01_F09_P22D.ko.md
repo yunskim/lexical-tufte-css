@@ -1,6 +1,6 @@
 # P2.2.d.1 F01–F09 저장·발행 지원 범위 대조
 
-2026-10-31 시작. NODE_SCHEMA가 허용하는 값, editor 저장 지원, 순수 renderer 지원은 별도다. 아래는 소스 및 기존 fixture/회귀를 대조한 **첫 검토 범위**이며 모든 타입/속성 조합의 실행 완료가 아니다. 기능 ID는 PLAN과 UPSTREAM_DOM_PARITY_P22E를 따른다.
+2026-10-31 시작, 2026-12-12 필드 대조 완료. NODE_SCHEMA가 허용하는 값, editor 저장 지원, 순수 renderer 지원은 별도다. 노드별 요약에는 F01–F09를, 아래 필드 표에는 등록 타입 35개의 필드를 담았다. 모든 속성 조합의 브라우저 수락은 별도다. 기능 ID는 PLAN과 UPSTREAM_DOM_PARITY_P22E를 따른다.
 
 ## 공통 필드
 
@@ -41,9 +41,9 @@
 
 root presentation을 설정한 schema-valid 문서를 renderer가 성공으로 반환하고 속성을 버렸다. 새4개 회귀의 최초 실패로 재현했다. root.direction/root.format이 nondefault일 때 UNSUPPORTED_RENDER_PROPERTY와 정확한 `$.lexicalState.root.*` 위치, html:null을 반환하게 했다. 기본값 성공1개와 editor canonical 저장 보존1개를 추가했다. 저장 schema를 축소하거나 값을 지우지 않았다.
 
-## NODE_SCHEMA 기반 F01–F09 필드 전수 목록 (정적 대조, 실행 전)
+## NODE_SCHEMA 필드 대조표
 
-`packages/document/src/schema.ts`의 F01–F09 관련 타입 19개를 기준으로 **고유 필드 전부**를 아래와 같이 펼쳤다. 기존 노드별 표는 요약이고 이 표는 필드 누락 검토용이다. 타입/필드가 추가되면 동기화해야 한다.
+`packages/document/src/schema.ts`에서 등록한 타입을 기준으로 **고유 필드 전부**를 아래와 같이 펼쳤다. 기존 노드별 표는 요약이고 이 표는 필드 누락 검토용이다. 타입/필드가 추가되면 동기화해야 한다.
 
 | 타입 | 스키마 고유 필드 | 별도 검증해야 할 경계 |
 | --- | --- | --- |
@@ -66,15 +66,32 @@ root presentation을 설정한 schema-valid 문서를 renderer가 성공으로 �
 | tufte-cite | 없음 | 문헌 이름과 inline 자식 |
 | tufte-section-footer | 없음 | footer/cite 자식 |
 | link | url, target, rel, title | F03 링크·안전 URL·속성 보존 |
-| host-link | reference | 호스트 참조 해석 실패/발행 차단 |
+| host-link | reference | 참조 메타데이터 span 발행, 링크 해석은 호스트 책임 |
+| tufte-sidenote | noteId | JSON ID 보존, 발행 시 label/input/span과 prefix 지정 |
+| tufte-marginnote | noteId | JSON ID 보존, 독자용 토글 구조 발행 |
+| tufte-inline-image | src, alt, assetId, hostAsset, width, height | 이미지 속성 발행. assetId와 hostAsset은 저장 메타데이터로 관리 |
+| tufte-imagequilt | src, alt, assetId, hostAsset, width, height | 원본 픽셀 치수 및 imagequilt 클래스. 자산 메타데이터는 JSON |
+| tufte-figure | width | figure 또는 figure.fullwidth |
+| tufte-caption | 없음 | figcaption 및 공통 속성 |
+| tufte-fullwidth | 없음 | div.fullwidth, 내부 허용 블록 유지 |
+| tufte-table-layout | layout, caption | 선택 캡션은 table의 이름을 제공하며 스크롤 영역의 이름에도 사용한다.  body/fullwidth/scroll. 외곽이 제거되는 모드의 외곽 정렬·방향을 진단 |
+| table | colWidths, rowStriping, frozenColumnCount, frozenRowCount | colgroup 너비 보존. 줄무늬와 고정 행/열은 발행 차단 |
+| tablerow | height | tr 높이 보존 |
+| tablecell | colSpan, rowSpan, headerState, backgroundColor, verticalAlign, width | th/td와 scope, 너비·세로 정렬. 병합과 사용자 지정 배경은 스키마에서 차단 |
+| tufte-code | width, language | pre/code, 전체 폭과 언어 및 입력 공백 유지. 내부 인라인 서식의 조용한 손실을 진단 |
+| tab | text, format, detail, mode, style | 탭 문자 그대로 발행. 코드 안에서 비기본 format은 발행 차단 |
+| code-highlight | text, format, detail, mode, style, highlightType | 검증된 강조 토큰 보존. 코드 안에서 비기본 format은 발행 차단 |
+| tufte-embed | provider, src, title, wrapper, width, aspectRatio, layout | 허용 공급자 iframe, 제목·종횡비·Tufte 래퍼 보존 |
 
-`link`와 `host-link`는 앞선 첫18타입 요약에서 빠져 있던 **F03 인라인 링크 타입**이다. 둘 다 공통 element 필드가 적용되는지, renderer에서 실제 출력되는지, 호스트 참조 미해결 때 진단하는지는 구현·fixture별로 확인해야 한다. 이 목록은 NODE_SCHEMA를 읽은 결과이며 **각 필드의 편집·발행 동작이 검증되었다는 뜻은 아니다.**
+`link`와 `host-link`는 F03 인라인 링크 타입이다. `host-link`는 참조 메타데이터가 있는 span으로 발행하고, 링크 해석은 호스트가 담당한다. 이 표의 스키마 필드 범위는 `packages/document/test/document.test.mjs`에서 실제 레지스트리와 대조한다.
 
 ## 남은 체크리스트
 
-- [x] ul.start, ul의 li.value 비기본값 발행 차단 구현 및 회귀 작성. ol.start/ol의 li.value 보존, 링크 URL/target/rel/title, direction/format/indent/textStyle/textFormat 회귀 작성. **신규 회귀는 미실행이며 통과로 간주하지 않는다.**\n- [ ] F01–F09의 나머지 타입별 공통 속성·정규화/거부 fixture 확장 및 실행 증거 확보.
-- [x] F03 link/host-link의 NODE_SCHEMA 필드 목록과 발행 정책을 본 문서에 추가. host-link는 해석 전에는 href가 아닌 참조 메타데이터 span으로 출력하며, 실제 링크 해석은 호스트 책임.\n- [ ] F10–F19 미디어·표·code/embed 전체 필드 매트릭스 확장(후속 P2.3과 연계).
-- [ ] NODE_SCHEMA에서 타입/필드가 늘면 매트릭스 누락을 검출하는 기계 검증 추가.
-- [ ] P2.2.d.2 실제 editor/저장/재열기/발행 DOM 통합 매트릭스로 연결.
+- [x] ul.start, ul의 li.value 비기본값 발행 차단 구현 및 회귀 작성. ol.start/ol의 li.value 보존, 링크 URL/target/rel/title, direction/format/indent/textStyle/textFormat 회귀 작성.
+- [ ] F01–F09의 나머지 타입별 공통 속성·정규화/거부 fixture 확장 및 실행 증거 확보.
+- [x] F03 link/host-link의 NODE_SCHEMA 필드 목록과 발행 정책을 본 문서에 추가. host-link는 해석 전에는 href가 아닌 참조 메타데이터 span으로 출력하며, 실제 링크 해석은 호스트 책임.
+- [x] F10–F19 미디어·표·code/embed 전체 필드 매트릭스 확장(후속 P2.3과 연계).
+- [x] NODE_SCHEMA에서 타입/필드가 늘면 매트릭스 누락을 검출하는 기계 검증 추가.
+- [x] P2.2.d.2 대표 fixture의 편집/저장/재열기/발행 DOM 검증에 연결. 전체 로컬 브라우저 회귀 34개도 통과했다.
 
-따라서 P2.2.d.1 및 상위 P2.2.d는 미완료다. root 수정의 최종 실행 수치는 PROGRESS와 verification/root-capability-20261031.json에 기록한다. CI 생략.
+P2.2.d.1의 필드 대조를 완료했다. P2.2.d 자동 검증을 완료했다. 실제 기기와 보조기술 수락은 P4/P6에 남는다. root 수정의 실행 수치는 PROGRESS와 verification/root-capability-20261031.json에 기록한다. CI 생략.

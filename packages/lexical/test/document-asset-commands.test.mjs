@@ -7,6 +7,7 @@ import {registerHistory,createEmptyHistoryState} from '@lexical/history';
 import {createFixtureEditor} from './all-nodes-fixture.mjs';
 import {
  $createSectionNode,$createSidenoteNode,$createInlineImageNode,
+ $createFigureNode,$createImageQuiltNode,$createCaptionNode,
  registerDocumentAssetCommands,CONNECT_TUFTE_DOCUMENT_ASSET_COMMAND,
  exportCanonicalEditorState
 } from '../dist/index.js';
@@ -122,6 +123,7 @@ test('unregistered document asset commands cannot mutate state',()=>{
 test('document asset connection is undoable and redoable as one edit',async()=>{
  const {editor,payload,dispose}=setup();
  const history=createEmptyHistoryState(),disposeHistory=registerHistory(editor,history,300);
+ history.current={editor,editorState:editor.getEditorState()};
  try{
   await tick();
   const before=snapshot(editor);
@@ -133,4 +135,56 @@ test('document asset connection is undoable and redoable as one edit',async()=>{
   editor.dispatchCommand(REDO_COMMAND,undefined);await tick();
   assert.deepEqual(snapshot(editor),after);
  }finally{dispose();disposeHistory();}
+});
+
+
+test('a figure ImageQuilt connects only to a catalog image with intrinsic dimensions',()=>{
+ const editor=createFixtureEditor(),notices=[];
+ let catalog=[{...asset,height:undefined}];
+ const dispose=registerDocumentAssetCommands(editor,()=>catalog,message=>notices.push(message));
+ let target;
+ editor.update(()=>{
+  const quilt=$createImageQuiltNode('/old.svg','quilt alt',undefined,80,60);
+  const figure=$createFigureNode('fullwidth').append(quilt,$createCaptionNode().append($createTextNode('caption')));
+  $getRoot().append($createSectionNode().append(figure));
+  target={assetId:asset.id,imageKey:quilt.getKey(),figureKey:figure.getKey(),expectedImage:JSON.stringify(quilt.getImageProperties())};
+ },{discrete:true});
+ const before=snapshot(editor);
+ run(editor,target);
+ assert.deepEqual(snapshot(editor),before);
+ assert.match(notices.at(-1),/intrinsic dimensions/);
+ catalog=[];
+ run(editor,target);
+ assert.deepEqual(snapshot(editor),before);
+ catalog=[asset];
+ run(editor,{...target,figureKey:'stale'});
+ assert.deepEqual(snapshot(editor),before);
+ run(editor,target);
+ const figure=snapshot(editor).root.children[0].children[0];
+ const original=before.root.children[0].children[0];
+ assert.deepEqual(figure,{...original,children:[
+  {...original.children[0],assetId:asset.id,src:asset.src,width:asset.width,height:asset.height},
+  original.children[1]
+ ]});
+ dispose();
+});
+
+test('a figure inline image can use a catalog asset without changing its caption',()=>{
+ const editor=createFixtureEditor();
+ const dispose=registerDocumentAssetCommands(editor,()=>[asset]);
+ let target;
+ editor.update(()=>{
+  const node=$createInlineImageNode('/old.svg','figure alt');
+  const figure=$createFigureNode('body').append(node,$createCaptionNode().append($createTextNode('figure caption')));
+  $getRoot().append($createSectionNode().append(figure));
+  target={assetId:asset.id,imageKey:node.getKey(),figureKey:figure.getKey(),expectedImage:JSON.stringify(node.getImageProperties())};
+ },{discrete:true});
+ const before=snapshot(editor).root.children[0].children[0];
+ run(editor,{...target,alt:''});
+ const after=snapshot(editor).root.children[0].children[0];
+ assert.deepEqual(after,{...before,children:[
+  {...before.children[0],assetId:asset.id,src:asset.src,alt:'',width:asset.width,height:asset.height},
+  before.children[1]
+ ]});
+ dispose();
 });

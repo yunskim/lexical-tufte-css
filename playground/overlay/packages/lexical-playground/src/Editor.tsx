@@ -11,15 +11,14 @@ import {CharacterLimitPlugin} from '@lexical/react/LexicalCharacterLimitPlugin';
 import {useLexicalComposerContext} from '@lexical/react/LexicalComposerContext';
 import {useSignalValue} from '@lexical/react/useExtensionSignalValue';
 import {CAN_USE_DOM, registerEventListener} from 'lexical';
-import {type JSX, useCallback, useEffect, useMemo, useState} from 'react';
+import {type JSX, useCallback, useEffect, useMemo, useRef, useState} from 'react';
 
-import {createWebsocketProvider} from './collaboration';
 import {useSettings} from './context/SettingsContext';
+import {TufteDocumentContext} from './context/TufteDocumentContext';
 import {useSynchronizeSettings} from './hooks/useSynchronizeSettings';
 import ActionsPlugin from './plugins/ActionsPlugin';
 import AutoEmbedPlugin from './plugins/AutoEmbedPlugin';
 import CodeActionMenuPlugin from './plugins/CodeActionMenuPlugin';
-import CommentPlugin from './plugins/CommentPlugin';
 import ComponentPickerPlugin from './plugins/ComponentPickerPlugin';
 import ContextMenuPlugin from './plugins/ContextMenuPlugin';
 import TuftePlaygroundPlugin from './plugins/TuftePlaygroundPlugin';
@@ -28,6 +27,7 @@ import EmojiPickerPlugin from './plugins/EmojiPickerPlugin';
 import {ExcalidrawPlugin} from './plugins/ExcalidrawExtension';
 import FloatingLinkEditorPlugin from './plugins/FloatingLinkEditorPlugin';
 import FloatingTextFormatToolbarPlugin from './plugins/FloatingTextFormatToolbarPlugin';
+import TufteSelectionToolbar from './plugins/FloatingTextFormatToolbarPlugin/TufteSelectionToolbar';
 import {MentionsPlugin} from './plugins/MentionsExtension';
 import FloatingRubyEditorPlugin from './plugins/RubyExtension/FloatingRubyEditor';
 import {ShortcutsExtension} from './plugins/ShortcutsExtension';
@@ -41,8 +41,10 @@ import TableScrollShadowPlugin from './plugins/TableScrollShadowPlugin';
 import ToolbarPlugin from './plugins/ToolbarPlugin';
 import TreeViewPlugin from './plugins/TreeViewPlugin';
 import ContentEditable from './ui/ContentEditable';
+import {tufteSampleDocument} from './plugins/tufteSampleState';
 
 export default function Editor(): JSX.Element {
+  const tufteDocument = useRef(tufteSampleDocument);
   const {
     settings: {
       isCollab,
@@ -57,6 +59,7 @@ export default function Editor(): JSX.Element {
       shouldPreserveNewLinesInMarkdown,
     },
   } = useSettings();
+  const tufteMode = isRichText && !isCollab;
   // Mirror the settings context onto the editor's reactive extension config
   // signals (NOT via App.tsx's DynamicSettings, which would rebuild the
   // editor). See the hook for details.
@@ -66,6 +69,7 @@ export default function Editor(): JSX.Element {
     : isRichText
       ? 'Enter some rich text...'
       : 'Enter some plain text...';
+  const [touchActions, setTouchActions] = useState<HTMLDivElement | null>(null);
   const [floatingAnchorElem, setFloatingAnchorElem] =
     useState<HTMLDivElement | null>(null);
   const [isSmallWidthViewport, setIsSmallWidthViewport] =
@@ -117,7 +121,8 @@ export default function Editor(): JSX.Element {
   }, [isSmallWidthViewport]);
 
   return (
-    <>
+    <TufteDocumentContext.Provider value={tufteDocument}>
+      {tufteMode && <link rel="stylesheet" href="/tufte-sample/editor.css" />}
       {isRichText && (
         <ToolbarPlugin
           editor={editor}
@@ -131,30 +136,32 @@ export default function Editor(): JSX.Element {
         className={`editor-container ${showTreeView ? 'tree-view' : ''} ${
           !isRichText ? 'plain-text' : ''
         }`}>
-        <ComponentPickerPlugin />
-        <EmojiPickerPlugin />
-        <AutoEmbedPlugin />
-        <MentionsPlugin />
-        <SpeechToTextPlugin />
-        {!(isCollab && useCollabV2) && (
-          <CommentPlugin
-            providerFactory={isCollab ? createWebsocketProvider : undefined}
-          />
+        {tufteMode && (
+          <div ref={setTouchActions} className="tufte-touch-actions" role="group" aria-label="Touch block editing" />
+        )}
+        {!tufteMode && (
+          <>
+            <ComponentPickerPlugin />
+            <EmojiPickerPlugin />
+            <AutoEmbedPlugin />
+            <MentionsPlugin />
+            <SpeechToTextPlugin />
+          </>
         )}
         {isRichText ? (
           <>
             <div
               className={
-                isCollab ? 'editor-scroller' : 'editor-scroller tufte-document'
+                isCollab ? 'editor-scroller' : 'editor-scroller tufte-document tufte-editor-theme'
               }>
               <div className="editor" ref={onRef}>
-                <ContentEditable placeholder={placeholder} />
+                <ContentEditable ariaLabel={tufteMode ? "Tufte document" : undefined} placeholder={placeholder} />
               </div>
             </div>
             {hasFitNestedTables ? <TableFitNestedTablePlugin /> : null}
             <TableCellResizer />
             <TableScrollShadowPlugin />
-            <ExcalidrawPlugin />
+            {!tufteMode && <ExcalidrawPlugin />}
             {floatingAnchorElem && (
               <>
                 <FloatingLinkEditorPlugin
@@ -162,27 +169,44 @@ export default function Editor(): JSX.Element {
                   isLinkEditMode={isLinkEditMode}
                   setIsLinkEditMode={setIsLinkEditMode}
                 />
-                <FloatingRubyEditorPlugin
-                  anchorElem={floatingAnchorElem}
-                  isRubyEditMode={isRubyEditMode}
-                  setIsRubyEditMode={setIsRubyEditMode}
-                />
+                {!tufteMode && (
+                  <FloatingRubyEditorPlugin
+                    anchorElem={floatingAnchorElem}
+                    isRubyEditMode={isRubyEditMode}
+                    setIsRubyEditMode={setIsRubyEditMode}
+                  />
+                )}
+                {tufteMode && (
+                  <TufteSelectionToolbar
+                    anchorElem={floatingAnchorElem}
+                    setIsLinkEditMode={setIsLinkEditMode}
+                  />
+                )}
                 <TableCellActionMenuPlugin
                   anchorElem={floatingAnchorElem}
-                  cellMerge={true}
+                  cellMerge={!tufteMode}
+                  tufteMode={tufteMode}
                 />
               </>
             )}
-            {floatingAnchorElem && !isSmallWidthViewport && (
+            {floatingAnchorElem && (tufteMode || !isSmallWidthViewport) && (
               <>
-                <DraggableBlockPlugin anchorElem={floatingAnchorElem} />
-                <CodeActionMenuPlugin anchorElem={floatingAnchorElem} />
-                <TableHoverActionsV2Plugin anchorElem={floatingAnchorElem} />
-                <FloatingTextFormatToolbarPlugin
+                <DraggableBlockPlugin
                   anchorElem={floatingAnchorElem}
-                  setIsLinkEditMode={setIsLinkEditMode}
-                  isRubyEditMode={isRubyEditMode}
+                  tufteMode={tufteMode}
+                  touchActions={touchActions}
                 />
+                {!tufteMode && (
+                  <CodeActionMenuPlugin anchorElem={floatingAnchorElem} />
+                )}
+                <TableHoverActionsV2Plugin anchorElem={floatingAnchorElem} />
+                {!tufteMode && (
+                  <FloatingTextFormatToolbarPlugin
+                    anchorElem={floatingAnchorElem}
+                    setIsLinkEditMode={setIsLinkEditMode}
+                    isRubyEditMode={isRubyEditMode}
+                  />
+                )}
               </>
             )}
           </>
@@ -196,16 +220,19 @@ export default function Editor(): JSX.Element {
           />
         )}
         <div>{showTableOfContents && <TableOfContentsPlugin />}</div>
-        {shouldUseLexicalContextMenu && (
-          <ContextMenuPlugin tufteEnabled={isRichText && !isCollab} />
+        {(tufteMode || shouldUseLexicalContextMenu) && (
+          <ContextMenuPlugin tufteEnabled={tufteMode} touchActions={touchActions} />
         )}
-        {isRichText && !isCollab && <TuftePlaygroundPlugin />}
-        <ActionsPlugin
-          shouldPreserveNewLinesInMarkdown={shouldPreserveNewLinesInMarkdown}
-          useCollabV2={useCollabV2}
-        />
+        {tufteMode ? (
+          <TuftePlaygroundPlugin metadata={tufteDocument} />
+        ) : (
+          <ActionsPlugin
+            shouldPreserveNewLinesInMarkdown={shouldPreserveNewLinesInMarkdown}
+            useCollabV2={useCollabV2}
+          />
+        )}
       </div>
       {showTreeView && <TreeViewPlugin />}
-    </>
+    </TufteDocumentContext.Provider>
   );
 }

@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {renderArticle,validateDocument} from '../dist/index.js';
+import {renderArticle,renderArticles,validateDocument} from '../dist/index.js';
 const fixture=()=>JSON.parse(readFileSync(new URL('../../../fixtures/tufte/server-document.json',import.meta.url),'utf8'));
 const note=d=>d.lexicalState.root.children[0].children[0].children[1];
 test('structural list indent renders only at the matching nested depth',()=>{
@@ -18,7 +18,7 @@ test('pure renderer works without browser/editor globals and is deterministic wi
  assert.equal(typeof document,'undefined');assert.equal(typeof window,'undefined');
  const d=fixture(),before=JSON.stringify(d);const a=renderArticle(d),b=renderArticle(d);
  assert.equal(a.ok,true,JSON.stringify(a.diagnostics));assert.deepEqual(a,b);assert.equal(JSON.stringify(d),before);
- assert.match(a.html,/&lt;script&gt;/);assert.doesNotMatch(a.html,/<script/);assert.match(a.html,/<th scope="col">/);assert.match(a.html,/tufte-14-server-fixture-server-note/);
+ assert.match(a.html,/&lt;script&gt;/);assert.doesNotMatch(a.html,/<script/);assert.match(a.html,/<th scope="col"(?: tabindex="0")?>/);assert.match(a.html,/tufte-14-server-fixture-server-note/);
  const pkg=JSON.parse(readFileSync(new URL('../package.json',import.meta.url),'utf8'));assert.deepEqual(pkg.dependencies,{'@lexical-tufte/document':'workspace:*'});
 });
 test('unknown node/version and invalid nesting block the whole render with paths',()=>{
@@ -53,10 +53,16 @@ test('canonical JSON import validates without HTML fallback',async()=>{
  for(const input of ['<p>HTML</p>','{',JSON.stringify({...doc,schemaVersion:2}),'x'.repeat(5000001)])assert.equal(parseDocument(input).ok,false);
 });
 
-test('valid future node/data schemas do not imply renderer support',()=>{
+test('ImageQuilt and managed note image sizes reach published HTML',()=>{
  const d=fixture();d.lexicalState.root.children[0].children.push({type:'tufte-figure',version:1,width:'body',children:[{type:'tufte-imagequilt',version:1,src:'/quilt.png',alt:'Quilt',width:640,height:480}]});
  assert.equal(validateDocument(d).ok,true);const r=renderArticle(d);assert.equal(r.ok,true,JSON.stringify(r.diagnostics));assert.match(r.html,/class="imagequilt" width="640" height="480"/);
- const imageDoc=fixture(),image=note(imageDoc).children[2];image.width=800;assert.equal(validateDocument(imageDoc).ok,true);assert.ok(renderArticle(imageDoc).diagnostics.some(x=>x.code==='UNSUPPORTED_RENDER_PROPERTY'));
+ const imageDoc=fixture(),image=note(imageDoc).children[2];
+ image.width=800;image.height=600;image.assetId='note-image';
+ imageDoc.assets.push({id:'note-image',src:image.src,mimeType:'image/png',width:800,height:600});
+ const published=renderArticle(imageDoc);
+ assert.equal(published.ok,true,JSON.stringify(published.diagnostics));
+ assert.match(published.html,/<img[^>]+width="800" height="600"/);
+ assert.doesNotMatch(published.html,/assetId|note-image/);
 });
 
 test('length-delimited namespaces avoid prefix and note ID ambiguity',()=>{
@@ -94,7 +100,7 @@ test('table column headers use thead and preserve tbody and scope',()=>{
  assert.ok(first.children.every(cell=>cell.headerState===1));
  const rendered=renderArticle(d);
  assert.equal(rendered.ok,true,JSON.stringify(rendered.diagnostics));
- assert.match(rendered.html,/<thead><tr[^>]*><th scope="col">/);
+ assert.match(rendered.html,/<thead><tr[^>]*><th scope="col"(?: tabindex="0")?>/);
  assert.match(rendered.html,/<\/thead><tbody>/);
  assert.match(rendered.html,/<\/tbody><\/table>/);
 });
@@ -209,21 +215,30 @@ test('F17 plain code renders pre/code with exact spaces tabs newlines and escape
  assert.match(result.html,/<pre class="fullwidth"><code>  const x = &quot;&lt;tag&gt;&quot;;\n\treturn x &amp; y;<\/code><\/pre>/);
  assert.doesNotMatch(result.html,/<script|style=/);
 });
-test('F17 code language and highlight metadata fail closed until publishing semantics are implemented',()=>{
+test('F17 refuses inline formatting that would be lost inside a code block',()=>{
+ const document=fixture();
+ const blocks=document.lexicalState.root.children[0].children;
+ const index=blocks.length;
+ blocks.push({type:'tufte-code',version:1,width:'body',language:'text',children:[
+  {type:'text',version:1,text:'formatted code',format:1}
+ ]});
+ const original=structuredClone(document);
+ const result=renderArticle(document);
+ assert.equal(result.html,null);
+ assert.ok(result.diagnostics.some(item=>item.code==='UNSUPPORTED_RENDER_PROPERTY'&&
+  item.path===`$.lexicalState.root.children[0].children[${index}].children[0].format`));
+ assert.deepEqual(document,original);
+});
+
+test('F17 publishes code language and syntax token metadata',()=>{
  const d=fixture(),section=d.lexicalState.root.children[0];
- const code={type:'tufte-code',version:1,width:'body',language:'js',children:[
-  {type:'text',version:1,text:'const x = 1;',format:0}
- ]};
- section.children.push(code);
- assert.equal(validateDocument(d).ok,true,JSON.stringify(validateDocument(d).diagnostics));
+ section.children.push({type:'tufte-code',version:1,width:'body',language:'js',children:[
+  {type:'code-highlight',version:1,text:'const',format:0,highlightType:'keyword'},
+  {type:'text',version:1,text:' x = 1;',format:0},
+ ]});
  const result=renderArticle(d);
- assert.equal(result.ok,false);
- assert.ok(result.diagnostics.some(x=>x.code==='UNSUPPORTED_RENDER_PROPERTY'&&x.path.endsWith('.language')));
- code.language=null;
- code.children=[{type:'code-highlight',version:1,text:'const',format:0,highlightType:'keyword'}];
- const highlighted=renderArticle(d);
- assert.equal(highlighted.ok,false);
- assert.ok(highlighted.diagnostics.some(x=>x.path.endsWith('.highlightType')));
+ assert.equal(result.ok,true,JSON.stringify(result.diagnostics));
+ assert.match(result.html,/<pre><code data-language="js"><span class="tufte-code-token" data-highlight="keyword">const<\/span> x = 1;<\/code><\/pre>/);
 });
 
 test('F18 embeds publish escaped sandboxed iframe with responsive dimensions',()=>{
@@ -313,10 +328,12 @@ test('F17 code block preserves validated direction/alignment classes',()=>{
  const r=renderArticle(d);assert.equal(r.ok,true,JSON.stringify(r.diagnostics));assert.match(r.html,/<pre dir="rtl" class="fullwidth tufte-align-right"><code>  code<\/code><\/pre>/);
 });
 
-test('R02 complete editor golden does not bypass unsupported publication capabilities',()=>{
+test('R02 complete editor golden publishes preserved highlight metadata',()=>{
  const doc=JSON.parse(readFileSync(new URL('../../lexical/test/golden/lexical-0.52.0-all-nodes.json',import.meta.url),'utf8'));
- assert.equal(validateDocument(doc).ok,true);const r=renderArticle(doc);assert.equal(r.ok,false);assert.equal(r.html,null);
- assert.ok(r.diagnostics.some(d=>d.path.endsWith('highlightType')));assert.ok(r.diagnostics.every(d=>d.code==='UNSUPPORTED_RENDER_PROPERTY'));
+ assert.equal(validateDocument(doc).ok,true);
+ const result=renderArticle(doc);
+ assert.equal(result.ok,true,JSON.stringify(result.diagnostics));
+ assert.match(result.html,/data-highlight="keyword">const<\/span>/);
 });
 
 test('R05 invalid section/figure/table wrapper blocks all publication without mutating recovery JSON',()=>{
@@ -461,4 +478,43 @@ for(const [start,values] of [[7,[1,2]],[1,[4,1]],[7,[7,1]]])test(`ordered list s
  assert.equal(validateDocument(d).ok,true);const result=renderArticle(d);assert.equal(result.ok,true,JSON.stringify(result.diagnostics));
  const items=[...result.html.matchAll(/<li(?: value="(\d+)")?>(\d+)<\/li>/g)];assert.equal(items.length,values.length);
  let ordinal=start;assert.deepEqual(items.map(item=>{if(item[1]!==undefined)ordinal=Number(item[1]);return ordinal++;}),values);
+});
+
+test('F22 combined articles isolate repeated headings, local links and note IDs',()=>{
+ const doc=fixture();
+ doc.titleId='shared-title';
+ const paragraph=doc.lexicalState.root.children[0].children[0];
+ paragraph.children.push({type:'link',version:1,url:'#shared-title',children:[{type:'text',version:1,text:'Jump to own title',format:0}]});
+ const single=renderArticle(doc);
+ assert.equal(single.ok,true);
+ assert.match(single.html,/<h1 id="shared-title">/);
+ assert.match(single.html,/href="#shared-title"/);
+ const combined=renderArticles([doc,doc]);
+ assert.equal(combined.ok,true,JSON.stringify(combined.diagnostics));
+ const ids=[...combined.html.matchAll(/\bid="([^"]+)"/g)].map(match=>match[1]);
+ assert.equal(ids.length,new Set(ids).size);
+ for(const i of [1,2]){
+  const scoped=`tufte-heading-13-tufte-entry-${i}-shared-title`;
+  assert.ok(combined.html.includes(`<h1 id="${scoped}">`));
+  assert.ok(combined.html.includes(`href="#${scoped}"`));
+ }
+ const invalid=renderArticles([doc,{...doc,schemaVersion:0}]);
+ assert.equal(invalid.html,null);
+ assert.ok(invalid.diagnostics.some(item=>item.path.startsWith('articles[1]')));
+});
+
+
+test('F16 publishes a table caption and names its scroll region',()=>{
+ const document=fixture();
+ const layout=document.lexicalState.root.children[0].children.find(node=>node.type==='tufte-table-layout'&&node.layout==='scroll');
+ assert.ok(layout);
+ layout.caption='Measurements <2026> & notes';
+ const result=renderArticle(document);
+ assert.equal(result.ok,true,JSON.stringify(result.diagnostics));
+ assert.match(result.html,/aria-label="Measurements &lt;2026&gt; &amp; notes"/);
+ assert.match(result.html,/<table><caption>Measurements &lt;2026&gt; &amp; notes<\/caption>/);
+ layout.caption=' ';
+ const rejected=renderArticle(document);
+ assert.equal(rejected.html,null);
+ assert.ok(rejected.diagnostics.some(item=>item.code==='INVALID_TABLE_CAPTION'&&item.path.endsWith('.caption')));
 });

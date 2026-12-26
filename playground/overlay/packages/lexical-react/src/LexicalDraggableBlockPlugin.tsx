@@ -20,6 +20,8 @@ import {
   COMMAND_PRIORITY_HIGH,
   COMMAND_PRIORITY_LOW,
   DRAGOVER_COMMAND,
+  $addUpdateTag,
+  HISTORY_PUSH_TAG,
   DROP_COMMAND,
   getActiveElement,
   getActiveElementDeep,
@@ -29,6 +31,7 @@ import {
   IS_FIREFOX,
   isHTMLElement,
   type LexicalEditor,
+  type LexicalNode,
   mergeRegister,
   registerEventListener,
   registerEventListeners,
@@ -265,6 +268,11 @@ function setDragImage(
   });
 }
 
+function isAfterBlock(element: HTMLElement, clientY: number): boolean {
+  const {top, height} = element.getBoundingClientRect();
+  return clientY >= top + height / 2;
+}
+
 function setTargetLine(
   targetLineElem: HTMLElement,
   targetBlockElem: HTMLElement,
@@ -277,7 +285,7 @@ function setTargetLine(
     anchorElem.getBoundingClientRect();
   const {marginTop, marginBottom} = getCollapsedMargins(targetBlockElem);
   let lineTop = targetBlockElemTop;
-  if (mouseY >= targetBlockElemTop) {
+  if (isAfterBlock(targetBlockElem, mouseY)) {
     lineTop += targetBlockElemHeight + marginBottom / 2;
   } else {
     lineTop -= marginTop / 2;
@@ -315,6 +323,8 @@ function useDraggableBlockMenu(
     target: HTMLElement,
     event: MouseEvent,
   ) => HTMLElement | null,
+  canMoveBlock?: (source: LexicalNode, target: LexicalNode, explicit: boolean) => boolean,
+  onRejectedDrop?: () => void,
 ): JSX.Element {
   const scrollerElem = getParentElement(anchorElem);
 
@@ -384,21 +394,23 @@ function useDraggableBlockMenu(
   }, [editor, anchorElem, draggableBlockElem, menuRef]);
 
   useEffect(() => {
-    function $canDropOn(target: HTMLElement, sourceKey: string): boolean {
+    function $canDropOn(target: HTMLElement, sourceKey: string, explicit: boolean): boolean {
       const source = $getNodeByKey(sourceKey);
       const destination = $getNearestNodeFromDOMNode(target);
-      return Boolean(source?.getParent()?.is(destination?.getParent()));
+      if (!source || !destination) return false;
+      return canMoveBlock?.(source, destination, explicit) ??
+        Boolean(source.getParent()?.is(destination.getParent()));
     }
 
     function onDragover(event: DragEvent): boolean {
-      if (!isDraggingBlockRef.current) {
+      if (!isDraggingBlockRef.current || !editor.isEditable() || editor.isComposing()) {
         return false;
       }
       const [isFileTransfer] = eventFiles(event);
       if (isFileTransfer) {
         return false;
       }
-      const pageY = event.pageY;
+      const {clientY} = event;
       // Composed target so the zoom level is read from the real element rather
       // than the shadow host when the editor is in a shadow tree.
       const target = getComposedEventTarget(event);
@@ -416,39 +428,36 @@ function useDraggableBlockMenu(
         (getNestedBlock &&
           (!sourceKey ||
             !editor.read('latest', () =>
-              $canDropOn(targetBlockElem, sourceKey),
+              $canDropOn(targetBlockElem, sourceKey, event.altKey),
             )))
       ) {
         hideTargetLine(targetLineElem);
-        return false;
+        if (!onRejectedDrop) return false;
+        event.preventDefault();
+        return true;
       }
-      setTargetLine(
-        targetLineElem,
-        targetBlockElem,
-        pageY / calculateZoomLevel(target),
-        anchorElem,
-      );
+      setTargetLine(targetLineElem, targetBlockElem, clientY, anchorElem);
       // Prevent default event to be able to trigger onDrop events
       event.preventDefault();
       return true;
     }
 
     function $onDrop(event: DragEvent): boolean {
-      if (!isDraggingBlockRef.current) {
+      if (!isDraggingBlockRef.current || !editor.isEditable() || editor.isComposing()) {
         return false;
       }
       const [isFileTransfer] = eventFiles(event);
       if (isFileTransfer) {
         return false;
       }
-      const {dataTransfer, pageY} = event;
+      const {dataTransfer, clientY} = event;
       // Composed target so the zoom level is read from the real element rather
       // than the shadow host when the editor is in a shadow tree.
       const target = getComposedEventTarget(event);
       const dragData =
         dataTransfer != null ? dataTransfer.getData(DRAG_DATA_FORMAT) : '';
       const draggedNode = $getNodeByKey(dragData);
-      if (!draggedNode) {
+      if (!draggedNode || dragData !== draggedBlockKey.current) {
         return false;
       }
       if (!isHTMLElement(target)) {
@@ -458,14 +467,16 @@ function useDraggableBlockMenu(
         getNestedBlock?.(target, event) ??
         getBlockElement(anchorElem, editor, event, true);
       if (!targetBlockElem) {
-        return false;
+        onRejectedDrop?.();
+        return onRejectedDrop !== undefined;
       }
       const targetNode = $getNearestNodeFromDOMNode(targetBlockElem);
       if (
         !targetNode ||
-        (getNestedBlock && !$canDropOn(targetBlockElem, dragData))
+        (getNestedBlock && !$canDropOn(targetBlockElem, dragData, event.altKey))
       ) {
-        return false;
+        onRejectedDrop?.();
+        return onRejectedDrop !== undefined;
       }
       if (targetNode === draggedNode) {
         // Firefox-specific fix: Even when no move occurs, restore focus to ensure cursor visibility
@@ -474,8 +485,13 @@ function useDraggableBlockMenu(
         }
         return true;
       }
-      const targetBlockElemTop = targetBlockElem.getBoundingClientRect().top;
-      if (pageY / calculateZoomLevel(target) >= targetBlockElemTop) {
+      const after = isAfterBlock(targetBlockElem, clientY);
+      const adjacent = after
+        ? targetNode.getNextSibling()
+        : targetNode.getPreviousSibling();
+      if (adjacent?.is(draggedNode)) return true;
+      $addUpdateTag(HISTORY_PUSH_TAG);
+      if (after) {
         targetNode.insertAfter(draggedNode);
       } else {
         targetNode.insertBefore(draggedNode);
@@ -512,8 +528,10 @@ function useDraggableBlockMenu(
     );
   }, [
     anchorElem,
+    canMoveBlock,
     editor,
     getNestedBlock,
+    onRejectedDrop,
     targetLineRef,
     setDraggableBlockElem,
   ]);
@@ -579,13 +597,10 @@ function useDraggableBlockMenu(
     }
 
     setDragImage(dataTransfer, draggableBlockElem);
-    let nodeKey = '';
-    editor.update(() => {
-      const node = $getNearestNodeFromDOMNode(draggableBlockElem);
-      if (node) {
-        nodeKey = node.getKey();
-      }
-    });
+    const nodeKey = editor.read('latest', () =>
+      $getNearestNodeFromDOMNode(draggableBlockElem)?.getKey(),
+    );
+    if (!nodeKey) return;
     isDraggingBlockRef.current = true;
     draggedBlockKey.current = nodeKey;
     dataTransfer.setData(DRAG_DATA_FORMAT, nodeKey);
@@ -649,6 +664,8 @@ export function DraggableBlockPlugin_EXPERIMENTAL({
   isOnMenu,
   onElementChanged,
   getNestedBlock,
+  canMoveBlock,
+  onRejectedDrop,
 }: {
   anchorElem?: HTMLElement;
   menuRef: React.RefObject<HTMLElement | null>;
@@ -662,6 +679,8 @@ export function DraggableBlockPlugin_EXPERIMENTAL({
     target: HTMLElement,
     event: MouseEvent,
   ) => HTMLElement | null;
+  canMoveBlock?: (source: LexicalNode, target: LexicalNode, explicit: boolean) => boolean;
+  onRejectedDrop?: () => void;
 }): JSX.Element {
   const [editor] = useLexicalComposerContext();
   // Subscribed rather than read off the editor, so that setEditable() actually
@@ -679,5 +698,7 @@ export function DraggableBlockPlugin_EXPERIMENTAL({
     isOnMenu,
     onElementChanged,
     getNestedBlock,
+    canMoveBlock,
+    onRejectedDrop,
   );
 }

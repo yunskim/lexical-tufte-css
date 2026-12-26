@@ -17,13 +17,22 @@ try {
  const editor=page.getByRole('textbox',{name:'본문과 사이드노트 편집'});
  await editor.waitFor();
  const inNote=()=>page.evaluate(()=>Boolean(window.getSelection()?.anchorNode?.parentElement?.closest('[data-note-id]')));
- await editor.click();await page.keyboard.press('Control+Home');
+ const placeCaretBeforeNote=async()=>{
+  await editor.evaluate(element=>{
+   element.focus();
+   const walker=document.createTreeWalker(element,NodeFilter.SHOW_TEXT);
+   const text=walker.nextNode();
+   if(!text?.textContent||text.parentElement?.closest('[data-note-id]'))throw Error('Expected body text before the first note');
+   window.getSelection().collapse(text,0);
+  });
+ };
+ await placeCaretBeforeNote();
  // Shared command API must preserve both prototype toolbar buttons.
  await page.getByRole('button',{name:'다음 노트로',exact:true}).click();
  assert.equal(await inNote(),true,'Next-note toolbar uses the shared command');
  await page.getByRole('button',{name:'본문으로',exact:true}).click();
  assert.equal(await inNote(),false,'Return-to-body toolbar uses the shared command');
- await page.keyboard.press('Control+Home');
+ await placeCaretBeforeNote();
  await page.keyboard.press('Alt+ArrowDown');
  assert.equal(await inNote(),true,'Alt+Down enters next note');
  await page.keyboard.insertText('검증 ');

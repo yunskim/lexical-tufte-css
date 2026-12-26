@@ -132,7 +132,6 @@ const PlaygroundRichTextExtension = defineExtension({
     FigmaExtension,
     TabFocusExtension,
     CollapsibleExtension,
-    CodeHighlightExtension,
     configExtension(ListExtension, {
       shouldPreserveNumbering: false,
     }),
@@ -150,7 +149,6 @@ const PlaygroundRichTextExtension = defineExtension({
     PullQuoteExtension,
     RubyExtension,
     ShortcutsExtension,
-    configExtension(TabIndentationExtension, {maxIndent: 7}),
   ],
   name: '@lexical/playground/RichText',
 });
@@ -167,7 +165,6 @@ const AppExtension = defineExtension({
     HistoryAnnounceExtension,
     EditorModeAnnounceExtension,
     KeywordsExtension,
-    HashtagExtension,
     DateTimeExtension,
     MaxLengthExtension,
     SpecialTextExtension,
@@ -175,7 +172,6 @@ const AppExtension = defineExtension({
     EmojisExtension,
     MentionsExtension,
     configExtension(LinkExtension, {validateUrl}),
-    PlaygroundAutoLinkExtension,
     configExtension(ClickableLinkExtension, {newTab: true}),
     SelectionAlwaysOnDisplayExtension,
     configExtension(SelectBlockExtension, {
@@ -240,8 +236,14 @@ function buildExtensionFromSettings(settings: DynamicSettings) {
         : tufteSampleEditorState,
     dependencies: [
       AppExtension,
+      ...(isCollab || !isRichText ? [HashtagExtension, PlaygroundAutoLinkExtension] : []),
       /* @__PURE__ */ configExtension(HistoryExtension, {disabled: isCollab}),
       isRichText ? PlaygroundRichTextExtension : PlainTextExtension,
+      ...(isRichText ? [configExtension(ShortcutsExtension, {tufteMode: !isCollab})] : []),
+      // The Tufte list commands handle indentation without trapping Tab in the editor.
+      ...(isRichText && isCollab ? [configExtension(TabIndentationExtension, {maxIndent: 7})] : []),
+      // Upstream highlighters replace tokens whose parent is a Tufte code block.
+      ...(isRichText && isCollab ? [CodeHighlightExtension] : []),
     ],
     name: '@lexical/playground/dynamic-config',
     // Apply INITIAL_SETTINGS to the extension config signals synchronously as
@@ -306,7 +308,7 @@ function App(): JSX.Element {
               <Editor />
             </div>
           )}
-          <Settings />
+          {(!isRichText || isCollab) && <Settings />}
           {isDevPlayground ? <DocsPlugin /> : null}
           {isDevPlayground ? <PasteLogPlugin /> : null}
           {isDevPlayground ? <TestRecorderPlugin /> : null}

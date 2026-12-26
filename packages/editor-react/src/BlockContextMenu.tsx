@@ -119,9 +119,22 @@ export function BlockContextMenu(){
    setOpen(true);
    requestAnimationFrame(()=>menuRef.current?.querySelector<HTMLButtonElement>('[role="menu"] button')?.focus());
   };
+  // Right-click can open the menu before focus reaches its first item.
+  // Consume Escape at the editor in that interval so Lexical does not blur it.
+  const onOpeningEscape=(event:KeyboardEvent)=>{
+   if(event.key!=='Escape'||!menuOpenRef.current||editor.isComposing())return;
+   event.preventDefault();
+   event.stopImmediatePropagation();
+   restoreTarget();
+  };
+  root.addEventListener('keydown',onOpeningEscape,true);
   root.addEventListener('keydown',onKeyboardMenu);
   root.addEventListener('contextmenu',onContext);
-  return()=>{root.removeEventListener('contextmenu',onContext);root.removeEventListener('keydown',onKeyboardMenu);};
+  return()=>{
+   root.removeEventListener('contextmenu',onContext);
+   root.removeEventListener('keydown',onKeyboardMenu);
+   root.removeEventListener('keydown',onOpeningEscape,true);
+  };
  },[editor]);
  useEffect(()=>{
   if(!open)return;

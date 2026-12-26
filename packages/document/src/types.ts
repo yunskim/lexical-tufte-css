@@ -20,7 +20,7 @@ export type JsonNode=
  | Element<'tufte-sidenote'|'tufte-marginnote',{noteId:string}>
  | Element<'tufte-span',{kind:'sans'|'newthought'|'numeral'|'danger'}>
  | Element<'tufte-figure',{width:'body'|'fullwidth'}>
- | Element<'tufte-table-layout',{layout:'body'|'fullwidth'|'scroll'}>
+ | Element<'tufte-table-layout',{layout:'body'|'fullwidth'|'scroll';caption?:string}>
  | Element<'table',{colWidths?:number[];rowStriping?:boolean;frozenColumnCount?:number;frozenRowCount?:number}>
  | Element<'tablerow',{height?:number}>
  | Element<'tablecell',{headerState:0|1|2|3;colSpan?:number;rowSpan?:number;backgroundColor?:null;verticalAlign?:'top'|'middle'|'bottom';width?:number}>
@@ -30,7 +30,9 @@ export type JsonNode=
  | ({type:'tufte-inline-image'|'tufte-imagequilt';version:1}&ImageFields)
  | {type:'tufte-embed';version:1;provider:'youtube'|'vimeo';src:string;title:string;wrapper:'figure'|'div';width:'body'|'fullwidth';aspectRatio:number;layout?:'tufte'};
 export type AssetRef={id:string;src:string;mimeType:string;alt?:string;width?:number;height?:number;byteLength?:number;sha256?:string};
-export type TufteDocument={schemaVersion:1;id:string;locale:string;title:string;titleId?:string;subtitle?:string;lexicalState:{root:Element<'root'>};assets:AssetRef[]};
+/** Half-open UTF-16 range of inline code in a plain-text document heading. */
+export type HeadingCodeRange={start:number;end:number};
+export type TufteDocument={schemaVersion:1;id:string;locale:string;title:string;titleId?:string;titleCode?:HeadingCodeRange[];subtitle?:string;subtitleCode?:HeadingCodeRange[];lexicalState:{root:Element<'root'>};assets:AssetRef[]};
 export type PostMetadata={slug:string;summary:string;tags:string[];authors:string[];status:'draft'|'published'|'archived';createdAt:string;updatedAt:string;publishedAt?:string;revision:number};
 export type PostRecord={document:TufteDocument;metadata:PostMetadata};
 export type ValidationResult={ok:true;document:TufteDocument;diagnostics:Diagnostic[]}|{ok:false;diagnostics:Diagnostic[]};

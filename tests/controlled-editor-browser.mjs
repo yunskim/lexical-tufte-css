@@ -52,9 +52,9 @@ try{
  assert.match(await firstSection.getByTestId('first-title').innerText(),/갱신된 제목/);
  assert.match(await first.innerText(),/고유 변경/);
  await first.click();
- await page.keyboard.press('Control+z');
+ await page.keyboard.press('ControlOrMeta+z');
  await page.waitForFunction(()=>!document.querySelector('[data-testid="first-editor"] .editor')?.textContent?.includes('고유 변경'));
- await page.keyboard.press('Control+Shift+z');
+ await page.keyboard.press('ControlOrMeta+Shift+z');
  await page.waitForFunction(()=>document.querySelector('[data-testid="first-editor"] .editor')?.textContent?.includes('고유 변경'));
  const editsBefore=await firstSection.getByTestId('first-changes').innerText();
  await delay(100);
@@ -73,7 +73,7 @@ try{
  assert.doesNotMatch(await first.innerText(),/고유 변경/);
  assert.match(await second.innerText(),/두 번째 편집기/);
  await first.click();
- await page.keyboard.press('Control+z');
+ await page.keyboard.press('ControlOrMeta+z');
  await delay(100);
  assert.match(await first.innerText(),/외부에서 교체한 문서/,
   'Undo must not resurrect the document before an external replacement');

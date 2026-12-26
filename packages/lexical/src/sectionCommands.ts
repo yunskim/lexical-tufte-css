@@ -1,5 +1,6 @@
 import {canonicalBlockType} from './blockSerialization.js';
 import {$getRoot,$getSelection,$isRangeSelection,$isElementNode,$setSelection,$createParagraphNode,$addUpdateTag,createCommand,COMMAND_PRIORITY_EDITOR,HISTORY_PUSH_TAG,type LexicalEditor,type LexicalNode,type RangeSelection,type LexicalCommand,type ElementNode} from 'lexical';
+import {TufteParagraphNode} from './TufteBlockNodes.js';
 import {TufteHeadingNode,$createTufteHeadingNode} from './TufteHeadingNode.js';
 import {NODE_SCHEMA,type Diagnostic} from '@lexical-tufte/document';
 import {SectionNode,$createSectionNode} from './LayoutNodes.js';
@@ -10,6 +11,11 @@ export const INSERT_TUFTE_SECTION_COMMAND:LexicalCommand<void>=createCommand('IN
 export const SPLIT_TUFTE_SECTION_COMMAND:LexicalCommand<void>=createCommand('SPLIT_TUFTE_SECTION');
 export const MERGE_TUFTE_SECTION_COMMAND:LexicalCommand<void>=createCommand('MERGE_TUFTE_SECTION');
 export const SET_TUFTE_BLOCK_COMMAND:LexicalCommand<TufteBlockType>=createCommand('SET_TUFTE_BLOCK');
+/** Heading IDs and paragraph classes have no equivalent in the other block type. */
+export function $canPreserveTufteBlockPresentation(node:LexicalNode,type:TufteBlockType):boolean{
+ if(type==='paragraph')return !(node instanceof TufteHeadingNode&&node.getId());
+ return !(node instanceof TufteParagraphNode&&node.getTufteClass());
+}
 const nearest=(node:LexicalNode,predicate:(n:LexicalNode)=>boolean):LexicalNode|null=>{for(let current:LexicalNode|null=node;current;current=current.getParent())if(predicate(current))return current;return null;};
 const block=(node:LexicalNode)=>nearest(node,n=>canonicalBlockType(n.getType())==='paragraph'||canonicalBlockType(n.getType())==='heading');
 const properties=(node:ElementNode)=>{const {children:_,...value}=node.exportJSON();return JSON.stringify(value);};
@@ -54,6 +60,7 @@ export function registerSectionCommands(editor:LexicalEditor,onDiagnostic?:(diag
    const s=range(false);if(!s)return reject('INVALID_BLOCK_SELECTION','본문의 같은 문단 안을 선택하세요.');
    const old=block(s.anchor.getNode()),end=block(s.focus.getNode());
    if(!old||!end||!old.is(end)||!$isElementNode(old))return reject('INVALID_BLOCK_SELECTION','여러 블록을 한꺼번에 바꿀 수 없습니다.');
+   if(!$canPreserveTufteBlockPresentation(old,type))return reject('BLOCK_CONVERSION_LOSS','제목 앵커 또는 문단 스타일을 지운 다음 블록을 변환하세요.');
    const target=type==='paragraph'?'paragraph':'heading',parent=old.getParent();
    if(!parent||!NODE_SCHEMA[canonicalBlockType(parent.getType())]?.children?.includes(target))return reject('INVALID_BLOCK_PARENT','이 위치에는 해당 제목/문단을 사용할 수 없습니다.');
    if(old.getChildren().some(n=>!NODE_SCHEMA[target]!.children!.includes(canonicalBlockType(n.getType()))))return reject('INVALID_BLOCK_CHILD','주석 등 현재 내용을 보존하며 이 제목으로 바꿀 수 없습니다.');

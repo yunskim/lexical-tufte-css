@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {placeCaret} from './editor-caret.mjs';
 import {spawn} from 'node:child_process';
 import {setTimeout as delay} from 'node:timers/promises';
 import {chromium} from 'playwright';
@@ -46,8 +47,7 @@ try{
 
  // The reusable controlled editor must install the same note navigation
  // and clipboard/IME plugin as the original example.
- await first.click();
- await page.keyboard.press('Control+Home');
+ await placeCaret(first);
  await page.keyboard.press('Alt+ArrowDown');
  await page.waitForFunction(()=>{
   const a=window.getSelection()?.anchorNode;
@@ -73,8 +73,7 @@ try{
  assert.match(await firstSection.getByTestId('first-notice').innerText(),/본문으로 돌아왔습니다/);
  assert.match(await firstCount.innerText(),/2회/,'A single note exit must issue exactly one host notice');
 
- await second.click();
- await page.keyboard.press('Control+Home');
+ await placeCaret(second);
  await page.keyboard.press('Alt+ArrowDown');
  await page.waitForFunction(()=>{
   const a=window.getSelection()?.anchorNode;
@@ -95,7 +94,7 @@ try{
  await page.waitForFunction(()=>document.querySelector('[data-testid="first-editor"] .editor')?.getAttribute('contenteditable')==='false');
  await page.getByRole('button',{name:'첫 번째 읽기 전용 전환'}).click();
  await page.waitForFunction(()=>document.querySelector('[data-testid="first-editor"] .editor')?.getAttribute('contenteditable')==='true');
- await first.click();await page.keyboard.press('Control+Home');await page.keyboard.press('Alt+ArrowDown');
+ await placeCaret(first);await page.keyboard.press('Alt+ArrowDown');
  await page.waitForFunction(()=>{
   const a=window.getSelection()?.anchorNode;
   const el=a instanceof Element?a:a?.parentElement;
@@ -113,7 +112,7 @@ try{
  await page.getByRole('button',{name:'첫 번째 편집기 마운트 전환'}).click();
  await first.waitFor();
  await first.locator('[data-note-id]').first().waitFor();
- await first.click();await page.keyboard.press('Control+Home');
+ await placeCaret(first);
  await page.keyboard.press('Alt+ArrowDown');
  await page.waitForFunction(()=>{
   const a=window.getSelection()?.anchorNode;

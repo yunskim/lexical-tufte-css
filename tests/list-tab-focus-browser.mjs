@@ -11,7 +11,7 @@ try{
   try{if((await fetch(url)).ok)break;}catch{}
   if(i===99)throw Error('Editor server not ready');await setTimeout(100);
  }
- browser=await chromium.launch({headless:true,args:['--no-sandbox']});
+ browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),args:['--no-sandbox']});
  const path='/@fs'+new URL('../packages/lexical/test/tab-browser-harness.mjs',import.meta.url).pathname;
  for(const width of [1440,375]){
   const page=await browser.newPage({viewport:{width,height:1000}}),errors=[];

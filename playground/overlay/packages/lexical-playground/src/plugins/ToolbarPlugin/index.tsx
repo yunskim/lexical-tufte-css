@@ -9,17 +9,8 @@
 import {useMergeRefs} from '@floating-ui/react';
 import {
   canonicalBlockType,
-  INSERT_TUFTE_CODE_COMMAND,
-  INSERT_TUFTE_HORIZONTAL_RULE_COMMAND,
-  INSERT_TUFTE_LIST_COMMAND,
-  INSERT_TUFTE_NOTE_COMMAND,
-  INSERT_TUFTE_QUOTATION_COMMAND,
   SectionNode,
-  SET_TUFTE_BLOCK_COMMAND,
-  SET_TUFTE_LIST_KIND_COMMAND,
   TufteHeadingNode,
-  UNWRAP_TUFTE_SPAN_COMMAND,
-  WRAP_TUFTE_SPAN_COMMAND,
 } from '@lexical-tufte/lexical';
 import {$isCodeNode} from '@lexical/code';
 import {
@@ -114,9 +105,8 @@ import {InsertPollDialog} from '../PollExtension';
 import {$isRubyNode, $toggleRuby} from '../RubyExtension/RubyNode';
 import {shortcut} from '../ShortcutsExtension/shortcuts';
 import {InsertTableDialog} from '../TablePlugin';
-import {openTufteInsertDialog} from './TufteInsertDialog';
 import FontSize, {parseFontSizeForToolbar} from './fontSize';
-import TufteBlockMenu from './TufteBlockMenu';
+import TufteToolbarMenus from './TufteToolbarMenus';
 import {
   clearFormatting,
   formatBulletList,
@@ -281,29 +271,71 @@ function dropDownActiveClass(active: boolean) {
 function BlockFormatDropDown({
   editor,
   blockType,
-  rootType,
-  showTufteBlocks,
-  showModal,
   disabled = false,
-  tufteMode = false,
 }: {
-  tufteMode?: boolean;
   blockType: keyof typeof blockTypeToBlockName;
-  rootType: keyof typeof rootTypeToRootName;
   editor: LexicalEditor;
-  showTufteBlocks: boolean;
-  showModal: ReturnType<typeof useModal>[1];
   disabled?: boolean;
 }): JSX.Element {
-  function formatTufteList(kind: 'number' | 'bullet') {
-    editor.dispatchCommand(
-      blockType === 'number' || blockType === 'bullet'
-        ? SET_TUFTE_LIST_KIND_COMMAND
-        : INSERT_TUFTE_LIST_COMMAND,
-      kind,
-    );
-  }
-
+  const items = [
+    [
+      'paragraph',
+      'paragraph',
+      'Normal',
+      'NORMAL',
+      () => formatParagraph(editor),
+    ],
+    [
+      'h1',
+      'h1',
+      'Heading 1',
+      'HEADING1',
+      () => formatHeading(editor, blockType, 'h1'),
+    ],
+    [
+      'h2',
+      'h2',
+      'Heading 2',
+      'HEADING2',
+      () => formatHeading(editor, blockType, 'h2'),
+    ],
+    [
+      'h3',
+      'h3',
+      'Heading 3',
+      'HEADING3',
+      () => formatHeading(editor, blockType, 'h3'),
+    ],
+    [
+      'number',
+      'numbered-list',
+      'Numbered List',
+      'NUMBERED_LIST',
+      () => formatNumberedList(editor, blockType),
+    ],
+    [
+      'bullet',
+      'bullet-list',
+      'Bullet List',
+      'BULLET_LIST',
+      () => formatBulletList(editor, blockType),
+    ],
+    [
+      'check',
+      'check-list',
+      'Check List',
+      'CHECK_LIST',
+      () => formatCheckList(editor, blockType),
+    ],
+    ['quote', 'quote', 'Quote', 'QUOTE', () => formatQuote(editor, blockType)],
+    [
+      'code',
+      'code',
+      'Code Block',
+      'CODE_BLOCK',
+      () => formatCode(editor, blockType),
+    ],
+  ] as const;
   return (
     <DropDown
       disabled={disabled}
@@ -311,138 +343,18 @@ function BlockFormatDropDown({
       buttonIconClassName={'icon block-type ' + blockType}
       buttonLabel={blockTypeToBlockName[blockType]}
       buttonAriaLabel="Formatting options for text style">
-      <DropDownItem
-        className={
-          'item wide ' + dropDownActiveClass(blockType === 'paragraph')
-        }
-        onClick={() =>
-          tufteMode
-            ? editor.dispatchCommand(SET_TUFTE_BLOCK_COMMAND, 'paragraph')
-            : formatParagraph(editor)
-        }>
-        <div className="icon-text-container">
-          <i className="icon paragraph" />
-          <span className="text">{tufteMode ? '본문 문단' : 'Normal'}</span>
-        </div>
-        {!tufteMode && <span className="shortcut">{shortcut('NORMAL')}</span>}
-      </DropDownItem>
-      {!tufteMode && (
+      {items.map(([kind, icon, name, shortcutKey, select]) => (
         <DropDownItem
-          className={'item wide ' + dropDownActiveClass(blockType === 'h1')}
-          onClick={() => formatHeading(editor, blockType, 'h1')}>
+          key={kind}
+          className={'item wide ' + dropDownActiveClass(blockType === kind)}
+          onClick={select}>
           <div className="icon-text-container">
-            <i className="icon h1" />
-            <span className="text">Heading 1</span>
+            <i className={'icon ' + icon} />
+            <span className="text">{name}</span>
           </div>
-          <span className="shortcut">{shortcut('HEADING1')}</span>
+          <span className="shortcut">{shortcut(shortcutKey)}</span>
         </DropDownItem>
-      )}
-      <DropDownItem
-        className={'item wide ' + dropDownActiveClass(blockType === 'h2')}
-        onClick={() =>
-          tufteMode
-            ? editor.dispatchCommand(SET_TUFTE_BLOCK_COMMAND, 'h2')
-            : formatHeading(editor, blockType, 'h2')
-        }>
-        <div className="icon-text-container">
-          <i className="icon h2" />
-          <span className="text">{tufteMode ? '섹션 제목' : 'Heading 2'}</span>
-        </div>
-        {!tufteMode && <span className="shortcut">{shortcut('HEADING2')}</span>}
-      </DropDownItem>
-      <DropDownItem
-        className={'item wide ' + dropDownActiveClass(blockType === 'h3')}
-        onClick={() =>
-          tufteMode
-            ? editor.dispatchCommand(SET_TUFTE_BLOCK_COMMAND, 'h3')
-            : formatHeading(editor, blockType, 'h3')
-        }>
-        <div className="icon-text-container">
-          <i className="icon h3" />
-          <span className="text">{tufteMode ? '하위 제목' : 'Heading 3'}</span>
-        </div>
-        {!tufteMode && <span className="shortcut">{shortcut('HEADING3')}</span>}
-      </DropDownItem>
-      <DropDownItem
-        className={'item wide ' + dropDownActiveClass(blockType === 'number')}
-        onClick={() =>
-          tufteMode
-            ? formatTufteList('number')
-            : formatNumberedList(editor, blockType)
-        }>
-        <div className="icon-text-container">
-          <i className="icon numbered-list" />
-          <span className="text">
-            {tufteMode ? '번호 목록' : 'Numbered List'}
-          </span>
-        </div>
-        {!tufteMode && (
-          <span className="shortcut">{shortcut('NUMBERED_LIST')}</span>
-        )}
-      </DropDownItem>
-      <DropDownItem
-        className={'item wide ' + dropDownActiveClass(blockType === 'bullet')}
-        onClick={() =>
-          tufteMode
-            ? formatTufteList('bullet')
-            : formatBulletList(editor, blockType)
-        }>
-        <div className="icon-text-container">
-          <i className="icon bullet-list" />
-          <span className="text">
-            {tufteMode ? '글머리표 목록' : 'Bullet List'}
-          </span>
-        </div>
-        {!tufteMode && (
-          <span className="shortcut">{shortcut('BULLET_LIST')}</span>
-        )}
-      </DropDownItem>
-      {!tufteMode && (
-        <DropDownItem
-          className={'item wide ' + dropDownActiveClass(blockType === 'check')}
-          onClick={() => formatCheckList(editor, blockType)}>
-          <div className="icon-text-container">
-            <i className="icon check-list" />
-            <span className="text">Check List</span>
-          </div>
-          <span className="shortcut">{shortcut('CHECK_LIST')}</span>
-        </DropDownItem>
-      )}
-      <DropDownItem
-        className={'item wide ' + dropDownActiveClass(blockType === 'quote')}
-        onClick={() =>
-          tufteMode
-            ? editor.dispatchCommand(INSERT_TUFTE_QUOTATION_COMMAND, 'quote')
-            : formatQuote(editor, blockType)
-        }>
-        <div className="icon-text-container">
-          <i className="icon quote" />
-          <span className="text">
-            {tufteMode ? 'Tufte 인용문 삽입' : 'Quote'}
-          </span>
-        </div>
-        {!tufteMode && <span className="shortcut">{shortcut('QUOTE')}</span>}
-      </DropDownItem>
-      <DropDownItem
-        className={'item wide ' + dropDownActiveClass(blockType === 'code')}
-        onClick={() =>
-          tufteMode
-            ? editor.dispatchCommand(INSERT_TUFTE_CODE_COMMAND, {text: ''})
-            : formatCode(editor, blockType)
-        }>
-        <div className="icon-text-container">
-          <i className="icon code" />
-          <span className="text">
-            {tufteMode ? 'Tufte 코드 블록 삽입' : 'Code Block'}
-          </span>
-        </div>
-        {!tufteMode && (
-          <span className="shortcut">{shortcut('CODE_BLOCK')}</span>
-        )}
-      </DropDownItem>
-      {showTufteBlocks && (
-        <TufteBlockMenu editor={editor} showModal={showModal} />
-      )}
+      ))}
     </DropDown>
   );
 }
@@ -1034,7 +946,26 @@ export default function ToolbarPlugin({
     activeEditor.dispatchCommand(INSERT_IMAGE_COMMAND, payload);
   };
 
-  const tufteMode = !isCollab && activeEditor === editor;
+  if (!isCollab) {
+    return (
+      <div
+        ref={toolbarRef}
+        className="toolbar tufte-toolbar"
+        role="toolbar"
+        aria-label="Editor toolbar">
+        <TufteToolbarMenus
+          editor={activeEditor}
+          editable={isEditable}
+          canUndo={toolbarState.canUndo}
+          canRedo={toolbarState.canRedo}
+          insertLink={insertLink}
+          showModal={showModal}
+        />
+        {modal}
+      </div>
+    );
+  }
+
   const canViewerSeeInsertDropdown = !toolbarState.isImageCaption;
   const canViewerSeeInsertCodeButton = !toolbarState.isImageCaption;
 
@@ -1073,16 +1004,12 @@ export default function ToolbarPlugin({
             <BlockFormatDropDown
               disabled={!isEditable}
               blockType={toolbarState.blockType}
-              rootType={toolbarState.rootType}
-              tufteMode={tufteMode}
               editor={activeEditor}
-              showTufteBlocks={!isCollab}
-              showModal={showModal}
             />
             <Divider />
           </>
         )}
-      {toolbarState.blockType === 'code' && isCodeHighlighted ? (
+      {isCollab && toolbarState.blockType === 'code' && isCodeHighlighted ? (
         <>
           {!isCodeShiki && (
             <DropDown
@@ -1183,21 +1110,25 @@ export default function ToolbarPlugin({
         </>
       ) : (
         <>
-          <FontDropDown
-            disabled={!isEditable}
-            style={'font-family'}
-            value={toolbarState.fontFamily}
-            editor={activeEditor}
-          />
-          <Divider />
-          <FontSize
-            selectionFontSize={parseFontSizeForToolbar(
-              toolbarState.fontSize,
-            ).slice(0, -2)}
-            editor={activeEditor}
-            disabled={!isEditable}
-          />
-          <Divider />
+          {isCollab && (
+            <>
+              <FontDropDown
+                disabled={!isEditable}
+                style={'font-family'}
+                value={toolbarState.fontFamily}
+                editor={activeEditor}
+              />
+              <Divider />
+              <FontSize
+                selectionFontSize={parseFontSizeForToolbar(
+                  toolbarState.fontSize,
+                ).slice(0, -2)}
+                editor={activeEditor}
+                disabled={!isEditable}
+              />
+              <Divider />
+            </>
+          )}
           <button
             disabled={!isEditable}
             onClick={e => dispatchFormatTextCommand('bold', isKeyboardInput(e))}
@@ -1245,9 +1176,9 @@ export default function ToolbarPlugin({
               className={
                 'toolbar-item spaced ' + (toolbarState.isCode ? 'active' : '')
               }
-              title={`Insert code block (${shortcut('INSERT_CODE_BLOCK')})`}
+              title="Inline code"
               type="button"
-              aria-label="Insert code block">
+              aria-label="Inline code">
               <i className="format code" />
             </button>
           )}
@@ -1262,84 +1193,93 @@ export default function ToolbarPlugin({
             type="button">
             <i className="format link" />
           </button>
-          <button
-            disabled={!isEditable}
-            onClick={insertRuby}
-            className="toolbar-item spaced"
-            aria-label="Insert ruby annotation"
-            title="Insert ruby annotation"
-            type="button">
-            <i className="format ruby" />
-          </button>
-          <DropdownColorPicker
-            disabled={!isEditable}
-            buttonClassName="toolbar-item color-picker"
-            buttonAriaLabel="Formatting text color"
-            buttonIconClassName="icon font-color"
-            color={toolbarState.fontColor}
-            onChange={onFontColorSelect}
-            title="text color"
-          />
-          <DropdownColorPicker
-            disabled={!isEditable}
-            buttonClassName="toolbar-item color-picker"
-            buttonAriaLabel="Formatting background color"
-            buttonIconClassName="icon bg-color"
-            color={toolbarState.bgColor}
-            onChange={onBgColorSelect}
-            title="bg color"
-          />
+          {isCollab && (
+            <>
+              <button
+                disabled={!isEditable}
+                onClick={insertRuby}
+                className="toolbar-item spaced"
+                aria-label="Insert ruby annotation"
+                title="Insert ruby annotation"
+                type="button">
+                <i className="format ruby" />
+              </button>
+              <DropdownColorPicker
+                disabled={!isEditable}
+                buttonClassName="toolbar-item color-picker"
+                buttonAriaLabel="Formatting text color"
+                buttonIconClassName="icon font-color"
+                color={toolbarState.fontColor}
+                onChange={onFontColorSelect}
+                title="text color"
+              />
+              <DropdownColorPicker
+                disabled={!isEditable}
+                buttonClassName="toolbar-item color-picker"
+                buttonAriaLabel="Formatting background color"
+                buttonIconClassName="icon bg-color"
+                color={toolbarState.bgColor}
+                onChange={onBgColorSelect}
+                title="bg color"
+              />
+            </>
+          )}
           <DropDown
             disabled={!isEditable}
             buttonClassName="toolbar-item spaced"
             buttonLabel=""
             buttonAriaLabel="Formatting options for additional text styles"
             buttonIconClassName="icon dropdown-more">
-            <DropDownItem
-              onClick={e =>
-                dispatchFormatTextCommand('lowercase', isKeyboardInput(e))
-              }
-              className={
-                'item wide ' + dropDownActiveClass(toolbarState.isLowercase)
-              }
-              title="Lowercase"
-              aria-label="Format text to lowercase">
-              <div className="icon-text-container">
-                <i className="icon lowercase" />
-                <span className="text">Lowercase</span>
-              </div>
-              <span className="shortcut">{shortcut('LOWERCASE')}</span>
-            </DropDownItem>
-            <DropDownItem
-              onClick={e =>
-                dispatchFormatTextCommand('uppercase', isKeyboardInput(e))
-              }
-              className={
-                'item wide ' + dropDownActiveClass(toolbarState.isUppercase)
-              }
-              title="Uppercase"
-              aria-label="Format text to uppercase">
-              <div className="icon-text-container">
-                <i className="icon uppercase" />
-                <span className="text">Uppercase</span>
-              </div>
-              <span className="shortcut">{shortcut('UPPERCASE')}</span>
-            </DropDownItem>
-            <DropDownItem
-              onClick={e =>
-                dispatchFormatTextCommand('capitalize', isKeyboardInput(e))
-              }
-              className={
-                'item wide ' + dropDownActiveClass(toolbarState.isCapitalize)
-              }
-              title="Capitalize"
-              aria-label="Format text to capitalize">
-              <div className="icon-text-container">
-                <i className="icon capitalize" />
-                <span className="text">Capitalize</span>
-              </div>
-              <span className="shortcut">{shortcut('CAPITALIZE')}</span>
-            </DropDownItem>
+            {isCollab && (
+              <>
+                <DropDownItem
+                  onClick={e =>
+                    dispatchFormatTextCommand('lowercase', isKeyboardInput(e))
+                  }
+                  className={
+                    'item wide ' + dropDownActiveClass(toolbarState.isLowercase)
+                  }
+                  title="Lowercase"
+                  aria-label="Format text to lowercase">
+                  <div className="icon-text-container">
+                    <i className="icon lowercase" />
+                    <span className="text">Lowercase</span>
+                  </div>
+                  <span className="shortcut">{shortcut('LOWERCASE')}</span>
+                </DropDownItem>
+                <DropDownItem
+                  onClick={e =>
+                    dispatchFormatTextCommand('uppercase', isKeyboardInput(e))
+                  }
+                  className={
+                    'item wide ' + dropDownActiveClass(toolbarState.isUppercase)
+                  }
+                  title="Uppercase"
+                  aria-label="Format text to uppercase">
+                  <div className="icon-text-container">
+                    <i className="icon uppercase" />
+                    <span className="text">Uppercase</span>
+                  </div>
+                  <span className="shortcut">{shortcut('UPPERCASE')}</span>
+                </DropDownItem>
+                <DropDownItem
+                  onClick={e =>
+                    dispatchFormatTextCommand('capitalize', isKeyboardInput(e))
+                  }
+                  className={
+                    'item wide ' +
+                    dropDownActiveClass(toolbarState.isCapitalize)
+                  }
+                  title="Capitalize"
+                  aria-label="Format text to capitalize">
+                  <div className="icon-text-container">
+                    <i className="icon capitalize" />
+                    <span className="text">Capitalize</span>
+                  </div>
+                  <span className="shortcut">{shortcut('CAPITALIZE')}</span>
+                </DropDownItem>
+              </>
+            )}
             <DropDownItem
               onClick={e =>
                 dispatchFormatTextCommand('strikethrough', isKeyboardInput(e))
@@ -1399,34 +1339,6 @@ export default function ToolbarPlugin({
                 <span className="text">Highlight</span>
               </div>
             </DropDownItem>
-            {tufteMode && (
-              <>
-                {(
-                  [
-                    ['sans', '산세리프'],
-                    ['newthought', '문단 도입부 강조'],
-                    ['numeral', '숫자 서체'],
-                    ['danger', '경고 강조'],
-                  ] as const
-                ).map(([kind, label]) => (
-                  <DropDownItem
-                    key={kind}
-                    className="item wide"
-                    onClick={() =>
-                      dispatchToolbarCommand(WRAP_TUFTE_SPAN_COMMAND, kind)
-                    }>
-                    <span className="text">{label}</span>
-                  </DropDownItem>
-                ))}
-                <DropDownItem
-                  className="item wide"
-                  onClick={() =>
-                    dispatchToolbarCommand(UNWRAP_TUFTE_SPAN_COMMAND)
-                  }>
-                  <span className="text">Tufte 인라인 서식 제거</span>
-                </DropDownItem>
-              </>
-            )}
             <DropDownItem
               onClick={e => clearFormatting(activeEditor, isKeyboardInput(e))}
               className="item wide"
@@ -1439,7 +1351,9 @@ export default function ToolbarPlugin({
               <span className="shortcut">{shortcut('CLEAR_FORMATTING')}</span>
             </DropDownItem>
           </DropDown>
-          <ExtensionComponent lexical:extension={PagesReactExtension} />
+          {isCollab && (
+            <ExtensionComponent lexical:extension={PagesReactExtension} />
+          )}
           {canViewerSeeInsertDropdown && (
             <>
               <Divider />
@@ -1449,56 +1363,26 @@ export default function ToolbarPlugin({
                 buttonLabel="Insert"
                 buttonAriaLabel="Insert specialized editor node"
                 buttonIconClassName="icon plus">
-                {!isCollab && activeEditor === editor && (
+                <DropDownItem
+                  onClick={() =>
+                    dispatchToolbarCommand(INSERT_HORIZONTAL_RULE_COMMAND)
+                  }
+                  className="item">
+                  <i className="icon horizontal-rule" />
+                  <span className="text">Horizontal Rule</span>
+                </DropDownItem>
+                {isCollab && (
                   <>
                     <DropDownItem
-                      onClick={() =>
-                        dispatchToolbarCommand(
-                          INSERT_TUFTE_NOTE_COMMAND,
-                          'sidenote',
-                        )
-                      }
+                      onClick={() => dispatchToolbarCommand(INSERT_PAGE_BREAK)}
                       className="item">
-                      <span className="text">사이드노트 삽입</span>
-                    </DropDownItem>
-                    <DropDownItem
-                      onClick={() =>
-                        dispatchToolbarCommand(
-                          INSERT_TUFTE_NOTE_COMMAND,
-                          'marginnote',
-                        )
-                      }
-                      className="item">
-                      <span className="text">마진노트 삽입</span>
+                      <i className="icon page-break" />
+                      <span className="text">Page Break</span>
                     </DropDownItem>
                   </>
                 )}
                 <DropDownItem
-                  onClick={() =>
-                    dispatchToolbarCommand(
-                      tufteMode
-                        ? INSERT_TUFTE_HORIZONTAL_RULE_COMMAND
-                        : INSERT_HORIZONTAL_RULE_COMMAND,
-                    )
-                  }
-                  className="item">
-                  <i className="icon horizontal-rule" />
-                  <span className="text">
-                    {tufteMode ? 'Tufte 구분선' : 'Horizontal Rule'}
-                  </span>
-                </DropDownItem>
-                <DropDownItem
-                  onClick={() => dispatchToolbarCommand(INSERT_PAGE_BREAK)}
-                  className="item">
-                  <i className="icon page-break" />
-                  <span className="text">Page Break</span>
-                </DropDownItem>
-                <DropDownItem
                   onClick={() => {
-                    if (tufteMode) {
-                      openTufteInsertDialog(activeEditor, showModal, 'figure');
-                      return;
-                    }
                     showModal('Insert Image', onClose => (
                       <InsertImageDialog
                         activeEditor={activeEditor}
@@ -1508,35 +1392,33 @@ export default function ToolbarPlugin({
                   }}
                   className="item">
                   <i className="icon image" />
-                  <span className="text">
-                    {tufteMode ? 'Tufte 그림' : 'Image'}
-                  </span>
+                  <span className="text">Image</span>
                 </DropDownItem>
-                <DropDownItem
-                  onClick={() =>
-                    insertGifOnClick({
-                      altText: 'Cat typing on a laptop',
-                      src: catTypingGif,
-                    })
-                  }
-                  className="item">
-                  <i className="icon gif" />
-                  <span className="text">GIF</span>
-                </DropDownItem>
-                <DropDownItem
-                  onClick={() =>
-                    dispatchToolbarCommand(INSERT_EXCALIDRAW_COMMAND)
-                  }
-                  className="item">
-                  <i className="icon diagram-2" />
-                  <span className="text">Excalidraw</span>
-                </DropDownItem>
+                {isCollab && (
+                  <>
+                    <DropDownItem
+                      onClick={() =>
+                        insertGifOnClick({
+                          altText: 'Cat typing on a laptop',
+                          src: catTypingGif,
+                        })
+                      }
+                      className="item">
+                      <i className="icon gif" />
+                      <span className="text">GIF</span>
+                    </DropDownItem>
+                    <DropDownItem
+                      onClick={() =>
+                        dispatchToolbarCommand(INSERT_EXCALIDRAW_COMMAND)
+                      }
+                      className="item">
+                      <i className="icon diagram-2" />
+                      <span className="text">Excalidraw</span>
+                    </DropDownItem>
+                  </>
+                )}
                 <DropDownItem
                   onClick={() => {
-                    if (tufteMode) {
-                      openTufteInsertDialog(activeEditor, showModal, 'table');
-                      return;
-                    }
                     showModal('Insert Table', onClose => (
                       <InsertTableDialog
                         activeEditor={activeEditor}
@@ -1546,115 +1428,116 @@ export default function ToolbarPlugin({
                   }}
                   className="item">
                   <i className="icon table" />
-                  <span className="text">
-                    {tufteMode ? 'Tufte 표' : 'Table'}
-                  </span>
+                  <span className="text">Table</span>
                 </DropDownItem>
-                <DropDownItem
-                  onClick={() => {
-                    showModal('Insert Poll', onClose => (
-                      <InsertPollDialog
-                        activeEditor={activeEditor}
-                        onClose={onClose}
-                      />
-                    ));
-                  }}
-                  className="item">
-                  <i className="icon poll" />
-                  <span className="text">Poll</span>
-                </DropDownItem>
-                <DropDownItem
-                  onClick={() => {
-                    showModal('Insert Columns Layout', onClose => (
-                      <InsertLayoutDialog
-                        activeEditor={activeEditor}
-                        onClose={onClose}
-                      />
-                    ));
-                  }}
-                  className="item">
-                  <i className="icon columns" />
-                  <span className="text">Columns Layout</span>
-                </DropDownItem>
+                {isCollab && (
+                  <>
+                    <DropDownItem
+                      onClick={() => {
+                        showModal('Insert Poll', onClose => (
+                          <InsertPollDialog
+                            activeEditor={activeEditor}
+                            onClose={onClose}
+                          />
+                        ));
+                      }}
+                      className="item">
+                      <i className="icon poll" />
+                      <span className="text">Poll</span>
+                    </DropDownItem>
+                    <DropDownItem
+                      onClick={() => {
+                        showModal('Insert Columns Layout', onClose => (
+                          <InsertLayoutDialog
+                            activeEditor={activeEditor}
+                            onClose={onClose}
+                          />
+                        ));
+                      }}
+                      className="item">
+                      <i className="icon columns" />
+                      <span className="text">Columns Layout</span>
+                    </DropDownItem>
 
-                <DropDownItem
-                  onClick={() => {
-                    showModal('Insert Equation', onClose => (
-                      <InsertEquationDialog
-                        activeEditor={activeEditor}
-                        onClose={onClose}
-                      />
-                    ));
-                  }}
-                  className="item">
-                  <i className="icon equation" />
-                  <span className="text">Equation</span>
-                </DropDownItem>
-                <DropDownItem
-                  onClick={() => {
-                    editor.update(() => {
-                      $addUpdateTag(SKIP_SELECTION_FOCUS_TAG);
-                      const root = $getRoot();
-                      const stickyNode = $createStickyNode(0, 0);
-                      root.append(stickyNode);
-                    });
-                  }}
-                  className="item">
-                  <i className="icon sticky" />
-                  <span className="text">Sticky Note</span>
-                </DropDownItem>
-                <DropDownItem
-                  onClick={() =>
-                    dispatchToolbarCommand(INSERT_COLLAPSIBLE_COMMAND)
-                  }
-                  className="item">
-                  <i className="icon caret-right" />
-                  <span className="text">Collapsible container</span>
-                </DropDownItem>
-                <DropDownItem
-                  onClick={() => {
-                    const dateTime = new Date();
-                    dateTime.setHours(0, 0, 0, 0);
-                    dispatchToolbarCommand(INSERT_DATETIME_COMMAND, {dateTime});
-                  }}
-                  className="item">
-                  <i className="icon calendar" />
-                  <span className="text">Date</span>
-                </DropDownItem>
-                {EmbedConfigs.map(embedConfig => (
-                  <DropDownItem
-                    key={embedConfig.type}
-                    onClick={() => {
-                      if (tufteMode && embedConfig.type === 'youtube-video') {
-                        openTufteInsertDialog(activeEditor, showModal, 'video');
-                      } else {
+                    <DropDownItem
+                      onClick={() => {
+                        showModal('Insert Equation', onClose => (
+                          <InsertEquationDialog
+                            activeEditor={activeEditor}
+                            onClose={onClose}
+                          />
+                        ));
+                      }}
+                      className="item">
+                      <i className="icon equation" />
+                      <span className="text">Equation</span>
+                    </DropDownItem>
+                    <DropDownItem
+                      onClick={() => {
+                        editor.update(() => {
+                          $addUpdateTag(SKIP_SELECTION_FOCUS_TAG);
+                          const root = $getRoot();
+                          const stickyNode = $createStickyNode(0, 0);
+                          root.append(stickyNode);
+                        });
+                      }}
+                      className="item">
+                      <i className="icon sticky" />
+                      <span className="text">Sticky Note</span>
+                    </DropDownItem>
+                    <DropDownItem
+                      onClick={() =>
+                        dispatchToolbarCommand(INSERT_COLLAPSIBLE_COMMAND)
+                      }
+                      className="item">
+                      <i className="icon caret-right" />
+                      <span className="text">Collapsible container</span>
+                    </DropDownItem>
+                    <DropDownItem
+                      onClick={() => {
+                        const dateTime = new Date();
+                        dateTime.setHours(0, 0, 0, 0);
+                        dispatchToolbarCommand(INSERT_DATETIME_COMMAND, {
+                          dateTime,
+                        });
+                      }}
+                      className="item">
+                      <i className="icon calendar" />
+                      <span className="text">Date</span>
+                    </DropDownItem>
+                  </>
+                )}
+                {isCollab &&
+                  EmbedConfigs.map(embedConfig => (
+                    <DropDownItem
+                      key={embedConfig.type}
+                      onClick={() => {
                         dispatchToolbarCommand(
                           INSERT_EMBED_COMMAND,
                           embedConfig.type,
                         );
-                      }
-                    }}
-                    className="item">
-                    {embedConfig.icon}
-                    <span className="text">
-                      {tufteMode && embedConfig.type === 'youtube-video'
-                        ? '동영상 임베드'
-                        : embedConfig.contentName}
-                    </span>
-                  </DropDownItem>
-                ))}
+                      }}
+                      className="item">
+                      {embedConfig.icon}
+                      <span className="text">{embedConfig.contentName}</span>
+                    </DropDownItem>
+                  ))}
               </DropDown>
             </>
           )}
         </>
       )}
-      <Divider />
-      <ElementFormatDropdown
-        disabled={!isEditable}
-        value={toolbarState.elementFormat}
-        editor={activeEditor}
-        isRTL={toolbarState.isRTL}
-      />
+      {isCollab && (
+        <>
+          <Divider />
+          <ElementFormatDropdown
+            disabled={!isEditable}
+            value={toolbarState.elementFormat}
+            editor={activeEditor}
+            isRTL={toolbarState.isRTL}
+          />
+        </>
+      )}
 
       {modal}
     </div>

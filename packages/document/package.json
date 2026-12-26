@@ -9,6 +9,14 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
+    "./html-document": {
+      "types": "./dist/htmlTufteDocument.d.ts",
+      "import": "./dist/htmlTufteDocument.js"
+    },
+    "./html-media-fragment": {
+      "types": "./dist/htmlMediaFragment.d.ts",
+      "import": "./dist/htmlMediaFragment.js"
+    },
     "./sql/001_posts_v2.sql": "./sql/001_posts_v2.sql"
   },
   "files": [
@@ -26,5 +34,8 @@
   },
   "devDependencies": {
     "typescript": "6.0.2"
+  },
+  "dependencies": {
+    "parse5": "8.1.1"
   }
 }

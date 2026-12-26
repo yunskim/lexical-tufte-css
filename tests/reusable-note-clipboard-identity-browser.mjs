@@ -101,9 +101,9 @@ try{
  // COPY duplicates the note and its rich payload, but must allocate a new
  // canonical note ID instead of silently creating two identical identities.
  await selectNote('first-server-note');
- await page.keyboard.press('Control+c');
+ await page.keyboard.press('ControlOrMeta+c');
  await placeCaretAfterNote();
- await page.keyboard.press('Control+v');
+ await page.keyboard.press('ControlOrMeta+v');
  await waitCanonicalNotes(originalIds.length+1);
  const afterCopy=await json('first');
  const copiedIds=noteIds(afterCopy);
@@ -122,12 +122,12 @@ try{
  // CUT + PASTE is a move, so the original ID should survive. It must not
  // be regenerated as a fresh copy and must not erase the new duplicate.
  await selectNote('first-server-note');
- await page.keyboard.press('Control+x');
+ await page.keyboard.press('ControlOrMeta+x');
  await page.waitForFunction(()=>!document.querySelector(
   '[data-testid="first-editor"] [data-note-id="first-server-note"]'
  ));
  await placeCaretAfterNote();
- await page.keyboard.press('Control+v');
+ await page.keyboard.press('ControlOrMeta+v');
  await waitCanonicalNotes(copiedIds.length,'first-server-note');
  const afterMove=await json('first');
  assert.equal(noteIds(afterMove).length,copiedIds.length);
@@ -138,7 +138,7 @@ try{
  // A rich pasted note is forbidden inside another note. Rejecting it must
  // leave canonical state identical (not merely keep the DOM count constant).
  await selectNote(copiedId);
- await page.keyboard.press('Control+c');
+ await page.keyboard.press('ControlOrMeta+c');
  const target=first.locator('[data-note-id="first-server-note"] [data-lexical-text="true"]').first();
  await target.click();
  await target.evaluate(element=>{
@@ -149,7 +149,7 @@ try{
  assert.equal(await page.evaluate(()=>window.getSelection()?.anchorNode?.parentElement?.closest('[data-note-id]')?.getAttribute('data-note-id')),
   'first-server-note','Nested paste must actually target the existing note');
  const beforeReject=await json('first');
- await page.keyboard.press('Control+v');
+ await page.keyboard.press('ControlOrMeta+v');
  await page.waitForFunction(()=>document.querySelector('[data-testid="first-notice"]')
   ?.textContent?.includes('노트 안에는 다른 노트를 붙여넣을 수 없습니다'));
  assert.deepEqual(await json('first'),beforeReject,

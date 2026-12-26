@@ -4,6 +4,9 @@
 
 | 역할 | 현재 정본 / 경로 |
 | --- | --- |
+| 사용법 | [빠른 시작·공개 API·어댑터·노드 확장·업그레이드](USER_GUIDE.ko.md) |
+| 시연과 출시 | [기능 쇼케이스](SHOWCASE.ko.md), [출시 리허설](RELEASE.ko.md) |
+| Docker | [관리 서버 패키징·설치·백업·복원](DOCKER.ko.md) |
 | specification | [문서 스키마](DOCUMENT_SCHEMA_V1.ko.md), [ADR](adr/) |
 | decisions | [ADR](adr/) |
 | plans | [계획](PLAN.ko.md), [계획 감사](PLAN_AUDIT_2026-10-17.ko.md), [진행 기록](PROGRESS.md) |

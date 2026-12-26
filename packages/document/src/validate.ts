@@ -1,5 +1,6 @@
 import type {AssetRef,Diagnostic,TufteDocument,ValidationResult} from './types.js';
 import {DOCUMENT_LIMITS as L,NODE_SCHEMA,isIdentifier,isRecord,isSafeURL,isEmbedURL} from './schema.js';
+import {inspectStoredData} from './storedData.js';
 const base=['type','version','children','direction','format','indent','textFormat','textStyle'];
 const integer=(x:unknown,min:number,max:number)=>typeof x==='number'&&Number.isSafeInteger(x)&&x>=min&&x<=max;
 const enumeration=(x:unknown,values:readonly unknown[])=>values.includes(x);
@@ -10,7 +11,9 @@ export function validateDocument(input:unknown):ValidationResult{
  const add=(code:string,path:string,message:string)=>{if(diagnostics.length<L.diagnostics)diagnostics.push({code,path,message});};
  const unknownFields=(obj:Record<string,unknown>,keys:readonly string[],path:string)=>{for(const key of Object.keys(obj))if(!keys.includes(key))add('UNKNOWN_FIELD',`${path}.${key}`,'Unrecognized field');};
  if(!plain(input))return {ok:false,diagnostics:[{code:'INVALID_DOCUMENT',path:'$',message:'Expected plain document object without accessors'}]};
- unknownFields(input,['schemaVersion','id','locale','title','titleId','subtitle','lexicalState','assets'],'$');
+ const invalid=inspectStoredData(input);
+ if(invalid)return {ok:false,diagnostics:[invalid]};
+ unknownFields(input,['schemaVersion','id','locale','title','titleId','titleCode','subtitle','subtitleCode','lexicalState','assets'],'$');
  if(input.schemaVersion!==1)add('UNSUPPORTED_VERSION','$.schemaVersion','Only schemaVersion 1 is supported');
  if(!isIdentifier(input.id))add('INVALID_ID','$.id','Invalid document identifier');
  let locale=false;if(typeof input.locale==='string'&&input.locale.length<=64)try{locale=Intl.getCanonicalLocales(input.locale).length===1;}catch{}
@@ -19,6 +22,25 @@ export function validateDocument(input:unknown):ValidationResult{
  if(input.titleId!==undefined&&!isIdentifier(input.titleId))add('INVALID_TITLE_ID','$.titleId','Title anchor must be a safe HTML identifier');
  const titleId=input.titleId;
  if(input.subtitle!==undefined&&(typeof input.subtitle!=='string'||input.subtitle.length>2000))add('INVALID_SUBTITLE','$.subtitle','Invalid subtitle');
+ function validateHeadingCode(text:unknown,ranges:unknown,path:string){
+  if(ranges===undefined)return;
+  if(typeof text!=='string'||!Array.isArray(ranges)||ranges.length===0||ranges.length>text.length){
+   add('INVALID_HEADING_CODE',path,'Expected code ranges over the heading text');return;
+  }
+  const boundary=(index:number)=>!(index>0&&index<text.length&&/[\uD800-\uDBFF]/.test(text[index-1]!)&&/[\uDC00-\uDFFF]/.test(text[index]!));
+  let previousEnd=-1;
+  for(const [i,range] of ranges.entries()){
+   if(!plain(range)||Object.keys(range).length!==2||
+      typeof range.start!=='number'||typeof range.end!=='number'||
+      !integer(range.start,previousEnd+1,text.length)||!integer(range.end,range.start+1,text.length)||
+      !boundary(range.start)||!boundary(range.end)){
+    add('INVALID_HEADING_CODE',path+'['+i+']','Expected ordered, separated code ranges at character boundaries');return;
+   }
+   previousEnd=range.end;
+  }
+ }
+ validateHeadingCode(input.title,input.titleCode,'$.titleCode');
+ validateHeadingCode(input.subtitle,input.subtitleCode,'$.subtitleCode');
  const assets=new Map<string,AssetRef>();
  if(!Array.isArray(input.assets)||input.assets.length>L.assets)add('INVALID_ASSETS','$.assets','Expected at most 1000 assets');
  else for(const [i,a] of input.assets.entries()){
@@ -130,7 +152,10 @@ export function validateDocument(input:unknown):ValidationResult{
    if(!isIdentifier(raw.noteId)||notes.has(String(raw.noteId)))add('INVALID_NOTE_ID',path+'.noteId','Invalid or duplicate note id');notes.add(String(raw.noteId));
   }
   if(['tufte-figure','tufte-code','tufte-embed'].includes(type)&&!enumeration(raw.width,['body','fullwidth']))add('INVALID_WIDTH',path+'.width','Invalid width');
-  if(type==='tufte-table-layout'&&!enumeration(raw.layout,['body','fullwidth','scroll']))add('INVALID_LAYOUT',path+'.layout','Invalid table layout');
+  if(type==='tufte-table-layout'){
+   if(!enumeration(raw.layout,['body','fullwidth','scroll']))add('INVALID_LAYOUT',path+'.layout','Invalid table layout');
+   if(raw.caption!==undefined&&!nonempty(raw.caption,200))add('INVALID_TABLE_CAPTION',path+'.caption','Expected a table caption of up to 200 characters');
+  }
   if(type==='table'){
    if(raw.colWidths!==undefined&&(!Array.isArray(raw.colWidths)||raw.colWidths.length===0||raw.colWidths.some(w=>!integer(w,1,Number.MAX_SAFE_INTEGER))))add('INVALID_COLUMN_WIDTHS',path+'.colWidths','Expected positive column widths');
    if(raw.rowStriping!==undefined&&typeof raw.rowStriping!=='boolean')add('INVALID_TABLE_PROPERTY',path+'.rowStriping','Expected boolean');

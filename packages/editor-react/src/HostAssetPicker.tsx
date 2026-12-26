@@ -1,11 +1,11 @@
 import {useEffect,useId,useRef,useState,type KeyboardEvent} from 'react';
 import {useLexicalComposerContext} from '@lexical/react/LexicalComposerContext';
-import {$getRoot,$getSelection,$isElementNode,$isRangeSelection,type LexicalNode} from 'lexical';
+import {$getRoot,$getSelection,$isElementNode,$isNodeSelection,$isRangeSelection,type LexicalNode} from 'lexical';
 import {connectHostImage,type HostImageTarget} from './hostAssetConnection.js';
 import {searchHostImages,listHostImageRevisions} from './hostAssetCatalog.js';
 import {isImeKeyboardEvent} from './imeKeyboard.js';
 import type {AssetProvider,AssetRevision,AssetSummary} from '@lexical-tufte/editor-ports';
-import {InlineImageNode,NoteNode} from '@lexical-tufte/lexical';
+import {CaptionNode,FigureNode,InlineImageNode,NoteNode} from '@lexical-tufte/lexical';
 
 export type HostAssetPickerProps={
  adapter:AssetProvider;
@@ -15,7 +15,7 @@ export type HostAssetPickerProps={
  preferExistingTarget?:boolean;
 };
 
-type ImageTarget={key:string;noteId:string;src:string;alt:string;expectedImage:string};
+type ImageTarget={src:string;alt:string;label:string}&Extract<HostImageTarget,{kind:'replace'|'replace-figure'}>;
 const INSERT_TARGET='__insert-into-current-note__';
 
 /** Image-only host picker; the host owns credentials, upload, persistence and signed URLs. */
@@ -80,18 +80,34 @@ export function HostAssetPicker({adapter,namespace,preferExistingTarget=false}:H
   const found:ImageTarget[]=[];
   let currentNote:string|null=null;
   let currentNoteId:string|null=null;
+  let currentFigure:string|null=null;
   editor.getEditorState().read(()=>{
    const selected=$getSelection();
-   if($isRangeSelection(selected)){
-    for(let node:LexicalNode|null=selected.anchor.getNode();node;node=node.getParent()){
-     if(node instanceof NoteNode){currentNote=node.getKey();currentNoteId=node.getNoteId();break;}
-    }
+   const selectedNodes=$isNodeSelection(selected)?selected.getNodes():[];
+   const anchor=$isRangeSelection(selected)?selected.anchor.getNode():
+    selectedNodes.length===1?selectedNodes[0]:null;
+   for(let node:LexicalNode|null=anchor;node;node=node.getParent()){
+    if(node instanceof NoteNode){currentNote=node.getKey();currentNoteId=node.getNoteId();break;}
+    if(node instanceof FigureNode){currentFigure=node.getKey();break;}
    }
+   let figureNumber=0;
    const visit=(node:LexicalNode,note:NoteNode|null)=>{
     const containing=node instanceof NoteNode?node:note;
-    if(node instanceof InlineImageNode&&containing){
-     const properties=node.getImageProperties();
-     found.push({key:node.getKey(),noteId:containing.getNoteId(),src:properties.src,alt:properties.alt,expectedImage:JSON.stringify(properties)});
+    if(node instanceof InlineImageNode){
+     const parent=node.getParent();
+     if(containing||parent instanceof FigureNode){
+      const properties=node.getImageProperties();
+      const image={imageKey:node.getKey(),src:properties.src,alt:properties.alt,expectedImage:JSON.stringify(properties)};
+      if(containing){
+       const noteId=containing.getNoteId();
+       found.push({...image,kind:'replace',noteId,label:noteId});
+      }else if(parent instanceof FigureNode){
+       const caption=parent.getChildren().find(child=>child instanceof CaptionNode)?.getTextContent().trim();
+       const number=++figureNumber;
+       found.push({...image,kind:'replace-figure',figureKey:parent.getKey(),
+        label:caption?`그림 ${number} (${caption})`:`그림 ${number}`});
+      }
+     }
     }
     if($isElementNode(node))node.getChildren().forEach(child=>visit(child,containing));
    };
@@ -101,10 +117,13 @@ export function HostAssetPicker({adapter,namespace,preferExistingTarget=false}:H
   setTargets(found);
   setNoteKey(currentNote);
   setNoteIdentity(currentNoteId);
-  const defaultImage=found.length===1?found[0]:null;
-  const preferReplace=preferExistingTarget&&defaultImage!==null;
-  setTargetKey(preferReplace&&defaultImage?defaultImage.key:currentNote?INSERT_TARGET:defaultImage?.key??'');
-  setAlt(preferReplace&&defaultImage?defaultImage.alt:currentNote?'':defaultImage?.alt??'');
+  const noteImages=found.filter(target=>target.kind==='replace');
+  const selectedFigure=found.find(target=>target.kind==='replace-figure'&&target.figureKey===currentFigure);
+  const defaultImage=selectedFigure??(noteImages.length===1?noteImages[0]:
+   !currentNote&&found.length===1?found[0]:null);
+  const append=!!currentNote&&!(preferExistingTarget&&defaultImage);
+  setTargetKey(append?INSERT_TARGET:defaultImage?.imageKey??'');
+  setAlt(append?'':defaultImage?.alt??'');
   setQuery('');setAssetId('');setRevisionId('');setResults([]);setRevisions([]);
   setError('');setStatus('');
   setOpen(true);
@@ -149,7 +168,7 @@ export function HostAssetPicker({adapter,namespace,preferExistingTarget=false}:H
  const selectTarget=(key:string)=>{
   abortResolve();
   setTargetKey(key);
-  setAlt(targets.find(item=>item.key===key)?.alt??'');
+  setAlt(targets.find(item=>item.imageKey===key)?.alt??'');
   setError('');
  };
  const selectAsset=(id:string)=>{
@@ -167,11 +186,10 @@ export function HostAssetPicker({adapter,namespace,preferExistingTarget=false}:H
   const requestedAsset=results.find(item=>item.id===assetId);
   if(!requestedAsset||!targetKey){setError('이미지와 연결 대상을 선택하세요.');return;}
   if(!namespace.trim()){setError('호스트 namespace가 없습니다.');return;}
-  const selectedTarget=targets.find(item=>item.key===targetKey);
+  const selectedTarget=targets.find(item=>item.imageKey===targetKey);
   const target:HostImageTarget|null=targetKey===INSERT_TARGET?
    noteKey&&noteIdentity?{kind:'append',noteKey,noteId:noteIdentity}:null:
-   selectedTarget?{kind:'replace',imageKey:selectedTarget.key,
-    noteId:selectedTarget.noteId,expectedImage:selectedTarget.expectedImage}:null;
+   selectedTarget??null;
   if(!target){setError('대상 노트 또는 이미지가 변경되었습니다. 다시 선택하세요.');return;}
   const controller=new AbortController();
   pendingResolve.current=controller;
@@ -227,17 +245,17 @@ export function HostAssetPicker({adapter,namespace,preferExistingTarget=false}:H
     onCompositionStart={()=>{dialogComposing.current=true;abortResolve();}}
     onCompositionEnd={()=>{dialogComposing.current=false;}}>
     <header className="note-image-dialog-head">
-     <div><h2 id={titleId}>호스트 이미지 자산</h2><p>현재 문서의 노트 이미지에 연결하거나 선택한 노트 끝에 추가합니다.</p></div>
+     <div><h2 id={titleId}>호스트 이미지 자산</h2><p>현재 문서의 그림과 노트 이미지에 연결하거나 선택한 노트 끝에 추가합니다.</p></div>
      <button type="button" onClick={close}>닫기</button>
     </header>
     <div className="host-asset-fields">
      <fieldset><legend>연결 대상</legend>
       {noteKey&&<label><input type="radio" name={instanceId+'-target'} checked={targetKey===INSERT_TARGET}
        onChange={()=>selectTarget(INSERT_TARGET)}/> 현재 노트에 새 이미지 삽입</label>}
-      {targets.map(target=><label key={target.key}><input type="radio" name={instanceId+'-target'}
-       checked={targetKey===target.key} onChange={()=>selectTarget(target.key)}/>
-       {target.noteId} · {target.alt||target.src}</label>)}
-      {!noteKey&&targets.length===0&&<p role="status">노트 안에 커서를 두거나 노트 이미지를 먼저 추가하세요.</p>}
+      {targets.map(target=><label key={target.imageKey}><input type="radio" name={instanceId+'-target'}
+       checked={targetKey===target.imageKey} onChange={()=>selectTarget(target.imageKey)}/>
+       {target.label} · {target.alt||target.src}</label>)}
+      {!noteKey&&targets.length===0&&<p role="status">그림 또는 노트 이미지를 먼저 추가하거나 노트 안에 커서를 두세요.</p>}
      </fieldset>
      <label htmlFor={searchId}>외부 이미지 검색</label>
      <input ref={searchInput} type="search" id={searchId} value={query}

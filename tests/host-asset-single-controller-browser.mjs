@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {placeCaret} from './editor-caret.mjs';
 import {chromium} from 'playwright';
 import {spawn} from 'node:child_process';
 import {setTimeout as delay} from 'node:timers/promises';
@@ -44,9 +45,9 @@ try{
  const manual=button('외부 이미지 URL 다시 확인');
  assert.equal(await manual.count(),1,'Only the shared controller renders the legacy manual action');
  const editable=page.getByRole('textbox',{name:'본문과 사이드노트 편집'});
- await editable.click();await page.keyboard.press('Control+Home');
+ await placeCaret(editable);
  await button('본문을 섹션으로 묶기').click();
- await editable.focus();await page.keyboard.press('Control+Home');
+ await placeCaret(editable);
  await page.keyboard.press('Alt+ArrowDown');
  await button('노트 이미지 삽입').click();
  await button('호스트 이미지 자산 선택').click();

@@ -66,11 +66,20 @@ try{
   await page.clock.pauseAt(new Date('2026-10-31T12:10:00.000Z'));
   const editor=page.getByRole('textbox',{name:'본문과 사이드노트 편집'});
   const button=name=>page.getByRole('button',{name,exact:true});
-  await editor.click();
-  await page.keyboard.press('Control+Home');
+  const placeAtStart=async()=>{
+    await editor.evaluate(root=>{
+      root.focus();
+      const range=document.createRange();
+      range.selectNodeContents(root.firstElementChild);
+      range.collapse(true);
+      const selection=window.getSelection();
+      selection.removeAllRanges();selection.addRange(range);
+    });
+    await page.clock.runFor(32);
+  };
+  await placeAtStart();
   await button('본문을 섹션으로 묶기').click();
-  await editor.focus();
-  await page.keyboard.press('Control+Home');
+  await placeAtStart();
   await page.keyboard.press('Alt+ArrowDown');
   await button('노트 이미지 삽입').click();
   await button('호스트 이미지 자산 선택').click();
@@ -206,10 +215,15 @@ try{
     window.__hostMode='normal';
     window.__hostCalls.resolve.length=0;
   });
-  await editor.focus();
-  await page.keyboard.press('Control+Home');
-  await page.keyboard.press('Alt+ArrowDown');
-  await page.keyboard.press('End');
+  const noteText=editor.locator('[data-note-id="seed-note"] [data-lexical-text="true"]').last();
+  await noteText.evaluate(node=>{
+    node.closest('[contenteditable]').focus();
+    const range=document.createRange();
+    range.selectNodeContents(node);range.collapse(false);
+    const selection=window.getSelection();
+    selection.removeAllRanges();selection.addRange(range);
+  });
+  await page.clock.runFor(32);
   await button('노트 이미지 삽입').click();
   await button('호스트 이미지 자산 선택').click();
   const secondDialog=page.getByRole('dialog',{name:'호스트 이미지 자산'});

@@ -37,6 +37,16 @@ export class InlineImageNode extends DecoratorNode<null> {
     writable.__alt=alt;writable.__width=width;writable.__height=height;
     return this;
   }
+  /** Edit an image URL without disconnecting an existing managed asset. */
+  setImageSource(src:string,alt:string):this {
+    const current=this.getLatest();
+    if(src!==current.__src&&(current.__assetId!==undefined||current.__hostAsset!==undefined))
+      throw Error('Use the asset chooser to replace a managed image.');
+    assertImageProperties(src,alt,current.__assetId,current.__width,current.__height,current.__hostAsset);
+    const writable=this.getWritable();
+    writable.__src=src;writable.__alt=alt;
+    return this;
+  }
   /** Atomically bind a local catalog asset while retaining the image's alt text. */
   setDocumentAsset(asset:{id:string;src:string;width?:number;height?:number}):this {
     const current=this.getLatest();

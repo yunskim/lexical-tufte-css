@@ -2,6 +2,28 @@
 
 Lexical 기반 Tufte CSS 편집기와 블로그 운영용 TypeScript 라이브러리.
 
+## 편집기와 블로그 바로 테스트하기
+
+[playground-editor ZIP 다운로드](https://github.com/yunskim/lexical-tufte-css/archive/refs/heads/playground-editor.zip) 후 압축을 풀고 README가 있는 폴더에서 실행하세요. macOS·Linux 또는 Windows의 WSL에서 Node.js 24 이상과 npm(npx 포함), Bash, curl, tar, 인터넷 연결이 필요합니다.
+
+```sh
+bash demo.sh
+```
+
+첫 실행은 pnpm이 없으면 npx로 준비하고, 의존성·글꼴·이미지와 Lexical 원본을 내려받아 빌드합니다. 터미널을 열어 두고 Vite의 Local 주소가 표시될 때까지 기다리세요.
+
+1. [편집기](http://127.0.0.1:5191/)에서 글을 작성하고 JSON 저장·다시 열기와 HTML 발행을 테스트하세요.
+2. [블로그 관리](http://127.0.0.1:5192/admin/)에서 터미널의 `Admin token` 값을 입력하고 초안을 만든 뒤 발행하세요. 토큰은 실행할 때마다 새로 생성됩니다. 터미널 로그를 공유할 때는 토큰을 지우세요.
+3. [공개 화면](http://127.0.0.1:5192/)에서 발행한 글을 확인하세요. 편집기와 블로그는 독립된 예제입니다.
+
+Ctrl+C로 두 서버를 종료합니다. 블로그 글과 이미지는 압축을 푼 폴더의 `.blog-data/`에 남습니다. 두 포트가 모두 비어 있는 상태에서 실행하세요.
+
+[사용 가이드](docs/USER_GUIDE.ko.md)에서 Playground 빠른 시작, React 편집기 연결, JSON 저장과 HTML 발행, 저장소 어댑터 및 업그레이드 방법을 확인할 수 있습니다.
+
+[F01–F22 쇼케이스](docs/SHOWCASE.ko.md)의 발행 표본과 JSON을 비교하거나 [블로그 운영 예제](examples/blog/README.md)로 설치·백업·정적 발행을 연습할 수 있습니다.
+
+블로그 관리 서버를 컨테이너로 실행할 때는 [Docker 설치·백업·복원 가이드](docs/DOCKER.ko.md)를 사용합니다.
+
 현재 단계: 공식 Tufte CSS 예제의 DOM·편집·저장/재열기·발행 및 지정 화면 너비 시각 대조까지 자동 검증했습니다. 다만 전체 제품·운영 배포·접근성 수락과 npm 배포 완료를 뜻하지 않습니다. 상세 범위는 아래 최신 검증 보고서를 확인하세요.
 
 - [구현 계획 및 실행 체크리스트](docs/PLAN.ko.md)
@@ -11,7 +33,7 @@ Lexical 기반 Tufte CSS 편집기와 블로그 운영용 TypeScript 라이브�
 
 저장소: https://github.com/yunskim/lexical-tufte-css
 
-라이선스: 저장소의 GPL-3.0 LICENSE를 따릅니다. 패키지 이름은 구현 착수 시 확정합니다.
+라이선스는 저장소의 GPL-3.0 LICENSE를 따릅니다. `@lexical-tufte/*` 패키지는 현재 workspace와 로컬 tarball에서 사용할 수 있습니다.
 
 ## 로컬 검증
 

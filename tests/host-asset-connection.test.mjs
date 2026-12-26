@@ -1,8 +1,10 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {$getRoot,$getNodeByKey,$createParagraphNode,$createTextNode} from 'lexical';
+import {createRequire} from 'node:module';
+const lexicalRequire=createRequire(new URL('../packages/lexical/package.json',import.meta.url));
+const {$getRoot,$getNodeByKey,$createParagraphNode,$createTextNode}=await import(lexicalRequire.resolve('lexical'));
 import {createFixtureEditor} from '../packages/lexical/test/all-nodes-fixture.mjs';
-import {$createSectionNode,$createSidenoteNode,$createInlineImageNode,
+import {$createSectionNode,$createSidenoteNode,$createFigureNode,$createInlineImageNode,
  exportCanonicalEditorState} from '../packages/lexical/dist/index.js';
 import {connectHostImage} from '../packages/editor-react/dist/index.js';
 
@@ -127,5 +129,29 @@ test('readonly and invalid namespace reject without changing the document',async
  assert.deepEqual(await connectHostImage(opts(s)),{ok:false,reason:'stale'});
  s.editor.setEditable(true);
  assert.deepEqual(await connectHostImage(opts(s,{namespace:' '})),{ok:false,reason:'invalid'});
+ assert.deepEqual(s.read(),before);
+});
+
+test('a pending figure revision cannot follow its image into another figure',async()=>{
+ const s=setup();
+ let target;
+ s.editor.update(()=>{
+  const image=$createInlineImageNode('/before-figure.svg','figure');
+  const figure=$createFigureNode('fullwidth').append(image);
+  $getRoot().getFirstChild().append(figure);
+  target={kind:'replace-figure',figureKey:figure.getKey(),imageKey:image.getKey(),
+   expectedImage:JSON.stringify(image.getImageProperties())};
+ },{discrete:true});
+ let release;
+ const pending=connectHostImage(opts(s,{target,adapter:{resolve:()=>new Promise(resolve=>{release=resolve;})}}));
+ await sleepTick();
+ s.editor.update(()=>{
+  const image=$getNodeByKey(target.imageKey);
+  $getRoot().getFirstChild().append($createFigureNode('body').append(image));
+  $getNodeByKey(target.figureKey).remove();
+ },{discrete:true});
+ const before=s.read();
+ release(valid());
+ assert.deepEqual(await pending,{ok:false,reason:'stale'});
  assert.deepEqual(s.read(),before);
 });

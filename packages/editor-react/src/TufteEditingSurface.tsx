@@ -36,7 +36,7 @@ export function TufteEditingSurface({
   <TufteNoteStructurePlugin onNotice={onNotice}/>
   <TufteDocumentAssetCommandsPlugin assets={documentAssets} onNotice={onNotice}/>
   <TufteNoteImageEditorPlugin readonly={readonly} onNotice={onNotice} onOpenChange={onNoteImageEditorOpenChange}/>
-  {!readonly&&<TufteNoteInteractionPlugin onNotice={onNotice}/>}
+  {!readonly&&<TufteNoteInteractionPlugin onNotice={onNotice} getDocumentAssets={()=>documentAssets}/>}
   {!readonly&&<SelectionToolbar/>}
   {!readonly&&<BlockContextMenu/>}
  </>;

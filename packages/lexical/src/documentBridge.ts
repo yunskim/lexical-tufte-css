@@ -51,11 +51,8 @@ export function loadDocumentIntoEditor(editor:LexicalEditor,input:unknown):Failu
 export function loadMigratedDocumentIntoEditor(editor:LexicalEditor,input:unknown):Failure|Success<TufteDocumentV2>{
  const migrated=migrateStoredDocument(input);
  if(!migrated.ok)return migrated;
- // Project only the fields understood by the legacy strict bridge.
- const {id,locale,title,titleId,subtitle,lexicalState,assets}=migrated.document;
- const legacy:TufteDocument={schemaVersion:1,id,locale,title,lexicalState,assets};
- if(titleId!==undefined)legacy.titleId=titleId;
- if(subtitle!==undefined)legacy.subtitle=subtitle;
+ const {editorFormat:_format,...content}=migrated.document;
+ const legacy:TufteDocument={...content,schemaVersion:1};
  const imported=loadDocumentIntoEditor(editor,legacy);
  if(!imported.ok)return imported;
  // The strict loader applies the shared document replacement/history policy.
@@ -80,13 +77,8 @@ export function exportEditorToDocument(editor:LexicalEditor,base:unknown):Failur
 export function exportEditorToDocumentV2(editor:LexicalEditor,base:unknown):Failure|Success<TufteDocumentV2>{
  const checked=validateDocumentV2(base);
  if(!checked.ok)return checked;
- const {id,locale,title,titleId,subtitle,assets}=checked.document;
- const legacy:TufteDocument={
-  schemaVersion:1,id,locale,title,assets:structuredClone(assets),
-  lexicalState:structuredClone(checked.document.lexicalState),
-  ...(titleId===undefined?{}:{titleId}),
-  ...(subtitle===undefined?{}:{subtitle}),
- };
+ const {editorFormat:_format,...content}=checked.document;
+ const legacy:TufteDocument={...content,schemaVersion:1};
  const exported=exportEditorToDocument(editor,legacy);
  if(!exported.ok)return exported;
  const candidate={...exported.value,schemaVersion:2,editorFormat:{engine:'lexical',formatVersion:1}};
