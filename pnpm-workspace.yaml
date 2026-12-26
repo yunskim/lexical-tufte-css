@@ -1,3 +1,7 @@
 packages:
   - packages/*
   - examples/*
+overrides:
+  '@lexical/headless@0.52.0>happy-dom': 21.0.4
+  'happy-dom@21.0.4>ws': 8.23.0
+  'html-validate@10.17.1>glob': 14.0.9

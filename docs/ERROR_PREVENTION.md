@@ -1,5 +1,222 @@
 # 재발 방지 대책 및 정기 점검
 
+[AGENTS.md의 로컬 회귀 검증과 오류 리뷰](../AGENTS.md#로컬-회귀-검증과-오류-리뷰)에 따라 새 대책을 연결하고 검증한다.
+
+- **M-ID와 관련 [E-ID](ERROR_LOG.md)** — 어떤 증상이나 조건의 재발을 검출해야 하는지 명시한다.
+- **이행 위치와 통과 기준** — 코드·테스트·실행 절차의 경로, 실행 명령과 기대 결과를 남긴다. 자동화할 수 없는 경우 수동 재현 절차와 통과 기준을 남긴다.
+- **효과 검증** — 원래 실패를 검출한 근거와 같은 사례의 수정 후 결과를 연결한다. [반복 실행 절차](REGRESSION_REVIEW.ko.md)에 따라 등록 검사를 실행하거나 재현 가능한 수동 절차를 남긴다.
+- **리뷰 기록** — 작업 시작·완료, P단계 전환, 같은 오류의 재발 때 해당 대책과 실제 검증 결과를 대조한다. 재발 시 이전 대책이 놓친 조건, 보강한 부분, 남은 제한과 다음 점검을 기록한다.
+
+## M131 — 추출 컴포넌트의 호출자 전수 조사·공유 명령 경계 (E148, 명시한 실행 범위 검증, 2026-11-11)
+
+- 함수나 effect를 공유 패키지로 옮길 때에는 이관한 블록의 본문뿐 아니라 **원본 파일 전체의 외부 호출 지점**과 명령 등록/해제·UI 버튼·테스트 fixture를 검색한다. 정의가 사라진 함수 이름이 예제에 남아 있으면 정적 동일성을 통과로 보지 않는다.
+- Lexical에서 키보드 및 버튼이 같은 동작을 수행해야 하면 공유 `createCommand`/ `registerCommand` 경계로 합치고, 두 경로를 브라우저에서 별도 수락한다. 원본 예제 안에 작동이 동일한 래퍼 함수를 복제해 임시로 통과시키지 않는다.
+- `pnpm check` → `pnpm package:check` → `pnpm test:note-interactions` → `pnpm test:browser` 순서로 실제 실행하며, 실패 시 기록·수정·재실행을 구분한다. GitHub 코드 비교 및 정적 텍스트 검사는 TypeScript 컴파일과 실제 브라우저 동작을 대신하지 않는다.
+- 다음 노트/본문 버튼과 Alt+ArrowDown/Escape, 제어형 두 편집기의 콜백/readonly를 함께 검증한다. 실제 실행 증거를 남기기 전에는 E148을 완료/종료로 바꾸지 않는다.
+
+
+## M123 — 인라인 구조 삭제의 실제 History 경계
+
+- E133: HISTORY_PUSH_TAG만으로 한 Undo가 보장된다고 가정하지 않는다. Lexical History의 single unchanged text heuristic과 실제 UI selection/reconciliation에서 구조 삭제가 merge되는지 확인한다.
+- cite 삭제의 부모는 공개 $copyNode로 metadata를 보존해 교체하고 남은 자식·note identity와 caret을 유지한다. 라이브러리 private history stack을 제품 코드에서 수정하지 않는다. removed leaf markDirty로 headless만 통과시키는 우회는 사용하지 않는다.
+- cite-only/author+cite/section-footer, 빈 quote 방지, 인접 section 불변성, 한 Undo/Redo와 canonical 저장/재열기·순수 발행,1440/375px 실제 UI를 함께 검사한다.
+- 유효 변경의 caret 비교는 anchor/focus/format/style 의미를 비교한다. 내부 dirty/cache 상태가 동일해야 한다는 가정은 하지 않는다. 거부 명령은 전체 문서·선택·빈 history를 별도 검사한다.
+- 시작 시 M122와 M117–M121을 검토했다. 첫 browser 호출에서 선행 build의 완료 출력을 회수하지 않은 절차 문제를 확인해, 최종 검증은 check 성공 후 browser→package를 &&로 연결했다. 이전 실행을 최종 증거로 재사용하지 않는다. 다음 점검은 C1.b epigraph 항목 관리다.
+
+
+## M122 — 정의목록 그룹의 모든 명령에 동일한 경계 적용
+
+2026-10-31 종료: E132의 공유 그룹 경계와 현재 block canonical type 검사를 적용해 check501·정의목록 두 폭·publication/contextual·package5개를 통과했다. [수락/제한](VERIFICATION_DEFINITION_LIST_2026-10-31.ko.md). 두 오류 문서의 기록/상태를 재대조했고 과거 main/환경/실기기 범위를 현재 결과로 덮지 않았다. 다음 점검은 P2.2.c.1 시작/완료다. CI 생략.
+
+- E132: append/move/remove의 top-level section·one-or-more dt→one dd·선택 주체 조건을 공유한다. malformed/outside-section·범위/조합/note의 무변경 진단을 별도 검사한다.
+- 삽입 허용 검사는 목표 노드의 상수가 아니라 현재 section block의 canonical type을 대조한다. metadata runtime alias와 wire type을 혼동하지 않고 잘못된 직접 text/미지원 블록에서 진단·무변경을 검사한다.
+- 여러 용어가 한 설명을 공유하는 그룹은 한 단위로 이동/삭제하고 note ID를 유지한다. canonical 저장/DOM 재열기 및 native HTML과 순수 renderer의 dl/dt/dd 순서·내용을 비교한다. 범용 HTML import와 단순 HTML 발행을 혼동하지 않는다.
+- 시작 시 E090/M084·M117–M121의 그룹 이동/실제 DOM/준비 게이트를 점검했다. 종료 결과와 다음 P2.2.c 점검은 정의목록 보고서에 연결한다. CI 생략.
+
+## M121 — 탐색 이벤트와 애플리케이션 준비를 분리
+
+2026-10-31 K5 종료: E131의 명시적 editor readiness 수정 후 독립 재실행 통과. M117–M120 및 과거 오류/현재 범위를 대조하고 deep JSON의 DOM 재조정 후 비교까지 보강했다. 최종 unit483·package5·Python16/HTTP, browser35/36 및 공식6폭 pixel차이0. 보류 자산1실패와 load 지연 리소스 미확정/OS IME 한계는 유지한다. [수락 행렬](VERIFICATION_LIST_ACCEPTANCE_2026-10-31.ko.md). 다음 점검은 P2.2.b.3 시작/완료다. CI 생략.
+
+- E131: 편집기 동작 회귀는 domcontentloaded 이후 실제 editor DOM과 복원 상태를 명시적으로 대기한다. 전체 load 이벤트가 편집 준비의 유일한 증거가 되지 않게 한다. 이미지/font 픽셀 검증은 해당 visual 테스트의 decode/font-ready 게이트를 유지한다.
+- 최초 실패 로그와 재실행을 따로 남기고 file timeout/locator timeout/navigation timeout을 구분한다. 원인 미확정 환경 지연을 제품 데이터 손실로 단정하거나 전체 통과로 숨기지 않는다. 시작/종료에 M117–M120과 기존 보류 자산 범위를 점검하며 다음 P2.2.b.3에서 재검토한다. CI 생략.
+
+## M120 — 거부 반환값과 실제 포커스 이동을 함께 검사
+
+2026-10-31 종료: check475·집중10·포커스/목록1440/375px·contextual UI·package5개 통과. E130의 재현 선택 및 실제 focus/문서 보존을 검증했다. [실행 보고서](VERIFICATION_TAB_FOCUS_2026-10-31.ko.md). 관련 기존 M117–M119/M088/M004를 다시 대조하고 전체 전수·OS IME·자산 한계는 유지했다. 다음 점검은 K5 시작·완료다.
+
+- E130: false/preventDefault 미호출만으로 기본 탐색 보존을 완료 처리하지 않는다. 실제 browser에서 editor 앞/뒤 focus 대상을 두고 Tab/Shift+Tab의 activeElement와 문서 무변경을 함께 검사한다.
+- 컨테이너·첫 항목·깊이20 등 fixture가 의도한 논리 선택인지 anchor key/type을 검사한다. selectStart()가 자손으로 내려가는 동작과 element 선택을 구분한다. no-op 구조 컨테이너는 keyboard 위임/toolbar 진단으로 분리한다.
+- 깊이19→20→19의 정본 JSON/노트 보존, 깊이20 추가 변경 거부와 toolbar 진단, 외부 버튼 및 컨텍스트 메뉴 탐색을 각각 검사한다. 시작 시 M117–M119/M088/M004를 검토했다. 종료 실행과 다음 K5 점검은 K4 보고서에 연결한다. CI 생략.
+
+## M119 — 위임 반환값과 실제 Backspace 결과를 분리
+
+2026-10-31 종료: check465·package5·목록 두 폭과 note browser3개 통과. 실제 첫 항목 해제 누락을 수정하고 nested payload의 문단 변환은 진단 거부했다. 기존 위임 테스트를 문자 내부와 시작 경계로 나눴다. [실행 결과](VERIFICATION_BACKSPACE_2026-10-31.ko.md). 시작에 검토한 관련 기록을 종료 시 다시 대조했고 이전 전체 pixel·자산·OS IME 한계를 유지한다. 다음 점검은 K4 및 K5 시작·완료다.
+
+- E129: registerRichText가 true를 반환하거나 headless 병합이 성공해도 실제 첫 항목 문단 해제가 된다고 가정하지 않는다. browser에서 문자 삭제·항목 병합·첫 항목 해제·중첩 outdent를 각각 검사한다.
+- 각 동작의 전체 JSON을 Undo/Redo 전후 비교하고 저장·재열기 및 순수 발행을 확인한다. ul/ol 노트 ID·payload 보존은 별도 단위로 검사한다. 실제 DOM 선택 API가 필요한 native 삭제를 headless 전역/window mock으로 우회하지 않는다.
+- 시작 시 E127/M117·E128/M118·E097/M088·M004를 검토했다. 종료 시 실행 보고서에 성공/미검증 범위를 연결하고 K3의 나머지 노트·범위·조합/키보드 행렬은 증거 전 완료 처리하지 않는다. CI 생략.
+
+## 2026-10-27 목록 K1·K2 종료 점검
+
+E127/M117·E128/M118, E097/M088 재발과 M004/M113 절차를 코드·실제 RichText 단위·모바일/데스크톱 UI·발행 검사에 반영했다. 두 문서의 전체 기록/상태를 재점검했다. 최종 check458·package5·목록1440/375px 통과, 전체 browser34/35 및 공식6폭 pixel차이0. 마지막 checklist guard 이후 집중 재검증과 이전 전수 범위를 [보고서](VERIFICATION_LIST_KEYBOARD_2026-10-27.ko.md)에 분리했다. 일반 혼합 부모 outdent는 구현 완료로 바꾸지 않고 진단 거부, K3/K4/K5는 남긴다. 다음 점검: K3 일반 병합/해제 및 K4 깊이·focus 경계 시작·완료. CI 생략.
+
+## M118 — 목록 JSON의 파생 깊이와 발행 서식을 구분
+
+- E128: headless 수제 fixture만 사용하지 말고 실제 GUI에서 중첩→Enter→Undo/Redo→저장/재열기한 JSON을 순수 renderer에 전달한다. listitem.indent는 구조 깊이와 일치하는 값만 허용하며 다른 nonzero indent의 거부를 유지한다.
+- E097 재발: 중첩을 생성하는 테스트에서 descendant UL의 last()를 외부 목록 참조로 재사용하지 않는다. section과 직접 자식 목록을 고정한다. 빈 편집 노드의 BR은 textContent 및 canonical children으로 검사하고 innerText의 줄바꿈을 내용 손실로 해석하지 않는다.
+- 완료 점검은 최종 실행 결과와 LIST_KEYBOARD_P22B2.ko.md에 연결한다. 다음 점검은 K2 나머지 경계·K3 및 목록 발행 범위 확대 시다. CI 없음.
+
+## M117 — 목록 이동은 선택 항목뿐 아니라 제거 가능한 조상까지 검사
+
+- E127: setIndent 같은 구조 변경 API의 입력 전제와 제거 조상을 고정 버전 소스에서 확인한다. Text+list 혼합 부모와 list-only wrapper를 별도로 검사하고 부모 텍스트·노트 ID·앞뒤 형제·선택·저장 상태를 함께 비교한다.
+- headless의 가짜 fallback만으로 우선순위를 증명하지 않는다. 실제 registerRichText를 앞/뒤로 등록한 ul/ol 회귀와 실제 브라우저 키 입력을 함께 사용한다. ListPlugin을 호스트에 암묵적으로 추가하지 않는다.
+- 같은 구조 변경 API를 직접 부르는 toolbar뿐 아니라 Enter/Backspace→기본 RichText→노드 메서드의 간접 경로도 조사한다. 특히 혼합 부모의 시작 Backspace는 부모 노트가 사라지지 않는지 별도 회귀한다.
+- 손실 가능성이 있는 일반 outdent는 명시적 진단과 무변경 거부, Tab은 preventDefault 전에 지원 여부를 확인한다. 빈 항목 Enter의 지원 경로는 꼬리 목록과 조상 payload 보존을 검사한다.
+- 시작 시 E096/M089, E091/M085, E004/E005/M004, E124/M113을 점검했다. 다음 점검은 이번 실행 종료와 K3/일반 목록 명령 확대 시다. CI 생략.
+
+## 2026-10-25 전체 회귀 재실행 점검
+
+기준 `25d8995`: check425·package5·Python16/HTTP·제안 모델12그룹 통과. browser34/35통과(보류 자산 등록1실패, 파일timeout·skip0), 공식6폭 mask 밖 pixel차이0. E004는 공식 설치기 fallback으로 완화, M004의 설치 완료→기본 shell smoke→전체 회귀를 적용해 E005 재발 없음. E124/M113의 동일 venv 지정 적용. 두 오류 문서 전체 기록·상태를 재점검했고 미구현 자산/OS IME 등의 제한은 유지한다. [실행 보고서](VERIFICATION_RETEST_2026-10-25.ko.md). 다음 기능 작업 시작·완료 및 환경 변경 시 재점검. CI 생략.
+
+
+
+## 2026-10-24 E004/E005 재발 후 전체 기록 점검 및 M004 보강
+
+두 문서의 전체 기록/상태를 점검했다. 기존 단위·브라우저 결과가 이전 환경의 open/mitigated 범위를 일괄 해결하지 않도록 과거 이력은 유지한다. E004 설치기 fallback 성공과 E005 실행 경로 실패를 구분했고, E124/M113에 따라 pytest와 HTTP에 같은 venv를 지정했다. check425·package5·Python16/HTTP·모델12그룹 통과, browser34/35통과(보류 자산1실패, 파일timeout·skip0), 공식6폭 pixel·note-dom 통과. [실행 보고서](VERIFICATION_REMAINING_TESTS_2026-10-24.ko.md). CI 생략.
+
+M004의 **기본 shell** 원칙을 실제 실행 순서로 강화한다. 브라우저 캐시 부재 시 `pnpm exec playwright install chromium --only-shell` 같은 고정 설치기의 shell 설치 결과를 먼저 회수한다. `CHROMIUM_PATH`를 임의 일반 Chrome으로 지정해 부재를 우회하지 않는다. 기본 경로의 `node tests/full-page-pixel-parity-browser.mjs` smoke가 성공한 뒤 전체 browser 파일을 실행한다. 이번에는 기본 shell smoke와35파일 실행으로 이 순서를 확인했다. 다운로드 fallback은 공식 설치기에 맡기고 ZIP 실패와 launch 실패를 각각 기록한다. 실패한 빌드 산출물 사용·CI 실행·권한 변경은 하지 않는다.
+
+다음 점검은 P2.2.b.2 시작/완료 또는 브라우저 환경 변경 시다. 보류된 자산 등록 테스트 실패를 skip이나 기대값 완화로 가리지 않는다.
+
+## 2026-10-23 P2.2.b.1 시작·종료 점검
+
+E120/E123/E125와 M114/M115를 시작 시 확인하고, JSON만 보존된 상태를 HTML 왕복 완료로 해석하지 않도록 E126/M116을 추가했다. P2.2.b.1의 명시된 지원/거부 범위만 완료 체크하며 P2.2.b·F03/F05 전체와 P2.4/P6는 유지한다. 다음 점검은 P2.2.b.2 목록/키보드 경계 작업 시작·완료 시점이다. CI 생략.
+
+## M116 — 기본값 밖의 HTML·IME·거부 상태를 함께 검증
+
+- E126: 같은 입력을 JSON→native HTML→Lexical 및 JSON→publisher HTML→Lexical 양쪽으로 왕복한다. kind 기본값 외에 링크 URL·bold/code·dir·정렬을 실제 DOM 환경에서 확인한다. 단순 태그 존재나 JSON 왕복만으로 HTML 보존을 완료 처리하지 않는다.
+- 인식된 Tufte span의 unknown 속성과 CSS를 검사한다. CSSOM은 잘못된 선언/중복을 생략할 수 있으므로 raw style 문법과 구조화된 값 모두 검증하고 변환 완료 후에만 기존 트리를 교체한다. malformed12종의 기존 상태 보존 회귀를 유지한다.
+- wrap/kind/unwrap의 composition guard는 공개 $setCompositionKey 경로로 검사한다. 실제 UI에서는 CDP 한글 조합·취소와 모바일/데스크톱 history·키보드 Space를 실행한다. CDP를 실기기 OS IME/스크린리더 검증으로 확대 해석하지 않는다.
+
+## 2026-10-23 원본 대조 수정 종료 점검
+
+E120/E123 해결과 E125 테스트 오류를 점검했다. E117/E120/E123 제목의 오래된 미해결 표시를 수정하고 현재 실행 범위를 연결했다. E119의 이름 오류 재발은 문서 권고만으로 막히지 않아 활성 소스 audit에 검출 규칙을 추가했고181파일에서 통과했다. 다음 점검은 다음 P2 편집 기능 착수·완료 및 P단계 전환 시다. 보류 자산 UI1개 실패, 실제 외부 iframe 재생·미구현 GUI 기능은 미완료로 유지한다. CI 생략.
+
+## M114 — 파생 편집 상태와 레이아웃 의미를 명시
+
+- E123: rich node를 headless에서만 왕복하지 말고 DOM 부착·재조정·JSON 검사·실제 편집·Undo/Redo·저장/재열기를 확인한다. 텍스트가 링크/span 안에만 있는 경우와 텍스트 없는 이미지 노트를 함께 검사한다. 텍스트 자손에서 계산 가능한 노트 서식은 저장하지 않고 텍스트 없는 노트의 insertion format은 유지한다.
+- E120: 원본 고정 padding 레이아웃과 임의 실측 aspect ratio를 하나의 값으로 혼동하지 않는다. layout:'tufte'를 문서·validator·Lexical·publisher·HTML export에 전달하고 불가능한 비율 조합은 거부한다. 원본 geometry/pixel과 기존 CSP 비율 회귀를 모두 실행한다.
+
+## M115 — dormant assertion과 반복된 계약 오류를 실행 절차로 방지
+
+- E125: normalized 값을 비교할 때 동일 함수를 양쪽에 적용한다. 객체 불변성은 비교 대상 자체의 사전 snapshot을 사용하고, 별도 객체의 JSON 속성 순서를 변경 증거로 해석하지 않는다.
+- E119/E125: scripts/check-concrete-note-types.mjs가 활성 코드/fixture/tests의 구형 marginnote 접근성 이름도 검출하도록 확장했다. 전체 검색과 audit 후 실제 DOM의 이름·노트 개수·연결 관계 검사를 유지한다.
+- 앞선 실패가 해결되면 그 뒤 assertion까지 반드시 재실행한다. 중간 gate 통과로 전체 검증을 완료 처리하지 않는다. exact pixel gate는 단일 검증 iframe mask와 명시한 원본 코드 예제 현대화만 허용하며 수치를 보고서 JSON에 남긴다.
+
+## 2026-10-23 E117 수정 종료 점검
+
+E117/M108과 E114/M105 실행 회귀 통과, M109 시간 제한 유지·package 소비 완료. E120 및 새 E123은 미해결이다. 기존 오류와 대책을 대조해 M111–M113을 추가하고 저장 경계·브라우저 selector·Python 실행 절차에 반영했다. 다음 점검은 E123 최소 React 재현 또는 iframe DOM 수정의 시작/완료 시점이다. CI 생략.
+
+## M111 — runtime registry와 canonical wire를 별도 검증
+
+- E117/E121: runtime type당 klass 하나를 유지하고 core factory와 metadata factory를 각각 실행한다. canonical type 목록만 중복 제거해 registry 안전성을 증명하지 않는다. 새 회귀는 실제 TUFTE_NODES 클래스 type의 고유성도 검사한다.
+- 저장 schema/golden을 바꾸지 않는 명시적 adapter를 사용한다. raw runtime snapshot과 canonical 문서를 혼동하지 않도록 README·호스트 계약을 제공하고 저장/복구/JSON 출력 호출부를 검색한다.
+- 내부 타입 이름만 변환하며 unknown field/HostAsset/HostLink payload를 삭제·rewrite하지 않는다. bridge의 전체 필드 손실 비교, 입력 불변성, v1/v2 왕복 및 tarball 선언 소비를 함께 검증한다.
+
+## M112 — 테스트 준비 가정과 실제 상태 drift를 구분
+
+- E122/E123: 반복 이름은 exact role로 지정한다. 닫힌 details 안의 폼은 summary를 연 뒤 읽는다. HTML boolean attribute는 truthiness가 아니라 존재 여부로 검사한다.
+- fixture에는 실제 원본에서 읽은 속성과 현재 Lexical의 필수 기본값만 넣는다. 공식 내용과 무관한 root 기본값 제거를 이유로 다른 필드/원본 DOM/픽셀 수락을 완화하지 않는다.
+- React가 추가한 서식 상태는 headless 성공만으로 정상 처리하지 않는다. raw/inspect/save 단계의 최초 drift를 좁히고, 원인이 확인될 때까지 실패를 유지한다.
+
+## M113 — 같은 실행 환경과 검증된 patch 컨텍스트
+
+- E121/E124: pytest와 HTTP child의 Python interpreter를 명시적으로 맞춘다(RECOVERY_PYTHON). venv 설치 성공을 시스템 Python의 패키지 존재로 해석하지 않는다. 실행 파일이 없을 때 자식 프로세스 오류를 회수하고 임시 DB를 지운 다음, 가상환경 지정 방법을 출력하는지 검증한다.
+- patch는 현재 파일의 실제 헤더/내용과 절대 경로를 확인해 적용한다. 거부된 patch는 미적용으로 기록하고 상태를 확인한 뒤 재적용한다. build 실패 시 후속 browser를 실행하지 않는다.
+
+## 2026-10-23 remediation 실행 종료 점검
+
+E109/M100의 오래된 accessible-name 오류가 섹션 테스트에 재발해 E119/M110을 추가했다. E114는 bridge timeout으로 미검증, E115/E116은 document57개와 build/typecheck로 검증했다. E117/E120 및 자산 미구현은 미해결로 유지한다. 다음 점검은 노드 등록 설계 수정 직후이며, 기본 paragraph 생성→command→v1/v2 왕복→React mount→전체 브라우저 순서다. CI는 실행하지 않는다.
+
+## M107 — 좁혀진 입력은 중첩 순회 전에 안전하게 캡처
+
+- E116: unknown 객체의 타입 가드를 통과한 필드를 closure에서 참조할 때 안정적인 지역 상수를 사용한다. 빌드 성공 전 후속 브라우저 실행 금지. 실제 전체 build/typecheck 및 validator 회귀로 확인.
+
+## M108 — registry의 type·klass·replacement 경로를 함께 검증
+
+- E117: 노드 getType 중복과 withKlass 경로의 순환 가능성을 점검한다. 단순 importJSON 성공은 기본 factory/transform 호환성의 증거가 아니다.
+- 기본 $createParagraphNode/$createQuoteNode, 교체 생성자, command, 등록 transform, JSON 저장/재열기, HostLink/HostAsset 보존 및 React mount를 작은 회귀부터 검증한다. wire type 변경은 schema/bridge 호환성 결정을 분리하고 암묵적으로 적용하지 않는다.
+
+## M109 — 장시간 대기는 실패로 회수하고 후속 검증을 분리
+
+- E118: packed consumer에 JS15초/tsc30초 실행 제한을 실제 반영했다. 임의의 성공 처리나 retry로 숨기지 않는다. 제한이 느린 환경에서 부족한지 판단할 때는 실행 단계 로그와 별도 재현 증거를 먼저 확보한다.
+- 집계 시 timeout/cancelled/후속 미도달을 fail·skip과 구분한다. 파일별 제한 실행은 선언된 모든 내부 assertion 실행을 뜻하지 않는다. check 또는 package 중단 뒤 결과를 전체 통과로 승격하지 않는다.
+
+## M110 — 원본 대조의 구조·접근성·시각 게이트를 구분
+
+- E119/E120: 동일 marginnote 접근성 계약을 검사하는 모든 테스트를 검색하고 함께 재검증한다. 제품 문자열만 따라가는 무조건 정규화는 금지한다.
+- 전체 시각 테스트의 iframe/snippet 사전 검증, 자산 무결성, geometry, pixel 단계를 따로 보고한다. 보조 comparator self-test와 공식 페이지 parity를 혼동하지 않는다. renderer DOM 변경 때 Figures와 전체 페이지를 함께 재검증한다.
+
+## M105 — 문서 envelope의 선택 필드는 모든 versioned bridge에서 보존
+
+- E114: 새로운 루트 필드(`titleId` 등)는 문서 스키마만 수정하지 말고 `validateDocumentV2`, `migrateStoredDocument`, `loadMigratedDocumentIntoEditor`, `exportEditorToDocumentV2`를 순서대로 점검한다. v1 투영/검증 후 v2 복원에서 필드가 사라지는 수작업 destructuring을 회귀 테스트로 탐지한다.
+- 공식 Tufte CSS 9개 섹션 문서를 저장→재열기→발행하는 실제 검증과, 단일 `titleId` 입력을 사용하는 작은 테스트를 분리한다. JSON 왕복 검사뿐 아니라 HTML의 `h1[id]` 실제 앵커도 확인한다.
+
+## M106 — 문서 전체 고유 HTML 앵커 검증
+
+- E115: 제목 앵커 ID와 각각의 heading ID를 개별 값 검증만 하지 않고 **문서 전체 범위**에서 중복 검증한다. 서로 다른 섹션이라도 같은 ID는 잘못된 발행 HTML이므로 거부한다.
+- validator에서 기존 안전한 식별자 규칙, `DUPLICATE_TITLE_ID`, 진단 경로를 유지한다. 정적/단위 테스트와 공식 샘플의 9개 섹션 실제 DOM 식별자 유일성 검증을 별도로 수행한다.
+
+
+## M104 — 이미지 chooser UI와 자산 identity/발행 계약 분리
+
+- E113: 선택 UI는 썸네일과 검색·상세 편집을 제공하되 image node를 통째로 교체하거나 src를 암묵적으로 바꾸지 않는다. assetId/HostAsset locator는 사용자에게 보이는 alt/표시 크기와 다른 항목이며 불변으로 보존한다.
+- 모달 열기 전에 Lexical note/image key를 기록하고 실제 편집 시 현재 editor tree에 존재하며 그 note의 자식인지 재검증한다. 이미지 크기는 양의 안전 정수 또는 생략만 허용하고 입력 전체를 검증한 뒤 일괄 반영한다. 접근성 label/aria-pressed/dialog/ESC/Tab, 375px 경계와 자동 복원/저장 왕복을 테스트한다.
+- 노트 내 기존 이미지 선택과 **문서 전체 라이브러리 자산 등록**을 혼동하지 않는다. 관련 테스트의 기존 prompt 기대는 실제 GUI 테스트로 교체하되 중복 ID·잘못된 URL·불량 snapshot 거부 등 데이터 안전성 검사는 유지한다.
+
+
+## M102 — 원본 DOM을 비교할 때 wrapper 및 텍스트의 의미적 추가를 금지
+
+- E111: Lexical 내부 노드 모델과 출력 HTML은 분리한다. 노트는 직접 `label + input + span` 형제이며, 인접 `newthought + sidenote`만 label을 앞 span 자식으로 이동한다. 타입 변환 UI나 저장 JSON 필드 변경으로 문제를 해결하지 않는다.
+- 정규 표현식만으로 구조를 단정하지 말고 browser DOMParser로 실제 부모·형제·`for/id`·payload 위치를 확인한다. 일반 prose의 공백은 고정 원본의 HTML 규칙을 사용하고 강제 pre-wrap을 추가하려면 별도 요구/검증을 확보한다.
+- 수정 후에도 전체 페이지 parity는 DOM, 모바일 toggle, 키보드 접근성, 원본 이미지·폰트 로딩 및 시각 스크린샷으로 별도 검증한다.
+
+## M103 — 숨김 컨트롤 접근성과 비어 있는 검사 대상 예방
+
+- E112: `display:none` 컨트롤을 `focus()`만 호출해 검증하지 않는다. 실제 문서에서 keyboard modality와 `document.activeElement`, 표시된 focus cue, Space 왕복을 확인한다. 라벨은 접근 가능한 이름과 연결 ID가 있어야 한다.
+- 선택자 교체 시 `querySelectorAll(...).every()` 이전에 최소 개수 및 각 요소 존재성을 검사한다. 오래된 wrapper 기반 테스트를 현재 구조에 맞춰 수정하되 기대 구조를 느슨하게 하지 않는다.
+- 원본 자체의 구조와 독립 fixture의 차이를 제품 결함이라고 기록하지 않고, 같은 콘텐츠 재구성 검증을 별도로 수행한다.
+
+
+## 2026-10-23 main 시작·완료 점검
+
+AGENTS, E103/E104·M095/M096 및 기존 active-editor/fixture/타입 좁히기/출력 구조 대책을 확인했다. 시작 기준은 main c081546이며 기존 작업 브랜치와 분리된 worktree에서 실행했다. E105–E110/M097–M101을 설치·코드·테스트·결과 기록에 반영했다. check403/Python16/package5/HTTP 통과, browser19통과/15실패이며 E110을 유지한다. 다음 점검은 main의 schema/renderer/UI/asset helper 선별 통합 시작·완료 시 수행한다. CI 없음.
+
+## M097 — workspace 패키지 추가는 설치와 독립 소비까지 검증
+
+- E105: package manifest, lockfile importer/link, 패킹 대상 및 소비 환경의 workspace 의존성을 함께 확인한다. 새 package에도 LICENSE/notices/prepack을 적용한다. workspace 내부 실행 성공을 tarball 소비 성공으로 대신하지 않는다.
+
+## M098 — 최신 노드 상태와 동기 트랜잭션 경계
+
+- E106: optional 메타데이터의 타입을 좁힐 때 동일한 node snapshot을 재사용하고 내보내는 중첩 객체는 복제한다. Promise API를 동기 Result로 다루지 않는다. SQL 잠금 안에는 기존 동기 head 조회를 쓰고 async 검사와 원자적 commit을 분리한다.
+
+## M099 — 실제 오류 경계까지 도달하는 테스트 fixture
+
+- E107/E108: concrete wire type과 실제 거부 오류를 사용한다. default parameter가 부정 입력 undefined를 유효값으로 바꾸지 않는지 확인한다. Lexical exportDOM은 active editor와 editor 인자를 모두 전달한다. TS parameter property는 compiled JS 소비로 검사한다.
+- invalid generation0과 유효한 stale generation을 구별한다. SQL immutable guard와 at-rest corruption 검사는 별개로 확인한다. 손상 주입은 일회용 테스트 DB에만 수행하고 운영 guard를 완화하지 않는다.
+
+## M100 — 이관한 테스트가 현재 제품에 도달하는 경로 확인
+
+- E109/E110: UI 버튼·저장 envelope·schema 필드·renderer output·필수 helper를 현재 main 소스와 대조한다. 편집 HTML과 순수 발행 HTML을 구별한다. 이름/selector만 고친 후에도 엄격한 구조 검사를 유지한다.
+- 첫 실패 후 다른 파일도 독립 실행하여 누락을 드러낸다. wrapper 없는 입력/노트의 개수·부모·ID·모바일 왕복을 확인하며 없는 대상을 every로 허위 통과시키지 않는다.
+
+## M101 — 실행 실패와 시각 검증 범위 구분
+
+- E110 후속 선별 이관 원칙: upstream 브랜치의 스키마/렌더러 파일을 그대로 덮어쓰지 않고, main의 HostLink/HostAsset·publication/restore 계약과 비교해 필드·노드 단위로 반영한다. 시각 helper는 고정 Git blob 무결성과 명시적 acquisition을 함께 추가한다. 새 코드의 통과 여부는 전체 재실행 후에만 인정한다. [후속 체크리스트](MAIN_BROWSER_PARITY_REMEDIATION_2026-10-23.ko.md) 참조.
+
+- E110: helper import 실패는 visual 검사 미도달로 기록한다. 원본 binary는 고정 출처·manifest·무결성 검사와 acquisition 경로를 함께 이관한 후 준비한다. 단색 pixel 비교기 자체 통과나 원본 inventory를 동일 콘텐츠 전체 시각 parity로 확대하지 않는다.
+- 다른 브랜치의 pass 수와 main의 결과를 합치지 않는다. 최신 보고서에 시작 SHA, 수정 범위, 파일별 실패 원인·차단된 후속 assertion을 기록한다.
+
 ## M095 — node type 전환은 active fixture/golden/test까지 동시 감사
 
 - E103: 팩터리와 스키마를 바꾼 경우 호출부, 렌더러, 생성 스크립트, 저장 v1/v2 fixture, Lexical golden, 브라우저 assertion을 하나의 변경 단위로 점검한다.
@@ -197,6 +414,8 @@ E069–E071/M062–M065 및 이전 비동기 commit·빈 NoteNode·검증 의존
 
 [ERROR_LOG.md](ERROR_LOG.md)의 실제 실패와 연결해 대책을 관리한다. 에러가 수정돼도 기록을 삭제하지 않는다. 환경 우회는 제품 결함 해결과 구분한다.
 
+- P3.1.b에서 기존 툴바 회귀는 이름 있는 메뉴 그룹을, 선택 툴바 회귀는 **Floating text format toolbar** 영역을 사용한다. Safari 클릭에서 다른 버튼이 포커스를 가져가지 않는 경우에도 outside pointerdown으로 선택 팝업을 닫는다. 다음 점검은 P3.1.c에서 주 메뉴·컨텍스트 메뉴·선택 툴바를 동시에 다루는 검사다.
+
 ## 작업 루프와 점검 주기
 
 1. **각 체크리스트 작업 시작 전:** 두 문서의 관련 기록·미해결 사항·대책을 읽는다. 필요한 명령·환경·선행 빌드를 확인한다.
@@ -215,7 +434,7 @@ E069–E071/M062–M065 및 이전 비동기 commit·빈 NoteNode·검증 의존
 | M001 | E001 | package.json과 pnpm-workspace.yaml이 있는 repo root를 workdir로 지정 | README 명령, 작업 시작 전 root 확인; frozen install 통과 | 적용, 매 명령 묶음 시작 시 확인 |
 | M002 | E002 | 재사용 smoke는 즉석 문자열 대신 저장된 테스트 파일로 실행 | packages/lexical/test/note.test.mjs; pnpm test | 적용, 새 검증 추가 시 검토 |
 | M003 | E003 | 소비자 typecheck에 소스 해석 경로/Vite CSS types 설정, 공유 document declaration 선행 build; 브라우저 검증 전에 build | examples/editor/tsconfig.json, 루트 typecheck/test:browser | 적용, package export 변경 시 typecheck+build |
-| M004 | E004/E005 | 검증 가능한 Playwright/browser 기준 고정, 공식 설치기 사용, 기본 headless shell. 실패 원인별로 분류하고 무한 재시도하지 않음 | lockfile, DEPENDENCIES, tests/note-browser.mjs | 환경 완화, P6에서 최신·다른 브라우저 재검증 |
+| M004 | E004/E005 | 고정 공식 설치기 완료 회수 → 기본 headless shell smoke → 전체 회귀. 일반 Chrome 강제 경로 우회 금지. ZIP/launch 실패 구분, 원인 없는 재시도 금지 | lockfile, DEPENDENCIES, tests/full-page-pixel-parity-browser.mjs, 2026-10-24 실행 보고서 | 환경 완화, 다음 환경 변경/P6에서 재검증 |
 | M005 | E006 | 테스트가 서버 생명주기를 소유하고 HTTP readiness를 확인한 후 브라우저 시작 | tests/note-browser.mjs | 적용, 서버 테스트 수정 시 재실행 |
 | M006 | E007 | 일반 경계 입력 guard와 실제 키보드 회귀 검사. canInsert 정책만 바꿔 해결했다고 가정하지 않음 | examples/editor/src/main.tsx, tests/note-browser.mjs | 일반 입력 및 P1.2 Chromium 확장 검증, OS IME는 P6·구조 비교는 P1.3 |
 | M007 | E008 | 숨겨진 UI는 먼저 사용자가 여는 동작을 수행한 후 role로 검사; timeout으로 원인 은폐 금지 | tests/note-browser.mjs summary click | 적용, UI 변경 시 검사 |
@@ -223,7 +442,7 @@ E069–E071/M062–M065 및 이전 비동기 commit·빈 NoteNode·검증 의존
 | M009 | E010 | composition 시작 경계를 보완하고 기본 Lexical 처리 유지; commit/cancel/undo와 표식 제거 검사 | COMPOSITION_START_COMMAND, Chromium CDP 회귀 | Chromium protocol 검증, OS 실제 IME는 P6 |
 | M010 | E011 | 일반 입력과 programmatic 삽입을 구분해 edge helper 적용; rich 내용/URL/이미지/ID를 함께 검사 | noteOperations.ts, clipboard·toolbar, rich split/merge 검사 | 적용, 새로운 입력 경로 추가 시 점검 |
 | M011 | E012 | 의미 DOM 생성만 공유하고 편집 전용 속성은 createDOM에 한정; 발행 속성과 adjacent CSS 동작을 실제 검사 | InlineImageNode, tests/note-dom-browser.mjs | 적용, 새 노드 export 추가 시 검사 |
-| M012 | E013/E014 | 구체적 DOM 반환 타입 지정, 선행 실행 결과 회수·통과 후 의존 검사. shell 묶음은 set -e/&&로 실패 전파 | LayoutNodes.ts, package.json의 build 선행 test:browser, AGENTS 규약 | 적용, 매 의존 검증 묶음 시작 시 점검 |
+| M012 | E013/E014 | 구체적 DOM 반환 타입 지정, 선행 실행 결과 회수·통과 후 의존 검사. shell 묶음은 set -e/&&로 실패 전파 | LayoutNodes.ts, package.json의 build 선행 test:browser, AGENTS 규약, `pnpm review:regression E014` 실패 주입 | 적용, 매 의존 검증 묶음 시작 시 점검 |
 | M013 | E015 | overflow fixture의 줄바꿈·min-content 조건을 확인; 기준 일치와 실제 overflow를 별도 검사, viewport/치수로 실패 식별 | layoutFixture.ts, layout-reference.html, tests/layout-browser.mjs | 5개 폭 검증, fixture 변경 시 확인 |
 | M014 | W001 | 경고 기준을 올리지 않고 작성/독자 번들 분리·지연 로딩과 실제 크기 측정 | P3/P6, PROGRESS의 baseline | 계획, 해당 단계 시작 시 점검 |
 | M015 | E016 | JSON roundtrip는 JSON 값으로 정규화, 메모리 불변성은 별도 비교 | server-comparison.test.mjs | 적용 |
@@ -349,6 +568,10 @@ E024/M023의 beforeinput 이벤트 취소 시점은 discrete update 사용만으
 - 외부 JSON 유사 객체를 판별할 때 `isRecord` 확인만으로 getter 안전성을 가정하지 않는다. 첫 속성 읽기 전에 own property descriptor의 data-only 조건을 검사한다.
 - 접근자 부작용 카운터를 이용해 `inspectStoredDocument` 및 `migrateStoredDocument`가 getter를 실행하지 않는 회귀 테스트를 유지한다.
 - 검증: pnpm check 및 document 테스트 실행 대기.
+
+- 2026-12-13 P2.5.a. 중첩 배열 인덱스의 descriptor도 읽고 위험한 원본을 validator에 넘기지 않는다. 형식 검사와 마이그레이션에서 같은 getter 반례를 점검한다. 다음 점검은 P2.5.b의 중첩 입력·크기 한계다. M177의 집중 검사와 함께 실행한다.
+
+- P2.5.b 재점검. 일반 validator와 발행 경계에도 공용 검사 `storedData.ts`를 적용했다. 검사 전에 객체/배열의 descriptor만 읽고 희소 배열과 추가 배열 속성을 거부한다. 시작 시 E/M 색인 전체와 기존 복원·URL·이력 관련 항목을 확인했다. 다음 검토는 P3 파일/자산 입력 경계에서 일반·마이그레이션 경로 모두 확인한다. `pnpm review:regression E036`.
 
 ## M034 — 문자열 치환 후 원본 소스 구문 점검 (E037)
 
@@ -583,3 +806,421 @@ E059/M052 및 E067/M060의 선행 대책을 그림 주석 명령·회귀 테스�
 - debounce만 사용하는 자동 저장은 pagehide/visibilitychange/unmount 직전의 마지막 변경을 잃을 수 있다. pending EditorState를 별도 보유하고 종료 이벤트에서 동기 localStorage 쓰기를 시도한다.
 - 최신 상태를 성공적으로 쓴 뒤에만 pending 참조를 비운다. 저장 실패는 사용자에게 표시하고 정상 문서 슬롯을 덮어쓰지 않는다.
 - 종료 이벤트는 강제 종료·OS kill에서 보장되지 않는다. Work 브라우저 검증에 800ms 미만 종료, 숨김, 복귀, quota 실패, 여러 탭 시나리오를 포함한다.
+
+## M124 — document 전체를 교체하는 검증 harness 격리
+
+E134: 보조 harness의 mount/dispose가 body를 교체하는지 읽고 주 UI 수명과 분리한다. 별도 탭에서 canonical DOM 재열기를 수행하고 종료한다. 주 편집기를 재생성하거나 locator timeout을 늘려 원인을 숨기지 않는다. 실제 주 UI 후속 명령을 포함해 재검증한다. 종료에 E133/M123과 M122의 history/선택 범위를 재점검했고 다음 C2 키보드/포커스 검증에서 적용한다.
+
+## M125 — wrapper 없는 노드의 속성 지원 분리
+
+E135: 자식만 반환하는 renderer 경로는 schema 공통 필드를 자동으로 지원한다고 간주하지 않는다. nondefault direction/format/indent를 출력·명시 진단 중 하나로 처리하고 경로 포함 html:null·입력 불변성 회귀를 둔다. 저장 capability와 발행 capability를 나눠 저장 원본을 지우지 않는다. root 새4개 거부/기본값1개/editor 저장1개를 실행했다. 시작/종료에 E128/M118·E133/M123·E134/M124와 schema/profile 구분을 점검했다. 다음 목록 start/value의 조건부 출력 대조에서 적용한다.
+
+## M127 — 누적 테스트의 실제 실행·데이터/이력/포커스 경계
+
+E137/E138: 테스트 파일 작성만으로 통과 처리하지 않는다. 전체 단위와 모든 browser 파일을 각각 실행하고 실패 뒤에도 나머지 파일 결과를 회수한다. 첫 실패/최종 재실행·timeout을 구분한다. DOM selection은 의도한 TextNode와 section 소속을 확인한다. inspector로 이동한 focus를 복구하고 무효 명령의 focus 유지와 성공 명령의 복귀를 구분한다.
+
+fixture는 실제 Lexical factory와 canonical exporter로 구성하고 strict importer의 손실 진단을 우회하지 않는다. load 후 History 등록 테스트는 공개 current entry를 초기화하거나 History를 먼저 등록한다. 구조 삽입은 명시적 history 경계와 commit 후 focus로 검증한다. 파생 listitem.value는 실제 start/nested-container 순번과 대조하고 ul의 임의 번호 속성과 구분한다.
+
+E004/E005/M004의 공식 shell 설치→smoke, E124/M113의 동일 venv pytest/HTTP, E133/M123의 실제 Undo/Redo, E134/M124의 독립 DOM harness와 E135/M125의 fail-closed 출력 정책을 시작/종료에 점검한다. 실제 OS IME/스크린리더·자산 등록 미구현은 자동화 통과로 해결하지 않는다.
+
+## M128 — 자산 UI의 상태·저장·타이머 실행 게이트
+
+E139: workspace 직접 의존성 추가 시 manifest/lockfile을 함께 갱신하고 frozen install→build 결과를 먼저 회수한다. effect dependency array의 상태는 해당 hook 앞에 선언한다.
+E140: 로컬 catalog 개수와 외부 hostAsset 참조 존재를 구분해 envelope 저장 경로를 선택한다. 검사 출력은 별도 조립하지 않고 strict exporter의 같은 envelope를 사용한다. 새 UI로 바뀐 접근성 이름/실제 focus 순서를 명시 이관하고 문서 무변경 검사는 유지한다.
+E141: 취소/성공 close로 generation을 무효화하면 loading 해제 책임도 close에서 가진다. 같은 창 재열기·두 번째 연결을 검사한다. timer 테스트는 load 후 pauseAt/runFor로 실제 시간 혼입을 차단하며 두 이미지/두 revision fixture의 실패·성공 조건을 각각 확인한다. 기존 M004/M113/M123/M124/M127의 환경·같은 Python·실제 이력/DOM/독립 탭 규칙을 시작/종료에 점검한다.
+
+## M129 — 비동기 이미지 변경의 UI·저장·노드 선택 검증
+
+E142: manual supersession을 지원하면 실제 UI 버튼도 pending 중 사용할 수 있어야 한다. stable accessible name과 aria-busy로 상태를 분리한다. 자동 갱신 coalescing·수동 새 generation·stale 응답 차단을 실제 버튼으로 검사한다.
+E143: 저장 확인창을 명시 승인하고 checkpoint의 실제 새 값을 검사한다. 교체 대상은 이전과 다른 revision을 선택하며 다른 이미지 JSON/host identity를 그대로 비교한다. 단순 some(revision) 존재 검사나 과거 저장본으로 보존을 주장하지 않는다.
+E144: 클릭 이미지가 실제 Lexical NodeSelection인지 연결하고 native Backspace 후 저장 JSON에서 삭제를 확인한다. 늦은 응답은 삭제된 key/바뀐 locator에 적용하지 않으며 fixture의 나머지 요청은 완료시켜 최종 상태를 검사한다. 기존 M004/M113/M123/M124/M127/M128의 환경·고정 시계·이력/독립 DOM·저장 계약을 시작/종료에 재점검한다.
+
+## M130 — 공통 편집기 예제의 타입·실제 선택·가상 시계 게이트
+
+- E145: 새 브라우저 fixture의 전역 harness는 Window 인터페이스 확장으로 선언한다. 정적 대조만으로 TypeScript 통과를 주장하지 않고 frozen install→전체 build/typecheck 결과를 먼저 회수한다.
+- E146/M127: 노트 삽입 테스트는 padding/컨테이너 좌표를 selection 근거로 사용하지 않는다. 실제 편집 TextNode를 클릭한 뒤 DOM selection의 note ID를 단언하고 최종 canonical JSON과 다른 인스턴스 보존을 확인한다.
+- E147/M128: pause한 가상 시계에서 즉시 예약된 callback은 `runFor(0)`으로 실행한다. 초기 callback과 다음 만료 경계를 구분하며, 임의의 1ms를 더해 경계 기준을 이동하지 않는다. 최초 연결뿐 아니라 remount도 같은 규칙을 적용한다.
+- 이번 실행 시작/종료에 E139–E144/M127–M129의 빌드 선행·공식 browser smoke·동일 Python·Undo/저장/독립 DOM·늦은 응답 차단을 점검했다. 다음 공통 편집기 이관에서도 같은 게이트를 적용한다.
+
+## M132 — 노트 클립보드의 실제 선택과 폰트 기준 환경 고정
+
+- E149/M127/M130: `End`는 논리 노트 끝을 뜻하지 않는다. 노트 TextNode 끝의 Range와 실제 선택의 note ID를 검사하고, 본문 paste 목적지는 노트 자손을 제외한 직접 자식 TextNode로 선택한다. DOM 개수와 분리해 controlled JSON의 linebreak·rich payload·copy/cut identity·중첩 거절/형제 불변성을 검사한다.
+- E150/M055/M057: CJK subset 메트릭과 혼합 텍스트의 라틴 공백 fallback을 구분한다. 실패에 실제 CDP font/폭을 확보하고 기준값을 덮어쓰지 않는다. Linux DejaVu 참조 환경은 해당 browser process의 FONTCONFIG_FILE로 고정하고 명시적 사용자 환경은 존중한다. 다른 OS 및 한글 시스템 fallback 수락을 이 성공으로 대체하지 않는다.
+- 실행 시작/종료에 E139–E148/M127–M131을 점검했다. 빌드 선행·공식 shell smoke·같은 Python 환경·실제 Undo/DOM·가상시계 경계를 유지했고, E148의 버튼/키보드·독립 콜백·cleanup은 실제 브라우저에서 수락했다. 다음 공통 편집기 이관에도 적용한다.
+
+## M133 — 클릭 중 timeout의 최초 증거와 동일 소스 단독 재실행 구분
+
+E151: visible/enabled/stable 확인 후 실제 click 단계에서 timeout이 나면 전수 실행의 첫 로그·소스·제한을 보존한다. 나머지 결과를 먼저 회수하고 동일 코드/시간 제한으로 한 번 단독 재실행해 재현성을 구분한다. 단독 성공만으로 원인을 환경 탓으로 확정하거나 오류 자체를 해결 처리하지 않는다. 재발 시 click trace/브라우저 이벤트·선택/페이지 오류와 실행 자원을 함께 확보해 원인을 좁힌다. 이번 실행에서 E139–E150/M127–M132의 빌드 선행·공식 shell·같은 Python·실제 selection/Undo·타이머·폰트 참조 조건을 재점검했다.
+
+## M134 — YouTube 입력 URL 변환과 편집기 재생 검증
+
+E152: `TufteBlockMenu.tsx`에서 승인된 YouTube 호스트의 영상 ID를 확인한 뒤 저장용 임베드 URL로 변환한다. 문서의 URL 검증 규칙을 유지한다. `packages/lexical/src/EmbedNode.ts`에서 편집기와 HTML 내보내기의 iframe 생성 코드를 공유한다. 브라우저에서 삽입 버튼의 상태, 생성된 URL, 재생 시간 진행을 확인한다. 서버가 이전 모듈을 반환하면 새 서버에서 수정된 필드와 DOM을 확인한다.
+
+## M135 — 편집기의 자동 변환을 포함해 실제 발행 경로 검증
+
+E153: Playground 확장이나 노드 변환을 변경할 때 고정 Tufte 예제를 열고 실제 툴바로 내용을 추가한 뒤 정본 JSON 및 순수 HTML 렌더러로 왕복한다. 편집기의 편의 기능이 발행 불가 노드나 속성을 자동으로 만들지 않는지 확인한다. 명시적 사용자 데이터는 JSON에 보존하고, 발행에서 지원하지 않는 경우 위치가 있는 진단으로 차단한다. `playground/test-document-roundtrip.mjs`에서 실행한다.
+
+## M136 — 실제 블록 조작 경로와 메뉴 지원 범위 함께 검증
+
+E154: 메뉴는 결과가 없는 상태에서도 Escape로 닫고 포커스를 복귀시킨다. 드래그 표시선과 DOM 이동은 동일한 좌표계와 선후 판정을 공유한다. 실제 포인터 드래그, 키보드 메뉴 탐색 및 취소, 클릭한 블록과 이전 커서의 분리, 허용·거부 드롭의 이력을 `playground/test-block-operations.mjs`로 확인한다. 고정 Tufte CSS 예제와 현재 발행 계약에 따라 메뉴 항목을 관리한다.
+
+## M137 — 인라인 자식 노드의 클릭 선택과 속성 편집 경계 확인
+
+E155: 속성 편집 메뉴에서 텍스트 범위 선택과 단일 장식 노드 클릭 선택을 각각 확인한다. 클릭한 노드의 편집 범위를 부모 구조에서 찾은 다음, 기존 명령이 요구하는 선택 계약으로 연결한다. 실제 이미지 클릭과 속성 변경 후 저장·발행 결과를 브라우저 회귀에 포함한다.
+
+## M138 — 노트 메뉴와 명령의 삽입 위치 공유
+
+E156: 툴바와 우클릭, 명령이 같은 부모·캐럿 검사를 사용한다. 노트 중첩과 링크 내부 등 금지 조건 및 quote의 마지막 출처 조건을 유지한다. 서로 다른 메뉴 경로로 사이드노트·마진노트를 삽입한 뒤 실제 발행 HTML의 인접 관계와 ID, 마지막 출처를 검증한다.
+
+## M139 — 전체 폭 그림의 캡션과 노트를 포함한 경계 검사
+
+E157: 본문 폭↔전체 폭을 실제 메뉴로 전환하고 캡션과 마진노트를 포함해 발행한다. 공식 CSS의 760px 경계 양쪽에서 그림 너비, 출판 페이지의 가로 넘침, 다음 전체 폭 블록과 앞 노트의 배치를 검사한다. 해당 회귀는 `playground/test-layout-roundtrip.mjs`에 포함한다.
+
+## M140 — 표 외곽과 셀 치수·스크롤을 따로 검증
+
+E158·E161: 열·행·셀 치수를 UI에서 바꾸고 열 개수가 불일치하는 입력을 거부하는지 확인한다. 발행된 헤더·셀·치수를 DOM에서 대조하고 편집기와 발행 모두에서 가로 스크롤이 표 안에 있는지 검사한다. 포커스·입력 방식별 스크롤 검증을 구분하며, 방향키와 스크린리더는 실제 환경에서 수락한다. `playground/test-layout-roundtrip.mjs`를 사용한다.
+
+## M141 — 코드 변환 전후의 언어·강조·공백 검증
+
+E159: 기존 강조 토큰을 포함한 문서를 열고 편집 및 첫 발행 후에도 해당 토큰·언어가 유지되는지 확인한다. 같은 JSON을 재열어 발행 결과를 대조한다. 인라인 코드, 탭·줄바꿈·들여쓰기, 긴 줄 스크롤도 실제 편집기를 거치며 새 하이라이터를 도입할 때 동일 회귀를 실행한다.
+
+## M142 — 래퍼 종류와 뷰포트별 실제 iframe 비율 검증
+
+E160: figure 16:9와 div 4:3을 CSS가 로드된 발행 페이지 및 편집기에서 각각 측정한다. 허용 공급자의 URL·제목과 거부된 호스트, 재열린 비디오의 속성 편집도 확인한다. 자동화에서는 공급자 응답을 대체해 배치를 격리하고 실제 재생 검증은 따로 기록한다.
+
+## M143 — ImageQuilt와 관리 자산을 모두 포함한 그림 편집 회귀
+
+E162: 삽입·기존 그림 속성·우클릭·폭 전환을 실제 Playground 메뉴로 실행한다. 일반 그림은 잘못된 치수 입력을 막고, 관리 자산은 URL·치수를 보호하며 대체 텍스트를 편집한다. JSON과 발행 HTML에서 캡션·치수를 함께 확인한다. `playground/test-responsive-publication.mjs` 참조.
+
+## M144 — 공식 분기점과 장문 넘침을 함께 확인
+
+E163: 375·759·760·761·1440px에 긴 목록, 그림, 표와 두 노트 종류를 배치한다. 편집·발행의 문서 스크롤 폭 및 노트의 본문·여백 위치, 모바일 터치와 키보드 토글을 확인한다. 장문 줄바꿈 변경 후 코드·표의 내부 스크롤도 재검증한다.
+
+## M145 — 테마와 웹 폰트 실패를 조합한 검사
+
+E164: 브라우저에서 밝은/어두운 모드를 비교하고 웹 폰트 요청을 차단한다. 실제 차단 여부, 한글 serif/sans 후보 순서 및 배경색·폭을 판정한다. 실제 기기별 글리프와 보조기술 확인은 별도로 기록한다.
+
+## M146 — 반복 글의 ID와 미리보기·발행 링크를 각각 검사
+
+E165: 동일한 문서/제목/노트 ID가 든 글을 반복 추가한다. 합본 렌더의 ID 유일성 및 링크의 같은 article 대상, label과 input 연결, 토글 상태와 카운터 격리, 긴 노트의 글 경계, 잘못된 추가 파일을 테스트한다. iframe 안에서는 링크를 직접 클릭하며 다운로드 HTML은 일반 fragment 주소를 확인한다.
+
+## M147 — 열린 팝업에서 편집기 포커스를 보존한 상태의 Escape 확인
+
+E166: 메뉴 항목뿐 아니라 편집기에 포커스가 남은 상태에서도 Escape가 닫기와 메뉴 버튼 포커스 복귀를 수행하는지 검사한다. 후속 블록 hover 및 aria-expanded를 함께 확인한다.
+
+## M148 — 깨끗한 브라우저에서 첫 저장을 별도 검사
+
+E167: 테스트가 Open Tufte Sample로 초기화하기 전에 기본 편집기 문서를 저장하고 발행한다. upstream 설정을 갱신할 때 개발 호스트의 기본 초기화와 사용자 지정 빈 문서 모드를 구분한다.
+
+## M149 — DOM 선택과 Lexical 선택의 반영 시점 분리
+
+E168: 합성 클립보드 입력은 DOM Range 지정 후 브라우저의 selectionchange 처리를 기다린다. 복사된 note ID와 붙여넣기 이후의 새 ID·이미지 속성을 확인하고 운영체제 클립보드 검증은 별도 표기한다.
+
+## M150 — 브라우저·실기기·보조기술의 실행 증거 분리
+
+E169. macOS 두벌식 검증은 잠금 해제된 로컬 콘솔, 키 전송 권한, 독립 Brave PID의 전경 상태 및 선택된 두벌식 소스를 먼저 확인한다. `pnpm test:macos-korean-ime`에서 조합 기록과 JSON·HTML 왕복을 함께 검사한다. 화면 잠금으로 차단되면 잠금이 해제된 뒤 재검증한다. [재현 방법](P6_VERIFICATION.ko.md#macos-한국어-ime-확인)
+
+E169: 엔진·브라우저 버전, 뷰포트와 터치 에뮬레이션, 물리 기기의 사용 여부를 기록한다. 접근성 트리와 실제 스크린리더 낭독을 나누고, 글꼴 스택 선언과 실제 glyph를 구분한다. 환경 때문에 재현할 수 없는 항목에는 세션 오류와 재검증 조건을 남긴다.
+
+## M151 — 실제 한글 서브셋과 라틴 글리프 검증
+
+E170: 소스의 고정 SHA-256과 빌드 도구 버전을 확인하고, 각 WOFF2의 cmap 및 원본 hmtx를 대조한다. OFL 원문과 이름 변경 이력을 폰트와 함께 패키징한다. 편집기·미리보기·발행에서 동일 자산을 사용하고, 혼합 문장과 로딩 차단 시의 한글 대체 및 ET Book 선택을 검사한다.
+
+## M152 — 폰트 로딩을 확인한 뒤 렌더 글리프 판정
+
+E171: 라틴 전용 fixture와 한글 혼합 fixture를 분리한다. 미리보기의 외부 CSS가 적용되어 FontFace가 등록된 뒤 브라우저 로딩 상태를 확인한다. Chromium의 실제 사용 글꼴 판정은 DOM 요소의 가시성과 구분한다.
+
+## M153 — 발행 페이지와 샌드박스 미리보기의 스타일 적용 확인
+
+E172: 발행 호스트에서는 상대 URL을 가진 외부 스타일시트를 사용한다. 미리보기는 동일한 소스의 규칙을 샌드박스 안에서 적용하고 자산 경로를 명시한다. iframe의 HTTP 상태와 실제 FontFace 등록·선택을 별도로 검사한다. `playground/test-korean-fonts.mjs`의 정상 로딩 및 차단 시나리오에 두 경로를 포함한다.
+
+## M154 — 스크립트 유무를 나눠 표의 키보드 이동을 검증
+
+E173: 기본 article에서 Tab으로 첫 행의 각 열에 접근하고, 호스트 보조 스크립트를 적용하면 포커스된 스크롤 영역에서 ArrowLeft·ArrowRight로 이동하는지 확인한다. 표와 헤더 의미, 문서 전체의 가로 스크롤 위치를 같이 확인한다.
+
+## M155 — 조합 중 명령 양보와 브라우저 기본 입력을 구분
+
+E174: 조합 Escape를 rich-text 기본 blur로 넘기지 않는다. OS 조합 취소는 허용한다. 동일한 노트에서 조합 Escape 뒤 포커스 유지와 일반 Escape 뒤 본문 복귀를 자동 검사한다. 실제 OS 입력기는 별도 검증으로 표시한다.
+
+## M156 — 자산 회귀의 캐럿·이력·발행 제한 전제를 고정
+
+E175: 브라우저 fixture는 OS별 Home/End 기본 동작 대신 원하는 DOM 위치에 캐럿을 놓고 선택 반영을 확인한다. 등록 전에 생성한 문서의 Undo를 검사할 때 초기 스냅샷을 이력에 넣는다. 발행 실패 회귀는 현재 프로파일에서 실제로 지원하지 않는 속성을 사용한다.
+
+## M157 — 외부 플레이어 로드와 실제 영상 재생을 분리
+
+E176: 라이브 플레이어의 HTTP 200과 표시만으로 통과 처리하지 않는다. 같은 샌드박스·referrer 정책을 사용한 페이지에서 재생 시각 증가를 확인한다. 실물 기기 및 운영 호스트가 없으면 브라우저 에뮬레이션과 로컬 공급자 fixture 결과를 그 범위로 기록한다.
+
+## M158 — 선택 대상의 소유 노드와 비동기 응답 교체 검증
+
+E177. 선택기의 브라우저 회귀에 대체 텍스트가 같은 두 그림을 두고 각 캡션, 대상 기본값, 교체한 그림만 변경된 JSON과 발행 HTML을 검사한다. 단위 테스트는 로딩 중 이미지가 다른 figure로 이동하면 교체를 거부하는지 검사한다. 운영 공급자 연동 때 동일한 테스트 시나리오를 실제 계정과 자산으로 다시 실행한다.
+
+반복 실행은 `pnpm review:regression E177`를 사용한다. 수정 전후 증거와 남은 조건은 E177를 참조한다.
+
+## M159 — 코드 전용 발행 경로의 서식 지원 범위 명시
+
+E178. `packages/render/src/profile.ts`에서 코드 자식의 비기본 서식을 거부한다. `packages/render/test/render.test.mjs`에서 진단 경로와 HTML 미생성, 입력 불변을 검사한다. `packages/document/test/document.test.mjs`는 필드 대조표를 등록 타입 전체와 비교한다. 코드 렌더링에서 지원하는 속성을 변경할 때 표와 회귀를 함께 갱신한다.
+
+반복 실행은 `pnpm review:regression E178`를 사용한다. 수정 전후 증거와 남은 조건은 E178를 참조한다.
+
+## M160 — 브라우저 단축키와 Node 패키지 위치
+
+E179. 브라우저 회귀의 복사·잘라내기·붙여넣기·실행 취소에는 ControlOrMeta를 사용한다. 노트·캡션·표 회귀에서 커서 시작/끝은 fixture DOM 범위로 지정하며, 그 뒤에는 실제 키 입력으로 편집 동작을 검증한다. 비슷한 이름의 버튼은 정확한 접근성 이름으로 찾고, 렌더 완료를 기다린 뒤 버튼 개수를 단언한다. Node 회귀에서는 `packages/lexical/package.json`을 기준으로 Lexical을 해석한다. 둘을 포함한 회귀를 실행한 뒤 변경 결과를 기록한다.
+
+## M161 — HTML 비교에서 같은 발행 스타일 범위 사용
+
+E180. `tests/server-browser.mjs`에서 편집기 HTML의 비교용 article에도 `tufte-article`을 붙인다. 실제 발행 HTML의 클래스가 빠지면 다섯 폭의 측정이 다시 실패한다. 다른 발행 스타일 범위가 추가될 때 비교 대상에도 해당 범위의 공식 진입점과 같은 구성을 적용한다.
+
+## M162 — 원본과 서브셋 글꼴의 렌더러 조건 일치
+
+E181. Linux 기본 실행은 기존 기준값을 유지한다. 다른 OS에서 원본을 제공한 실행은 SHA-256을 확인하고 같은 브라우저가 그린 원본과 서브셋을 비교한다. macOS에서 `FONT_SOURCE_DIR`에 고정 원본이 있는 폴더를 지정하며 `UPDATE_FONT_METRICS`는 켜지 않는다.
+
+## M163 — 메뉴가 렌더된 뒤 포커스가 이동하기 전 Escape 처리
+
+E182. `BlockContextMenu`에서 열려 있는 메뉴의 Escape는 편집기 캡처 단계 또는 메뉴 핸들러에서 처리한다. `tests/contextual-ui-browser.mjs`는 본문 우클릭 후 항목 포커스를 강제하지 않고 바로 Escape를 누르고 대상 문단으로 돌아오는지 확인한다. Home·End·Tab 등 메뉴 키의 검증은 실제 키를 유지한다.
+
+## M164 — 원본과 제품의 영상 비율 계약을 각각 검증
+
+E183. `tests/upstream-full-document-roundtrip-browser.mjs`에서 공식 규칙과 발행 규칙의 높이, 본문/모바일 너비 및 iframe의 래퍼 채움을 6개 폭에서 검사한다. 원본의 레거시 주소를 정본에 직접 입력하면 정확한 경로에 `UNSAFE_EMBED`가 반환되며 기존 편집기가 유지되고 HTML 생성을 차단한다.
+
+## M165 — 픽셀 기준 정규화를 문서화된 위치에 한정
+
+E184. `tests/upstream-full-document-visual-browser.mjs`의 서버에서 발행 글꼴 CSS를 제공한다. 기준 보정은 기존 DOM 비교가 허용한 `mn-demo` 제어부 공백 두 개와 이미 검증한 영상 높이·코드 예시에 한정한다. 원본 파일을 수정하거나 영상 밖의 픽셀을 가리지 않는다.
+
+## M166 — 노트 종류 변경 시 ID·자식·선택과 부모 계약 확인
+
+E185. `SET_TUFTE_NOTE_KIND_COMMAND`가 스키마상 허용된 부모에서만 노트를 교체하고 기존 자식을 옮긴다. 단위 시험에서 링크·강조·이미지·선택 범위 보존과 그림 노트 변환 거부를 검사한다. Playground 왕복은 실제 툴바·우클릭 메뉴, Undo/Redo, JSON 재열기와 발행된 노트의 종류·이미지 치수·접근 가능한 토글을 확인한다.
+
+## M167 — 그림 자산 교체 전 소유 노드와 원본 치수 검증
+
+E186. figure 키·이미지 키·스냅샷과 현재 문서의 자산을 확인한 뒤 하나의 이력으로 교체한다. ImageQuilt 원본 치수는 로컬 자산의 너비·높이를 사용한다. 누락·삭제·오래된 대상을 거부하고 정상 교체에서는 나머지 figure 구조를 보존한다. `pnpm review:regression E186`과 브라우저의 `playground/test-responsive-publication.mjs`로 검증한다.
+
+## M168 — 캡션을 편집·정본·발행 의미 구조에서 함께 검증
+
+E187. Playground overlay를 바꾼 검증에서는 실행기로 캐시에 반영된 진입점을 확인한 뒤 브라우저를 사용한다. 표 레이아웃의 선택 캡션을 같은 표의 치수 편집 화면에서 변경한다. 정본과 Lexical에서 보존하고, 발행 시 이스케이프된 native caption과 스크롤 영역의 이름으로 사용한다. `pnpm review:regression E187`과 `playground/test-layout-roundtrip.mjs`에서 잘못된 캡션, 재열기, 접근 가능한 이름과 좁은 화면 스크롤을 검사한다.
+
+## M169 — Playground 변경의 진입점 타입 검사
+
+E188. `pnpm typecheck:playground`가 현재 overlay를 캐시에 반영하고 Vite에서 쓰는 진입점과 타입 선언을 검사한다. 워크스페이스 타입 검사에 포함되지 않는 Playground 변경에서 이 명령을 함께 실행한다. `pnpm review:regression E188`로 같은 검사를 반복할 수 있다.
+
+## M170 — HTML 변환 시 허용 구조·원본 범위·출판 정책을 같은 경로에서 검증
+
+E189. `packages/document/src/htmlMediaFragment.ts`는 인식한 구조와 실제 입력 범위를 대조하고, 위치 진단이나 오류가 있으면 부분 결과 없이 거부한다. 외부 조각을 DOM에 붙이지 않으며, JSON·편집기·발행이 영상 URL 검사와 iframe 정책을 공유한다. `pnpm review:regression E189` 및 `playground/test-html-media-import.mjs`로 순수 변환과 제품 진입점을 각각 검증한다.
+
+## M171 — HTML 구조는 DOM에서 비교하고 문서 무변경 증거를 독립적으로 확인
+
+E190. 입력과 발행의 중요 속성, 노드, 코드 문자열은 DOM으로 비교한다. 거부마다 편집 DOM을 대조하고 거부 시퀀스 전후의 JSON·발행 HTML은 완전 일치를 요구한다. 다운로드 대기가 실패하면 당시 편집기 상태 메시지를 같이 기록한다. Playground 서버를 가동한 뒤 `pnpm review:regression E190`으로 반복한다.
+
+## M172 — 코드 속성과 토큰의 의미를 두 HTML 경계에서 비교
+
+E191. 같은 정본 문서의 순수 발행과 실제 Lexical 보조 HTML을 DOM으로 파싱해 언어·토큰·서식·공백을 대조한다. `pnpm review:regression E191`에서 최초 누락을 검출했던 검사를 재실행한다. 미리보기와 합본 발행은 `pnpm test:p23e`로 확인하고 샌드박스용 fragment 주소만 정규화한다.
+
+## M173 — 고정 원본의 HTML 문법과 파서 보정 탐지 회귀
+
+E192. 원본 위치 범위를 점검하고, 규격상 생략 가능한 문단 종료와 명시적 문서 끝 공백만 허용한다. 고정 공식 예제의 활성 레거시 영상에 정확한 위치를 반환하고 안전 입력은 원본 전체를 보존하는지 검사한다. 거부 fixture는 파서가 이동한 표 텍스트, 삽입한 tbody, 끊어진 노트 등을 포함한다. `pnpm review:regression E192`.
+
+## M174 — 반응형 표 fixture의 실제 overflow 조건 확인
+
+E193. 요구하는 모든 폭에서 열 합계가 스크롤 영역보다 큰 fixture를 사용하고 `scrollWidth`와 `clientWidth`를 비교한다. 문서 자체는 뷰포트 너비를 넘지 않아야 하며 표의 접근 가능한 이름과 헤더도 유지돼야 한다. `pnpm review:regression E193`.
+
+## M175 — Lexical transform 이후에 유지될 목록만 가져오기
+
+E194. 순번 점프와 인접한 같은 종류 목록은 소스 위치와 함께 거부한다. 지원되는 목록 start는 JSON과 HTML에서 회귀 검사한다. 제품 회귀는 거부 상태 메시지·편집 DOM·저장 JSON·Undo/Redo를 독립적으로 확인한다. `pnpm review:regression E194`.
+
+## M176 — 변환 서브패스의 선언·소비와 등록 ID 동시 검증
+
+E195. 일반 빌드와 Playground 타입 검사에서 변환 코드를 검사하고, 실제 tarball 소비 테스트에서 HTML 변환 서브패스의 런타임·TypeScript 선언을 불러온다. E/M 기록을 작성한 뒤 해당 사례를 등록하고 `pnpm check:regression-review`를 실행한다. `pnpm review:regression E195`.
+
+## M177 — 저장 마이그레이션 전 깊이·descriptor 검증
+
+E196 및 E036. 형식 검사와 마이그레이션의 공통 입력 검사에서 제한을 적용하고 예외를 진단으로 돌려준다. 깊은 객체, 배열 접근자 미호출, 지원되지 않는 노드 버전과 원본 보존을 단위 테스트로 확인한다. 버전이 잘못된 SQLite 백업을 복원할 때 저장된 리비전과 파일 바이트가 유지되는지도 다시 검사한다. `pnpm review:regression E196`.
+
+## M178 — 저장 envelope와 편집 본문 사이의 실제 왕복 검사
+
+E197. v1 구형 노트와 v2 format 1을 파일 선택기로 열고 저장 JSON·발행 HTML·합본 미리보기를 비교한다. schemaVersion, editorFormat.formatVersion, Lexical 노드 version을 각각 바꾼 입력의 위치 진단과 문서·Undo/Redo·원본 파일 보존을 검사한다. `pnpm review:regression E197`.
+
+## M179 — JSON 파일을 바이트부터 검증
+
+E198. 편집기와 합본 미리보기가 같은 엄격한 UTF-8 디코더를 사용한다. 백업에는 제한된 바이트 읽기를 사용한다. 문법상 정상일 수 있는 바이트 손상, 실제 잘린 JSON, 읽기·파싱 한도, 거부 뒤 원본 바이트와 기존 미리보기를 검사한다. `pnpm review:regression E198`.
+
+## M180 — 새 파일 선택 시작 시 기존 읽기를 무효화
+
+E199. 선택 창이 열리는 시점에 이전 요청을 무효화한다. 보류된 오래된 읽기를 새 선택 취소 뒤에 완료시키고 DOM·JSON·발행·Undo/Redo를 검사한다. `pnpm review:regression E199`.
+
+## M181 — 백업 닫기 실패에도 임시 파일 정리 경로를 실행
+
+E200. 이 호출이 생성한 임시 파일만 정리한다. 닫기 오류에 더해 임시 쓰기·동기화·교체 실패 각각에서 이전 파일의 바이트와 남은 파일 목록을 독립적으로 비교한다. `pnpm review:regression E200`.
+
+## M182 — 백업 읽기와 쓰기에 같은 바이트 한도 적용
+
+E201. 쓰기 전 인코딩된 UTF-8 크기를 확인한다. 기존 파일 크기를 한도로 놓고 초과 쓰기가 실패한 뒤 기존 파일을 다시 읽어 복원 가능성을 검사한다. `pnpm review:regression E201`.
+
+## M183 — 개발 서버가 읽는 공용 산출물의 재빌드를 브라우저 회귀와 분리
+
+E202. 브라우저 검사가 끝나면 다음 `pnpm build` 포함 검사 또는 overlay 갱신을 실행한다. 공용 산출물을 사용하는 검사라면 하나의 실패 전파 명령으로 순서를 유지한다. 브라우저에서 뜻밖의 재탐색이 관찰되면 다른 빌드의 실행 시간과 최초 오류를 함께 기록한다. 같은 조건에서 `pnpm test:browser`를 단독으로 다시 실행한다.
+
+## M184 — 영문 명령 이름·아이콘·단축키와 실제 편집 동작 검사
+
+E203. 툴바와 + 삽입·우클릭의 공통 동작은 하나의 action 정의를 사용하고, 메뉴별 대상과 가용성은 각 진입점의 정책을 따른다. 버튼 접근성 이름은 영문 동작 이름으로 유지하고 키 안내를 `aria-keyshortcuts`에 제공한다. macOS·Windows·Linux 플랫폼 값에서 키 입력과 Undo/Redo 및 브라우저 예약 키 미처리를 검사한다. `pnpm review:regression E203`.
+
+## M185 — Lexical 설정 분기의 정리 함수 계약을 Playground 타입 검사로 검증
+
+E204. overlay 경로의 확장 설정을 바꿀 때 `pnpm typecheck:playground`를 먼저 실행한다. 설정에 맞게 등록한 단축키 listener의 정리 함수를 반환하도록 타입과 실제 실행을 함께 검증한다. `pnpm review:regression E204`.
+
+## M186 — DOM에서 준비한 선택과 서식 결과를 각각 확인
+
+E205. 테스트의 DOM 선택을 프레임에 반영한 뒤 범위 길이와 실제 키 입력 결과를 확인한다. 테스트가 실패하면 플랫폼 값을 증거에 포함한다. 타임아웃 상한과 실제 서식 단언은 유지한다. E203의 WebKit·Brave 회귀에서 같은 경로를 확인한다.
+
+## M187 — 메뉴가 열린 상태의 아이콘과 단축키 표기 검증
+
+E206. 메뉴 버튼과 우클릭 그룹의 아이콘, 각 플랫폼의 실제 사용 키와 메뉴 줄의 키 표기 및 접근성 속성을 함께 확인한다. macOS의 Command와 Windows의 Ctrl 및 Redo 대체 키를 구분하고, 실제 편집·Undo/Redo 결과와 375px 메뉴 영역 안의 키 표시를 검사한다. `pnpm review:regression E206`.
+
+## M188 — 지원하는 텍스트 범위에서만 Tufte 선택 명령 제공
+
+E207. 선택 위치와 현재 편집 가능 상태를 명령 직전에도 확인한다. 비어 있거나 접힌 범위, 노트 내부·코드 블록·조합 중 상태, 제목의 제한을 검증한다. 역방향으로 선택해도 본문을 보존하고 읽기 순서의 끝에 노트를 붙이며 Undo/Redo와 저장·재열기·발행을 회귀 검사한다. `pnpm review:regression E207`.
+
+## M189 — 플로팅 툴바의 포커스 이동·Escape와 기본 편집기 이벤트 검증
+
+E208. 툴바 DOM ref를 안정화하고 포커스 이동은 도착한 대상을 검사한다. 툴바가 열린 편집기에서 Escape를 소비해 Lexical의 기본 blur로 이어지지 않도록 한다. 브라우저 키보드 진입·방향키·Enter·Escape를 실제 키 입력으로 검사한다. E207 등록 회귀를 사용한다.
+
+## M190 — 합성 조합과 실제 편집·발행 시나리오의 상태 간섭 방지
+
+E209. 툴바가 열린 상태에서 합성 조합 시작을 보내 숨김을 검증한다. 다른 편집 동작의 정상 상태는 그 전에 비교하며, 실제 운영체제 조합 종료 재현은 해당 환경에서 확인한다. E207 등록 회귀를 사용한다.
+
+## M191 — 블록 변환 전에 앵커·문단 서식의 보존 가능 여부 확인
+
+E210. 블록 교체 명령과 메뉴 노출이 같은 보존 판정을 사용한다. 적용 가능한 h2/h3 변환은 기존 앵커를 유지한다. 실행 경로와 우클릭 항목 노출을 각각 검사한다.
+
+## M192 — 포인터와 키보드에서 같은 컨텍스트 메뉴 대상 확인
+
+E211. Shift+F10과 Context Menu 키는 현재 선택의 끝점에서 허용 항목을 계산한다. 마우스는 클릭 대상을 사용한다. 메뉴 열기·Escape·복귀를 실제 키보드 입력에서 검증한다.
+
+## M193 — Playground 확장 타입 검사 이후 사용자 입력 검증
+
+E212. Playground의 실제 진입점에 대해 `pnpm typecheck:playground`를 먼저 실행한다. 옵션 렌더링, 드래그 정책과 업로드 요청 수명주기는 새 편집기 상태 및 기존 경로에서 검사한다.
+
+## M194 — 터치 대상과 현재 편집기의 소속 확인
+
+E213. 터치 포인터가 가리킨 블록은 이벤트 이후에도 같은 편집기 루트 안에 있는지 확인한다. 키보드가 선택한 블록도 다시 메뉴를 열 수 있어야 한다. 자동화는 `hasTouch`의 본문 탭과 메뉴 순서를 따라 이동·복제·삽입 및 접근성 알림을 확인한다.
+
+## M195 — 실패한 초안 저장에서 마지막 정상 복구본 보존
+
+E214. 복구본은 검증 완료 후 세션별 키 한 곳에 원자적으로 쓴다. 실패한 쓰기, 다른 탭의 초안, 공개 HTML은 기존 복구본을 덮어쓰거나 삭제할 수 없다. 저장 한도를 강제로 실패시켜 재로딩과 복원 결과를 검사한다.
+
+## M196 — 업로드 취소·재시도와 불변 URL 별도 검증
+
+E215. 전송 시도는 AbortController로 구분하고 만료된 응답을 무시한다. 클라이언트와 저장소가 MIME·매직바이트·크기를 검사한다. 실제 저장소 재시도·중복 제거·원본 바이트와 출판 HTML의 URL을 검사하며, DOM 검증은 대상 figure의 이미지로 범위를 좁힌다.
+
+## M197 — 컨텍스트 메뉴에서 전체 선택 범위 검사
+
+E216. 클릭 지점을 바탕으로 단일 블록을 정하기 전에 원래 Lexical selection을 검사한다. 둘 이상의 블록을 선택하면 단일 블록 조작을 제공하지 않고 이유를 알린다. WebKit에서 DOM 범위를 두 문단에 만들고 Shift+F10의 옵션과 원문을 함께 검증한다.
+
+## M198 — 텍스트 형태와 분리된 노트 터치 회귀
+
+E217. 역할·형식에 따라 달라지는 span/em/strong 대신 노트 안의 실제 Lexical 텍스트 표식으로 탭한다. 편집에서는 노트가 즉시 보이고 발행된 375px 글에서는 독자용 토글로 열린다는 점을 같은 문서에서 검사한다.
+
+## M199 — 테스트가 검사하는 Playground overlay 버전 일치
+
+E218. 제품 코드와 회귀를 함께 변경하면 브라우저를 띄우기 전에 `pnpm typecheck:playground`로 현재 overlay를 서버 작업 경로에 적용한다. 해당 회귀가 진행 중인 동안 다음 버전의 테스트 파일이나 서버가 읽는 overlay를 변경하지 않는다. 두 브라우저 모두 변경 경로와 원문 비교, 취소 및 복원 확인을 실행한다. M183의 순차 검증 원칙을 적용한다.
+
+## M200 — 현재 표시되는 노트와 포커스 가능한 제어 구분
+
+E219. 접힌 노트가 있는 폭에만 체크박스의 포커스를 허용한다. 실행 환경의 JavaScript를 끄고 넓은 폭의 숨은 체크박스, 좁은 폭의 라벨·Space와 포커스 표시, 스타일이 없는 문서의 노트 가시성을 검사한다. 삽입 모드는 뷰포트만 고정하고 컨테이너 너비를 바꿔 검사한다.
+
+## M201 — 빈 초기 편집 상태와 사용자 수정 구분
+
+E220. 빈 초기 루트와 기본 빈 문단은 저장할 초안이 없어야 한다. 첫 JSON 열기를 이전 초안 보존과 같은 검증에서 확인하고, 실제 폰트 로딩과 차단 경로를 모두 검사한다.
+
+## M202 — 검증에 실제 사용한 브라우저 실행 환경 기록
+
+E221. 실행 파일이 없는 브라우저 검사는 통과로 기록할 수 없다. 화면 폭과 동일한 fixture·기대값을 유지한 채 설치가 확인된 호환 엔진으로 실행하고, 원래 실패와 실제 사용한 실행 환경을 명시한다.
+
+## M203 — 테마 서체 이름과 실제 글꼴 파일 함께 검사
+
+E222. 편집기와 발행에서 공유하는 고정 WOFF 소스로 두 진입점의 기존 서체 이름을 각각 생성한다. 조합된 CSS 서체 순서, 실제 라틴·한글 글리프와 로딩 차단 시 대체 동작을 브라우저에서 확인한다. 패키지에는 편집 CSS가 참조하는 등록 CSS도 포함한다.
+
+## M204 — 런타임 테마 자산과 번들 입력 구분
+
+E223. Node 호스트가 제공하는 테마 URL은 관리자 페이지의 스타일시트 링크로 로드한다. Vite 빌드가 실패하면 종속 브라우저 테스트를 중단하고, 변경 뒤 실제 로컬 서버에서 CSS와 편집기 로딩을 검사한다.
+
+## M205 — 생성 JSON부터 실제 Lexical 편집기로 검증
+
+E224. 문서 스키마 검증과 Lexical의 손실 없는 재편집 조건을 함께 검사한다. 새 초안·Figure 생성에 정본 기본 필드를 포함하고 실제 관리 화면에서 생성·본문 입력·이미지 첨부·저장·다시 열기까지 검증한다.
+
+## M206 — 동적 복구 선택 입력의 접근성 이름과 복구 범위 확인
+
+E225. 복구본의 내용과 별개로 선택 입력의 접근성 이름을 고정한다. 복구 테스트는 목록 위치 대신 해당 리비전을 찾아 편집 버퍼가 교체되고 저장 초안·공개본은 같은 상태에 있는지 함께 확인한다.
+
+
+## M207 — 편집기 입력 이름과 실제 키보드 스크롤 접근을 함께 검사
+
+E226. 좁은 화면에서 편집기와 펼친 메뉴를 스캔한다. 닫힌 노트를 Tab으로 찾아 Space로 열고 포커스 표시와 내용을 확인한다. 편집용 줄바꿈 스타일을 발행에 적용하지 않고 발행 HTML·JSON 재열기를 따로 검사한다. axe 수동 확인 분류도 기록한다.
+
+## M208 — 시각 fixture의 인코딩과 캡처 시작 위치를 고정
+
+E227. 다국어 fixture는 응답과 HTML에 UTF-8을 지정한다. 스타일 비교 전에 원래 제목이 브라우저 DOM에 보존됐는지 검사한다. 같은 스크롤 출발점에서 편집·발행 화면을 각 폭과 테마에서 캡처한다.
+
+## M209 — 양쪽 테마에서 메뉴와 인라인 코드 대비 검사
+
+E228. `pnpm test:p6-accessibility`는 밝은·어두운 편집기 및 메뉴를 각각 열어 axe로 스캔한다. axe가 수동 확인으로 분류한 인라인 코드의 실제 글자색과 배경색을 읽고 두 테마에서 4.5:1 이상인지 별도 검사한다.
+
+## M210 — 오류 표시기 입력을 정규화하고 페이지 예외의 스택을 수집
+
+E229. `pnpm test:tufte-actions`의 문서 왕복에서 실제 예외 객체가 없는 ResizeObserver 알림을 재현한다. 오류 표시기 생성과 페이지 예외가 없는지 확인한다. 페이지에서 발생한 예외는 원인 추적에 필요한 스택을 결과에 포함한다.
+
+## M211 — React 렌더의 메뉴 상태를 커밋된 Lexical 스냅숏에서 읽기
+
+E230. 도구 모음의 렌더는 `editor.read('latest', …)`로 상태를 읽는다. `pnpm test:tufte-actions`의 문서 왕복에서 컴포넌트 렌더 중 상태 갱신 경고를 검사한다.
+
+## M212 — Playground의 초기 본문 포커스에서 메뉴까지 실제 Tab으로 이동
+
+E231. `pnpm test:p6-accessibility`는 초기 편집 화면에서 실제 Tab 입력으로 **Document Elements**에 도달하는지 검증한다. 영문 메뉴 3개 각각 Enter·방향키·Escape의 탐색과 시작 버튼 복귀를 검사한다. 구조화 목록의 Tab·Shift+Tab과 정본 보존은 `pnpm test:tab-focus`로 재검증한다.
+
+## M213 — 어두운 툴바 아이콘의 대비와 중복 반전 검사
+
+E232. `pnpm test:p6-accessibility`는 두 테마에서 메뉴 버튼 화살표의 CSS 색 대비 3:1 이상과 추가 필터가 없는 상태를 확인한다. 선택적으로 포커스된 메뉴와 열린 발행 노트를 캡처해 키보드 표시를 육안 확인한다.
+
+## M214 — 좁은 메뉴에서 제목 견본의 줄 높이를 글자 크기와 함께 검사
+
+E233. `pnpm test:p6-accessibility`는 375px의 두 테마에서 메뉴의 부제목·섹션 제목·하위 제목 견본이 줄바꿈에 필요한 높이를 확보하는지 검사한다.
+
+## M215 — 출시 후보는 새 workspace에서 공통 설정과 함께 빌드
+
+E234. 임시 복사 목록에 루트 TypeScript 공통 설정을 넣고 `pnpm release:dry-run`으로 고정 lockfile 설치, Changesets 후보 산출, tarball 소비를 순차 실행한다. tarball 안의 버전 및 내부 의존성 범위가 실제 후보 버전과 동일한지 검사한다. 검증 래퍼에서 `status`처럼 셸 예약 이름을 사용하지 않는다.
+
+## M216 — 비대화형 출시 로그에 터미널 크기 제공
+
+E235. 리허설 프로그램은 터미널 크기 환경값이 없는 경우 기본 열과 행을 공급한다. macOS arm64에서 출력을 파일로 리디렉션한 채 후보 산출·패키지 검사로 확인한다.
+
+## M217 — 쇼케이스 이미지의 원본과 선언 치수 비교
+
+E236. 쇼케이스 표본을 바꾸면 이미지 로딩 뒤 두 ImageQuilt의 `naturalWidth`·`naturalHeight`를 HTML의 `width`·`height`와 비교한다. [쇼케이스 절차](SHOWCASE.ko.md)
+
+## M218 — Docker clean build에서 테마 입력과 빌드 도구를 검증
+
+E237. 테마 입력과 Vite 플러그인 변경 시 Docker 복사 목록과 허용 목록을 함께 검사한다. `docker compose build --no-cache`에서 고정 자산 검증과 관리자 번들 빌드를 실행한다.
+
+## M219 — 읽기 전용 서비스의 파일 secret과 비루트 읽기 확인
+
+E238. Compose secret은 보호된 디렉터리의 파일을 사용한다. `pnpm test:docker-blog`에서 UID 1000 읽기, 런타임 환경에 토큰 원문 부재, 관리 로그인, 볼륨 유지와 복원을 확인한다.
+
+## M220 — 브라우저 빌드 의존성을 제외한 런타임 이미지 스캔
+
+E239. Trivy 데이터베이스가 갱신되면 같은 소스에서 먼저 기준 이미지를 스캔한다. 수정 가능 항목은 `apt-cache policy`와 `apt-get -s`로 대상 버전을 확인하고 최종 이미지에서 `dpkg-query`와 같은 DB 재검사로 검증한다. OS 패키지별 발생 수와 고유 CVE 수를 각각 기록한다. M222 참조.
+
+E239. 전이 의존성 변경 뒤 `pnpm audit --json`에서 새로 선택된 버전의 권고도 확인한다. 버전 예외는 `pnpm-workspace.yaml`의 직접 부모 및 버전 범위에 한정한다. 상위 패키지 변경 때 예외 제거 가능성을 검토하고 `packages/lexical/test/server-comparison.test.mjs`의 headless 동작과 HTML conformance 검증을 함께 실행한다.
+
+E239. 작업 트리에서도 `pnpm audit --json`의 영향 경로를 확인한다. 두 예제와 문서 파서 변경 시 frozen 설치와 `pnpm check`를 먼저 통과한 뒤 Brave의 관리 화면·공용 편집기, `node tests/p6-html-conformance.mjs` 및 `node scripts/pack-and-check.mjs`를 순차 실행한다. 완료 시 같은 감사의 잔여 패키지를 기록한다.
+
+E239. `--filter-prod`와 별도 의존성 단계로 서버용 패키지만 가져온다. 이미지의 취약점과 secret을 Trivy로 검사하며, OS 잔여 항목의 수정 버전과 재점검 조건을 기록한다.
+
+## M221 — 런타임의 서버 진입점을 빌드 중 실제로 import
+
+E240. Dockerfile의 비루트 Node 검사가 최종 파일셋에서 서버 진입점을 import한다. Compose 회귀의 실패 로그는 테스트 프로젝트 정리 전에 수집한다.
+
+## M222 — 서명 저장소와 고정 보안 패키지 버전 확인
+
+E241. APT 인덱스 오류를 실패로 전파하고 고정된 보안 수정 버전의 설치 여부를 최종 이미지에서 검사한다. 저장소나 digest 변경 뒤 이미지 재빌드·Trivy·Compose 회귀를 같은 순서로 확인한다.
+
+## M223 — 운영 백업 경로와 격리된 복원 출처를 문서에서 확인
+
+E242. [백업·복원 예제](DOCKER.ko.md#백업복원과-업데이트)의 출력 디렉터리와 파일 권한, 실패 뒤 재기동, 복원 프로젝트의 포트와 출처 쌍을 검토한다. Bash·zsh 구문과 대체 CLI 동작을 확인했고 실제 볼륨 복원 결과는 `pnpm test:docker-blog`의 P8 증거와 구분한다.

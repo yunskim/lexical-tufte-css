@@ -39,6 +39,8 @@ export type PublicationCommitResult={
  * Merely checking a generation before a non-atomic write is insufficient.
  */
 export interface PublicationStore{
+ /** Hosts with an atomic rename can validate previously reserved slugs. */
+ allowsSlugTransition?(postId:string,previous:string,current:string):Promise<boolean>;
  readDraft(postId:string):Promise<Result<PostRecordV2>>;
  readState(postId:string):Promise<Result<PublicationState>>;
  readSnapshot(snapshotId:string):Promise<Result<PublishedSnapshot>>;

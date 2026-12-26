@@ -6,7 +6,7 @@ import {
 } from '../packages/document/dist/index.js';
 import {renderArticle} from '../packages/render/dist/index.js';
 import {
- createHeadlessEditor,TUFTE_NODES,
+ createHeadlessEditor,TUFTE_NODES,exportCanonicalEditorState,
  loadMigratedDocumentIntoEditor,exportEditorToDocumentV2
 } from '../packages/lexical/dist/index.js';
 import {reconstructPinnedArticle} from './helpers/pinned-upstream-article.mjs';
@@ -74,12 +74,13 @@ try{
  const initialEditor=makeEditor();
  const loaded=loadMigratedDocumentIntoEditor(initialEditor,input);
  assert.equal(loaded.ok,true,JSON.stringify(loaded.diagnostics));
- assert.deepEqual(initialEditor.getEditorState().toJSON(),input.lexicalState,
+ assert.deepEqual(exportCanonicalEditorState(initialEditor.getEditorState()),input.lexicalState,
   'Lexical must not normalize away any pinned demo node');
  const saved=exportEditorToDocumentV2(initialEditor,loaded.value);
  assert.equal(saved.ok,true,JSON.stringify(saved.diagnostics));
  assert.deepEqual(saved.value,migrated.document);
  const onDisk=JSON.parse(JSON.stringify(saved.value));
+ const onDiskSnapshot=JSON.stringify(onDisk);
  assert.deepEqual(onDisk,migrated.document,'Simulated JSON persistence must preserve v2 envelope');
  const reopened=makeEditor();
  const reopenedResult=loadMigratedDocumentIntoEditor(reopened,onDisk);
@@ -96,6 +97,27 @@ try{
   return result.html;
  };
  const published=publishV2(roundtrip.value);
+
+ // The snapshot fixture translates the known legacy iframe. A raw legacy
+ // provider URL must fail without replacing the open editor.
+ const rejected=structuredClone(input);
+ const figureSection=rejected.lexicalState.root.children[5];
+ const embedIndex=figureSection.children.findIndex(node=>node.type==='tufte-embed');
+ assert.ok(embedIndex>=0);
+ figureSection.children[embedIndex].src=originalFrame.src;
+ const embedPath='$.lexicalState.root.children[5].children['+embedIndex+'].src';
+ const rejectedSnapshot=JSON.stringify(rejected);
+ const deniedLoad=loadMigratedDocumentIntoEditor(reopened,rejected);
+ const deniedPublish=renderArticle(rejected);
+ assert.equal(deniedLoad.ok,false);
+ assert.equal(deniedPublish.ok,false);
+ assert.equal(deniedPublish.html,null);
+ for(const denial of [deniedLoad,deniedPublish]){
+  assert.ok(denial.diagnostics.some(item=>item.code==='UNSAFE_EMBED'&&item.path===embedPath),
+   JSON.stringify(denial.diagnostics));
+ }
+ assert.deepEqual(exportCanonicalEditorState(reopened.getEditorState()),onDisk.lexicalState);
+ assert.equal(JSON.stringify(rejected),rejectedSnapshot);
  assert.equal((published.match(/<section>/g)||[]).length,9);
  assert.equal((published.match(/class="iframe-wrapper"/g)||[]).length,1);
  assert.equal((published.match(/aria-label="Toggle /g)||[]).length,7);
@@ -110,7 +132,7 @@ try{
    if(!official||!published)throw Error('Missing original or published article');
    const attrs=node=>Object.fromEntries([...node.attributes].map(a=>[a.name,a.value]));
    const normalized=obj=>JSON.stringify(Object.entries(obj).sort());
-   if(normalized(attrs(official))!=='{}'||
+   if(normalized(attrs(official))!==normalized({})||
     normalized(attrs(published))!==normalized({
      id:'upstream-complete-demo-article',lang:'en-US',class:'tufte-article'
     }))throw Error('Unexpected original/published article attributes');
@@ -151,7 +173,7 @@ try{
     if(!label||!outputLabel)throw Error('Missing source or published label '+originalId);
     const kind=source.nextElementSibling?.className;
     if(kind!=='sidenote'&&kind!=='marginnote')throw Error('Unexpected note kind');
-    const name=kind==='sidenote'?'Toggle sidenote':'Toggle margin note';
+    const name=kind==='sidenote'?'Toggle sidenote':'Toggle marginnote';
     if(source.hasAttribute('aria-label')||
      target.getAttribute('aria-label')!==name)
      throw Error('Wrong accessibility exception for pinned note '+originalId);
@@ -258,7 +280,7 @@ try{
  const editedComparison=await compareWholePage(editedHTML,true);
  assert.deepEqual(editedComparison.actual,editedComparison.expected,
   'Exactly the one intentional text edit may differ from pinned demo DOM');
- assert.equal(JSON.stringify(onDisk),JSON.stringify(migrated.document),
+ assert.equal(JSON.stringify(onDisk),onDiskSnapshot,
   'Editing a separate stored copy mutated the original persisted document');
 
  // Narrow geometry check; image/font pixel parity is deliberately deferred
@@ -280,6 +302,7 @@ try{
      throw Error('Pinned iframe wrapper geometry hierarchy disappeared');
     const outer=wrapper.getBoundingClientRect(),inner=frame.getBoundingClientRect();
     return {
+     sectionWidth:wrapper.parentElement.getBoundingClientRect().width,
      wrapper:[outer.width,outer.height],
      iframe:[inner.width,inner.height],
      wrapperPosition:getComputedStyle(wrapper).position,
@@ -296,11 +319,19 @@ try{
    [newLayout.wrapperPosition,newLayout.iframePosition],
    ['relative','absolute']
   );
-  for(const target of ['wrapper','iframe']){
-   for(let i=0;i<2;i++)
-    assert.ok(Math.abs(oldLayout[target][i]-newLayout[target][i])<=1,
-     width+'px: '+target+' dimension '+i+' deviates from official CSS');
+  const near=(actual,expected,description)=>{
+   assert.ok(Math.abs(actual-expected)<=1,
+    width+'px: '+description+' expected '+expected+'px, observed '+actual+'px');
+  };
+  const widthFraction=width<=760?0.9:0.55;
+  for(const layout of measures){
+   near(layout.wrapper[0],layout.sectionWidth*widthFraction,'wrapper width');
+   near(layout.iframe[0],layout.wrapper[0],'iframe fills wrapper width');
+   near(layout.iframe[1],layout.wrapper[1],'iframe fills wrapper height');
   }
+  near(oldLayout.wrapper[1],oldLayout.sectionWidth*9/16+25,
+   'official parent-relative padding and extra 25px');
+  near(newLayout.wrapper[1],newLayout.wrapper[0]*9/16,'published 16:9 aspect ratio');
  }
  console.log('All-nine-section document: pinned DOM/7 notes, safe iframe/code exceptions, v1->v2 strict Lexical persistence/reopen, one isolated edit, and six iframe CSS viewport checks.');
 }finally{

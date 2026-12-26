@@ -10,10 +10,14 @@ type TufteDocument = {
   id: string;
   locale: string;
   title: string;
+  titleId?: string;
+  titleCode?: HeadingCodeRange[];
   subtitle?: string;
+  subtitleCode?: HeadingCodeRange[];
   lexicalState: {root: RootNode};
   assets: AssetRef[];
 };
+type HeadingCodeRange = {start: number; end: number};
 type AssetRef = {
   id: string; src: string; mimeType: string; alt?: string;
   width?: number; height?: number; byteLength?: number; sha256?: string;
@@ -27,6 +31,8 @@ type PostMetadata = {
 ```
 
 ID는 영숫자로 시작하는 영숫자/밑줄/하이픈 1–128자다. title은 공백만 아닌 최대 1000자, subtitle은 최대 2000자, locale은 유효한 BCP 47 문자열(최대64자)이다. 입력을 정규화·변경하거나 알 수 없는 필드를 삭제하지 않는다.
+
+`titleCode`와 `subtitleCode`는 각각 제목 문자열에서 인라인 코드로 표시하는 선택적 UTF-16 반개구간이다. 예를 들어 `title: "Read foo"`에서 `[{start: 5, end: 8}]`은 `foo`를 코드로 표시한다. 구간은 순서대로 떨어져 있어야 하며 문자의 서로게이트 쌍을 나눌 수 없다. 이 필드가 없는 저장본은 일반 텍스트로 열리고, 제목·부제목의 기존 문자열을 그대로 검색이나 메타데이터에 사용할 수 있다. HTML 렌더러는 각 구간을 이스케이프된 텍스트를 담은 `<code>`로 출력한다. `titleId`와 본문 h2/h3 ID는 서로 및 발행 시 생성되는 article·노트 ID와 충돌할 수 없다.
 
 slug는 NFC 한글 등 유니코드 문자/숫자를 하이픈으로 구분하고 최대160자다. 경로 구분자·점 경로는 허용하지 않는다. summary는 최대2000자, tags는 중복 없는 NFC 문자열 0–50개(각64자), authors는 1–20개(각200자)다. revision은 1 이상의 safe integer다. slug 중복/저장 충돌은 P5의 저장소 책임이다.
 
@@ -56,7 +62,7 @@ slug는 NFC 한글 등 유니코드 문자/숫자를 하이픈으로 구분하�
 | tufte-imagequilt | 완성된 단일 이미지, src/alt/width/height 필수; 조합 제작 도구 아님 |
 | tufte-figure | 첫 이미지 또는 ImageQuilt 1개, caption 최대1개, 직접 note는 marginnote만; width=body/fullwidth |
 | tufte-caption / tufte-fullwidth | note 없는 phrasing / fullwidth 자체·section footer를 제외한 block |
-| tufte-table-layout | 정확히 table 1개; layout=body/fullwidth/scroll |
+| tufte-table-layout | 정확히 table 1개. layout=body/fullwidth/scroll, 선택 caption은 공백만으로 이루어지지 않은 200자 이하의 문자열 |
 | table / tablerow / tablecell | 동일 셀 수의 행 / cell / paragraph; headerState=0–3 |
 | tufte-code | text/tab/br/code-highlight; width=body/fullwidth, language? |
 | tab / code-highlight | text는 단일 tab / highlightType은 null 또는 제한된 token 이름 |
@@ -87,10 +93,32 @@ validatePostRecord(input: unknown): Result<PostRecord>
 
 링크는 http(s)/mailto/tel/sms, 이미지는 http(s), /·./·../ 상대 주소를 허용한다. 링크는 #도 허용한다. protocol-relative, 제어문자/공백/역슬래시, credentials, 4096자 초과 URL과 javascript/data scheme을 거부한다. 원격 콘텐츠의 신뢰성을 검사하지 않는다.
 
+## P2.5.a 저장 형식과 복원
+
+| 버전 축 | 지원 값 | 다른 버전의 진단 |
+| --- | --- | --- |
+| 문서 `schemaVersion` | 1, 2 | `UNSUPPORTED_DOCUMENT_VERSION` |
+| `editorFormat` | v1에는 없음, v2는 `{engine: 'lexical', formatVersion: 1}` | `UNSUPPORTED_EDITOR_FORMAT` |
+| Lexical 노드 `version` | 1 | `UNSUPPORTED_NODE_VERSION` |
+
+`inspectStoredDocument`는 현재 저장 envelope을 판별하고, `migrateStoredDocument`는 기존 v1과 v2 format 1을 읽어 현행 v2로 반환한다. 역사적인 generic note의 두 kind는 각각 concrete note로 변환하고 기존 ID와 자식을 보존한다. 검사와 변환은 중첩 배열 접근자를 실행하지 않으며, 유효성 검사 전에 읽는 데이터의 깊이도 제한한다. 공유 Lexical 로더는 다시 직렬화하여 저장 상태와 같을 때 편집기에 설치한다.
+
+Playground 편집·발행은 v1 콘텐츠 형태를 사용한다. **Open JSON**은 주어진 저장 버전을 검사하고, 성공한 파일의 스키마 버전을 **Save JSON** 다운로드에 사용한다. v2는 후속 저장에서도 editorFormat을 유지한다. 가져오기에 실패하면 열려 있던 상태와 이력을 보존한다. 파일 열기는 읽기 작업이며, 원본은 다시 선택해 복원할 수 있다. SQLite 운영 백업 복원은 같은 문서와 slug에서 예상 리비전이 일치하는 경우에만 새 리비전을 저장한다.
+
+반복 명령은 `pnpm review:regression E196`으로 형식·복원 단위 경계를, Playground 실행 후 `pnpm test:json-migration`으로 파일 열기·저장·실패 후 재열기를 검증한다.
+
+## P2.5.b 잘못된 입력과 부분 저장
+
+중복 note·asset ID, 없는 자산 참조, 미지원 URL·속성, JSON 문자 수·노드 깊이·개수·텍스트 양·자산 수를 검사한다. 공유 validator는 배열 인덱스 접근자와 희소 배열을 위치 진단으로 거부한다. 테스트는 상한에 있는 정상 입력도 함께 검증한다.
+
+Playground는 JSON 원본의 UTF-8을 확인하고 파일을 읽기 전 바이트 수와 디코딩 후 문자 수를 검사한다. 파일 선택을 새로 시작할 때 이전 읽기 요청은 효력을 잃는다. 여러 추가 문서를 미리보기에 넣는 중 파일 하나가 거부되면 직전 묶음을 유지한다. 선택 파일이 잘렸거나 UTF-8이 손상되었을 때 기존 문서의 DOM·JSON·발행 HTML·Undo/Redo와 파일 바이트를 비교한다.
+
+백업 파일은 읽기와 쓰기에 동일한 기본 상한 16 MiB를 적용한다. 크기를 초과하는 후보는 교체 전에 진단한다. 임시 파일 쓰기·동기화·닫기·rename이 실패하면 이전 백업을 유지한다. 로컬 파일시스템에서 실패를 주입한 테스트와 실제 파일 크기를 사용한 한도 테스트를 실행한다.
+
 ## 렌더 profile
 
 `renderArticle(input, {idPrefix?})`는 먼저 공유 validateDocument, 다음 현재 출력 capability를 검사한다. 알 수 없는 구조는 schema 진단, 구조는 유효하지만 출력 구현이 없으면 `UNSUPPORTED_RENDER_NODE` / `UNSUPPORTED_RENDER_PROPERTY`와 `html:null`이다. 공유 validator 통과를 발행 허가로 사용하지 않는다.
 
-현재 p1-v1은 기존 paragraph/note/link/image/figure/caption/section/table 조합만 지원한다. 새 노드, managed/sized image, figure 직접 note, indent, 명시적 표 크기/striping/frozen/alignment를 출력하지 않는다. 새 지원은 P2.2/P2.3에서 구현과 차등 검증 후 profile을 갱신한다.
+현재 p1-v1 발행 프로파일은 노드와 속성별 지원 범위를 검사한다. 문서 자산을 참조하는 이미지는 검증된 URL·alt·width·height를 사용한다. assetId는 JSON에서 자산 참조로 보존한다. 그림의 직접 마진노트와 인용문의 직접 사이드노트·마진노트는 label/input/span 인접 구조를 사용한다. 표의 열 너비·행 높이·셀 너비와 셀의 세로 정렬을 HTML에 보존한다. 표 줄무늬·행/열 고정과 지원 범위를 벗어난 정렬 등은 진단으로 발행을 차단한다. 코드 언어와 기존 구문 강조 토큰은 각각 `data-language`와 `data-highlight`로 출력한다. 강조 토큰이 없는 코드에는 토큰을 새로 생성하지 않는다.
 
-출력은 article+h1+선택적 subtitle+section이다. body/fullwidth table-layout은 table로 unwrap하고 scroll만 table-wrapper를 유지한다. label/input/payload 인접성을 유지한다. ID는 `{prefix}-note-{noteId}` 및 `{prefix}-article`, 기본 prefix는 문서 ID다. 같은 문서 반복 표시는 호출자가 고유 prefix를 제공한다. article별 CSS counter reset, text/attribute escape, _blank noopener/noreferrer, script/편집 속성 미포함을 유지한다. CSS/폰트는 호스트가 제공하며 한글 본명조/본고딕 binary는 P4에 남는다.
+출력은 article+h1+선택적 subtitle+section이다. 크기를 지정하지 않은 body/fullwidth table-layout은 table로 unwrap한다. scroll 및 열·셀 폭이 지정된 표는 표 내부의 가로 스크롤을 위해 이름 있는 `table-wrapper`를 출력한다. 선택 캡션을 table의 첫 자식 `caption`으로 발행하고 스크롤 영역이 있으면 그 이름에도 사용한다. label/input/payload 인접성을 유지한다. ID는 `{prefix}-note-{noteId}` 및 `{prefix}-article`, 기본 prefix는 문서 ID다. 같은 페이지에 여러 글을 조합할 때 `renderArticles(inputs)`는 순서별 prefix를 적용하고 글의 제목·섹션 앵커 및 이를 가리키는 fragment 링크를 함께 변환한다. 단독 `renderArticle`의 명시적 앵커는 기존 ID를 사용한다. article별 CSS counter reset, text/attribute escape, _blank noopener/noreferrer, script/편집 속성 미포함을 유지한다. CSS/폰트는 호스트가 제공하며 한글 본명조/본고딕 binary는 P4에 남는다.

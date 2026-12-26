@@ -1,0 +1,526 @@
+:root {
+  --tufte-paper: #fffff8;
+  --tufte-ink: #111;
+  --tufte-serif: "ET Book", "Lexical Tufte Han Serif", "Source Han Serif K", "Source Han Serif KR", Palatino, Georgia, serif;
+  --tufte-sans: "Lexical Tufte Han Sans", "Source Han Sans K", "Source Han Sans KR", "Gill Sans", Calibri, sans-serif;
+  --tufte-body-size: 1.3rem;
+  --tufte-title-size: clamp(2.35rem, 6cqi, 3.2rem);
+  --tufte-subtitle-size: 1.6rem;
+  --tufte-h2-size: 2rem;
+  --tufte-h3-size: 1.55rem;
+  --tufte-note-size: 1.02rem;
+  --tufte-body-leading: 1.45;
+}
+
+.editor-scroller.tufte-document {
+  --tufte-page-padding: clamp(24px, 6%, 70px);
+  background: var(--tufte-paper);
+  color: var(--tufte-ink);
+  container-type: inline-size;
+  display: block;
+}
+
+.tufte-document .tufte-document-title {
+  font-size: var(--tufte-title-size);
+  font-weight: 400;
+  line-height: 1;
+  margin: 2.25rem 0 0;
+}
+
+.tufte-document .tufte-document-subtitle {
+  font-size: var(--tufte-subtitle-size);
+  font-style: italic;
+  line-height: 1.25;
+  margin: 0.85rem 0 0;
+}
+
+.tufte-document .ContentEditable__root {
+  counter-reset: tufte-note;
+  font-family: var(--tufte-serif);
+  font-size: var(--tufte-body-size);
+  line-height: var(--tufte-body-leading);
+  overflow-wrap: anywhere;
+  padding: 0.75rem var(--tufte-page-padding) 3rem;
+}
+
+.tufte-document [data-tufte-editor="section"] {
+  display: flow-root;
+  padding-block: 0.65rem;
+}
+
+.tufte-document [data-tufte-editor="section"] p {
+  margin-block: 0.9em;
+}
+
+.tufte-document [data-tufte-editor="section"] :is(h2, h3) {
+  color: inherit;
+  font-style: italic;
+  font-weight: 400;
+  line-height: 1.15;
+  margin: 1.45rem 0 0.65rem;
+  text-transform: none;
+}
+.tufte-document [data-tufte-editor="section"] h2 { font-size: var(--tufte-h2-size); }
+.tufte-document [data-tufte-editor="section"] h3 { font-size: var(--tufte-h3-size); }
+.tufte-document [data-tufte-editor="section"] a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.14em;
+}
+
+:is(.tufte-document .newthought, [data-tufte-preview="newthought"]) {
+  font-variant: small-caps;
+  font-size: 1.2em;
+}
+:is(.tufte-document .numeral, [data-tufte-preview="numeral"]) { font-family: var(--tufte-numeral, "ET Book Old Style"), var(--tufte-serif); }
+:is(.tufte-document .danger, [data-tufte-preview="danger"]) { color: #b40000; }
+:is(.tufte-document .sans, [data-tufte-preview="sans"]) {
+  font-family: var(--tufte-sans);
+  letter-spacing: 0.03em;
+}
+
+.tufte-document [data-tufte-editor="section"] blockquote {
+  box-sizing: border-box;
+  border: 0;
+  color: inherit;
+  margin: 1.5rem 0;
+  padding-inline-start: 1.5em;
+}
+.tufte-document .epigraph { margin: 2.75rem 0; }
+.tufte-document .epigraph blockquote { font-style: italic; }
+.tufte-document blockquote footer {
+  font-size: 0.85em;
+  font-style: normal;
+  text-align: end;
+}
+.tufte-document blockquote cite { font-style: italic; }
+
+.tufte-document .tufte-note-editor { display: contents; }
+.tufte-document .tufte-note-marker {
+  color: #625a49;
+  line-height: 0;
+  user-select: none;
+}
+.tufte-document [data-kind="sidenote"] > .tufte-note-marker {
+  counter-increment: tufte-note;
+}
+.tufte-document [data-kind="sidenote"] > .tufte-note-marker::after {
+  content: counter(tufte-note);
+  font-size: 0.7em;
+  vertical-align: super;
+}
+.tufte-document [data-kind="marginnote"] > .tufte-note-marker::after {
+  content: "⊕";
+  font-size: 0.75em;
+  vertical-align: super;
+}
+.tufte-document .tufte-note-content {
+  display: block;
+  font-size: var(--tufte-note-size);
+  line-height: 1.3;
+  margin: 0.55rem 0 0.6rem 1rem;
+}
+.tufte-document [data-kind="sidenote"] > .tufte-note-content::before {
+  content: counter(tufte-note) " ";
+  color: #625a49;
+  user-select: none;
+}
+.tufte-document .tufte-note-content:focus-within {
+  outline: 1px solid #d0c7ad;
+}
+
+.tufte-document figure[data-tufte-editor="figure"] {
+  margin: 1.35rem 0 2.15rem;
+}
+.tufte-document figure[data-width="fullwidth"] {
+  clear: both;
+  display: flow-root;
+}
+.tufte-document .ContentEditable__root :is(figure[data-tufte-editor="figure"], .tufte-note-content) img {
+  max-width: 100%;
+  height: auto;
+}
+.tufte-document figure[data-width="fullwidth"] > img { width: 100%; }
+.tufte-document figcaption {
+  font-size: 0.85em;
+  line-height: 1.35;
+}
+.tufte-document [data-tufte-editor="section"] > pre {
+  box-sizing: border-box;
+  font-size: 0.88rem;
+  line-height: 1.45;
+  margin: 1.25rem 0;
+  max-width: 100%;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: none;
+  overflow: visible;
+  padding-inline-start: 1rem;
+}
+.tufte-document [data-tufte-editor="table-layout"] { overflow-x: auto; }
+.tufte-document [data-embed-provider] {
+  background: #f0eee4;
+  font-size: 0.9em;
+  margin-block: 1rem;
+}
+.tufte-document [data-embed-provider] > iframe {
+  border: 0;
+  display: block;
+}
+.tufte-document [data-embed-provider] > a {
+  display: inline-block;
+  margin: 0.35em 0.6em;
+}
+
+@container (min-width: 761px) {
+  .tufte-document [data-tufte-editor="section"] > :is(p, blockquote, footer, ul, ol, dl),
+  .tufte-document [data-tufte-editor="section"] > pre:not(.fullwidth),
+  .tufte-document [data-tufte-editor="section"] > .epigraph > blockquote,
+  .tufte-document figure[data-width="body"],
+  .tufte-document [data-tufte-editor="table-layout"][data-layout="body"],
+  .tufte-document [data-embed-provider] {
+    width: 55%;
+  }
+  .tufte-document .tufte-note-content {
+    clear: right;
+    float: right;
+    margin: 0.3rem -60% 0.5rem 0;
+    width: 50%;
+  }
+  .tufte-document [data-kind="marginnote"] > .tufte-note-marker {
+    display: none;
+  }
+  .tufte-document figure[data-width="fullwidth"] { width: 90%; display: flow-root; }
+  .tufte-document figure[data-width="fullwidth"] > [data-kind="marginnote"] .tufte-note-content {
+    width: 33%;
+    margin-inline-end: 0;
+  }
+  .tufte-document [data-embed-provider][data-width="fullwidth"] { width: 90%; }
+}
+
+.tufte-playground-actions {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  padding: 6px 12px;
+  font-size: 13px;
+}
+
+.tufte-toolbar {
+  flex-wrap: wrap;
+  row-gap: 4px;
+}
+
+.tufte-toolbar i.chevron-down {
+  background-color: currentColor;
+}
+
+.dropdown:has(> .tufte-menu-group) {
+  max-height: min(68vh, 580px);
+  overflow-y: auto;
+}
+
+.tufte-menu-group + .tufte-menu-group {
+  margin-top: 4px;
+  padding-top: 4px;
+  border-top: 1px solid #e5e5df;
+}
+
+.tufte-menu-group-label {
+  padding: 4px 10px;
+  color: #535a54;
+  font-size: var(--tufte-note-size);
+  font-style: italic;
+  font-weight: 400;
+}
+
+:is(.tufte-toolbar, .dropdown:has(> .tufte-menu-group), .tufte-context-menu,
+  .draggable-block-component-picker, .tufte-playground-actions) {
+  background: var(--tufte-paper);
+  color: var(--tufte-ink);
+  font: var(--tufte-body-size) / var(--tufte-body-leading) var(--tufte-serif);
+}
+
+:is(.tufte-toolbar button, .dropdown:has(> .tufte-menu-group) .item,
+  .tufte-context-menu button, .draggable-block-component-picker :is(li, input),
+  .tufte-playground-actions button) {
+  font: inherit;
+}
+
+:is(.tufte-toolbar button, .tufte-menu-group .item,
+  .draggable-block-component-picker) .text:not([data-tufte-preview]) {
+  font: inherit;
+}
+
+.tufte-menu-group .item .text[data-tufte-preview] {
+  font-size: inherit;
+}
+
+.tufte-menu-group .item [data-tufte-preview="newthought"] { font-size: 1.2em; }
+[data-tufte-preview="bold"] { font-weight: 700; }
+[data-tufte-preview="italic"] { font-style: italic; }
+[data-tufte-preview="underline"] { text-decoration: underline; }
+[data-tufte-preview="strikethrough"] { text-decoration: line-through; }
+[data-tufte-preview="superscript"] { vertical-align: super; }
+[data-tufte-preview="subscript"] { vertical-align: sub; }
+[data-tufte-preview="highlight"] { background: #ffef87; }
+
+.tufte-menu-group .item .text[data-tufte-preview="title"],
+.draggable-block-component-picker .item:has(> [data-tufte-heading-preview="title"]) .text {
+  font-size: var(--tufte-menu-title-size, var(--tufte-title-size));
+  font-weight: 400;
+  line-height: 1;
+}
+.tufte-menu-group .item .text[data-tufte-preview="subtitle"],
+.draggable-block-component-picker .item:has(> [data-tufte-heading-preview="subtitle"]) .text {
+  font-size: var(--tufte-subtitle-size);
+  font-style: italic;
+  line-height: 1.15;
+}
+.tufte-menu-group .item .text[data-tufte-preview="h2"],
+.draggable-block-component-picker .item:has(> [data-tufte-heading-preview="h2"]) .text {
+  font-size: var(--tufte-h2-size);
+  font-style: italic;
+  line-height: 1.15;
+}
+.tufte-menu-group .item .text[data-tufte-preview="h3"],
+.draggable-block-component-picker .item:has(> [data-tufte-heading-preview="h3"]) .text {
+  font-size: var(--tufte-h3-size);
+  font-style: italic;
+  line-height: 1.15;
+}
+
+
+.tufte-document [data-tufte-editor="section"] > div.fullwidth,
+.tufte-document [data-tufte-editor="table-layout"][data-layout="fullwidth"] {
+  clear: both;
+  width: 90%;
+}
+
+.tufte-document [data-tufte-editor="section"] > div.fullwidth { display: flow-root; }
+.tufte-document [data-tufte-editor="table-layout"][data-layout="scroll"] { width: 90%; }
+.tufte-document [data-tufte-editor="table-layout"] table { min-width: 100%; }
+.tufte-document [data-tufte-editor="table-layout"][data-layout="scroll"] table { width: max-content; }
+.tufte-document :is(td, th) { overflow-wrap: anywhere; }
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --tufte-paper: #151515;
+    --tufte-ink: #ddd;
+    --tufte-control: #252827;
+    --tufte-hover: #343a37;
+    --tufte-muted: #bcbbb0;
+  }
+
+  body:has(.tufte-document) {
+    color-scheme: dark;
+    background: #202322;
+    color: var(--tufte-ink);
+  }
+
+  body:has(.tufte-document) :is(.editor-brand, .editor-shell, .Modal__title, .Input__label) {
+    color: var(--tufte-ink);
+  }
+
+  body:has(.tufte-document) :is(.editor-container, .Modal__modal) {
+    background: var(--tufte-paper);
+  }
+
+  body:has(.tufte-document) :is(.Button__root, .Input__input, .Modal__closeButton, select, .tufte-playground-actions button) {
+    background: var(--tufte-control);
+    color: var(--tufte-ink);
+    border-color: #686b66;
+  }
+
+  .tufte-toolbar :is(button, button .text),
+  .dropdown:has(> .tufte-menu-group) :is(.item, .item .text),
+  .tufte-context-menu button,
+  .draggable-block-component-picker :is(.item, .item .text, input) {
+    color: var(--tufte-ink);
+  }
+
+  .dropdown:has(> .tufte-menu-group) .item {
+    background: var(--tufte-paper);
+  }
+
+  .tufte-toolbar :is(.toolbar-item.active, .toolbar-item:hover:not(:disabled)),
+  .dropdown:has(> .tufte-menu-group) .item:hover,
+  .tufte-context-menu button:hover {
+    background: var(--tufte-hover);
+  }
+
+  .tufte-toolbar i:not(.chevron-down),
+  body:has(.tufte-document) .Modal__closeButton img {
+    filter: invert(1);
+  }
+
+  .tufte-menu-group-label,
+  .tufte-document .tufte-note-marker,
+  .tufte-document [data-kind="sidenote"] > .tufte-note-content::before {
+    color: var(--tufte-muted);
+  }
+
+  .tufte-menu-group + .tufte-menu-group {
+    border-color: #52554e;
+  }
+
+  .tufte-document :is([data-embed-provider], .PlaygroundEditorTheme__tableCellHeader, .PlaygroundEditorTheme__textCode, pre) {
+    background: var(--tufte-control);
+  }
+
+  :is(.tufte-document .danger, [data-tufte-preview="danger"]) {
+    color: #ff9b99;
+  }
+
+  .dropdown:has(> .tufte-menu-group) .item .text[data-tufte-preview="highlight"] {
+    color: #111;
+  }
+}
+
+.Modal__modal:has(.tufte-articles-preview) {
+  box-sizing: border-box;
+  width: min(1200px, calc(100vw - 32px));
+  min-width: 0;
+}
+
+.tufte-articles-preview iframe {
+  display: block;
+  width: 100%;
+  height: min(65vh, 740px);
+  border: 1px solid #7d8078;
+  box-sizing: border-box;
+  color-scheme: light dark;
+}
+
+.tufte-articles-preview input[type=file] {
+  display: block;
+  max-width: 100%;
+}
+
+.tufte-action-icon {
+  flex: none;
+  margin-inline-end: 0.4em;
+  vertical-align: middle;
+}
+
+.tufte-menu-group .tufte-menu-shortcut {
+  flex: none;
+  margin-inline-start: auto;
+  padding-inline-start: 0.75em;
+  color: inherit;
+  opacity: 0.75;
+  font: 0.72em/1.2 ui-monospace, monospace;
+  white-space: nowrap;
+}
+
+.tufte-menu-group .item.wide .text {
+  min-width: 0;
+  text-align: start;
+  white-space: normal;
+}
+
+.tufte-selection-toolbar {
+  z-index: 15;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  width: max-content;
+  max-width: calc(100vw - 16px);
+  box-sizing: border-box;
+  padding: 4px;
+  border: 1px solid currentColor;
+  border-radius: 6px;
+  background: var(--tufte-paper);
+  color: var(--tufte-ink);
+  box-shadow: 0 3px 12px #0002;
+}
+
+.tufte-selection-toolbar button {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+}
+
+.tufte-selection-toolbar button:hover,
+.tufte-selection-toolbar button[aria-pressed="true"] {
+  border-color: currentColor;
+  background: color-mix(in srgb, currentColor 10%, transparent);
+}
+
+.tufte-selection-toolbar button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}
+
+.tufte-touch-actions {
+  display: none;
+}
+
+.tufte-block-drag-notice:empty {
+  margin: 0;
+}
+
+.tufte-block-announcement {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (max-width: 767px), (pointer: coarse) {
+  .tufte-touch-actions {
+    position: sticky;
+    top: 0;
+    z-index: 4;
+    display: flex;
+    flex-wrap: wrap;
+    gap: .4rem;
+    padding: .3rem .75rem;
+    background: var(--tufte-control, #f7f7f4);
+  }
+
+  .tufte-touch-block-actions {
+    min-height: 44px;
+    padding: .35rem .7rem;
+  }
+}
+
+.tufte-recovery-panel {
+  max-height: min(65vh, 38rem);
+  overflow: auto;
+  max-width: min(70vw, 48rem);
+}
+
+.tufte-recovery-panel select {
+  max-width: 100%;
+}
+
+.tufte-recovery-panel pre {
+  overflow: auto;
+  max-height: 12rem;
+}
+
+.tufte-upload-preview {
+  display: block;
+  max-width: min(12rem, 100%);
+  max-height: 8rem;
+  object-fit: contain;
+}
+
+.tufte-recovery-differences { overflow-wrap: anywhere; }
+
+.editor-shell:has(.tufte-document) .tree-view-output > pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: none;
+  overflow: visible;
+}

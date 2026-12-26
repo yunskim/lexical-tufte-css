@@ -1,0 +1,6 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {"types": ["node"]},
+  "files": ["./node_modules/vite/client.d.ts"],
+  "include": ["./libdefs/**/*.d.ts", "./packages/lexical-playground/src/App.tsx"]
+}

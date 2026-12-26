@@ -12,6 +12,7 @@ Run `pnpm install --frozen-lockfile`, then `pnpm check`. CI is intentionally omi
 
 ## P1 prototype additions
 
-- Vite 8.3.4, @types/react and @types/react-dom 19.2.2.
-- Playwright 1.51.1 is the local regression harness baseline; Chromium 134 headless shell was used. This is a tested baseline, not a latest-version claim. Browser binaries are installed separately and are not committed.
+- Vite 8.3.7 in both examples, parse5 8.1.1 in the document parser, @types/react and @types/react-dom 19.2.2.
+- Playwright 1.55.1 and html-validate 10.17.1 are the local regression tools. Set `CHROMIUM_PATH` to the Brave executable for local browser verification.
+- The workspace scopes its overrides to `@lexical/headless@0.52.0` → happy-dom 21.0.4, happy-dom 21.0.4 → ws 8.23.0 and html-validate 10.17.1 → glob 14.0.9. Review each override when its parent changes. The Lexical server comparison and publication HTML conformance tests cover the two major-version overrides.
 - `pnpm check` now also executes the headless regression tests. `pnpm test:browser` builds first, then checks actual browser interaction.

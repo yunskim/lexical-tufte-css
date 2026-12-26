@@ -11,6 +11,7 @@
   },
   "dependencies": {
     "@lexical-tufte/document": "workspace:*",
+    "@lexical-tufte/editor-ports": "workspace:*",
     "@lexical-tufte/lexical": "workspace:*",
     "lexical": "0.52.0",
     "@lexical/react": "0.52.0",
@@ -19,11 +20,12 @@
     "react": "19.2.0",
     "react-dom": "19.2.0",
     "@lexical/table": "0.52.0",
-    "@lexical/rich-text": "0.52.0"
+    "@lexical/rich-text": "0.52.0",
+    "@lexical-tufte/editor-react": "workspace:*"
   },
   "devDependencies": {
     "typescript": "6.0.2",
-    "vite": "8.3.4",
+    "vite": "8.3.7",
     "@types/react": "19.2.2",
     "@types/react-dom": "19.2.2"
   }

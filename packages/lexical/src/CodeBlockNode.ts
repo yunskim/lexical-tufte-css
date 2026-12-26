@@ -1,3 +1,4 @@
+import {$isCodeHighlightNode} from '@lexical/code';
 import {$applyNodeReplacement,ElementNode,isHTMLElement,type EditorConfig,type NodeKey,type SerializedElementNode,type DOMExportOutput} from 'lexical';
 
 export type CodeWidth='body'|'fullwidth';
@@ -30,10 +31,24 @@ export class TufteCodeNode extends ElementNode {
  exportDOM():DOMExportOutput{
   const pre=document.createElement('pre'),classes:string[]=[];if(this.getWidth()==='fullwidth')classes.push('fullwidth');
   const format=this.getFormatType(),direction=this.getDirection();if(format)classes.push(`tufte-align-${format}`);if(classes.length)pre.className=classes.join(' ');if(direction)pre.dir=direction;
-  const text=this.getTextContent();
+  const code=pre.ownerDocument.createElement('code');
+  const language=this.getLanguage();
+  if(language)code.dataset.language=language;
+  for(const child of this.getChildren()){
+   const text=child.getTextContent();
+   if($isCodeHighlightNode(child)){
+    const token=pre.ownerDocument.createElement('span');
+    token.className='tufte-code-token';
+    const highlight=child.getHighlightType();
+    if(highlight)token.dataset.highlight=highlight;
+    token.textContent=text;
+    code.append(token);
+   }else code.append(text);
+  }
   return {element:pre,after:generated=>{
    if(!isHTMLElement(generated))return generated;
-   const code=document.createElement('code');code.textContent=text;generated.replaceChildren(code);return generated;
+   generated.replaceChildren(code);
+   return generated;
   }};
  }
  exportJSON():SerializedTufteCode{return {...super.exportJSON(),type:'tufte-code',version:1,width:this.getWidth(),language:this.getLanguage()};}

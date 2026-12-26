@@ -11,7 +11,7 @@ import {
  FullwidthNode,TufteCodeNode,ImageQuiltNode,EmbedNode,
  $createSectionNode,$createDefinitionListNode,$createDefinitionTermNode,$createDefinitionDescriptionNode,
  $createEpigraphNode,$createAttributionNode,$createCiteNode,$createSectionFooterNode,$createFullwidthNode,
- $createTufteCodeNode,$createImageQuiltNode,$createFigureNode,$createEmbedNode,exportEditorToDocument,
+ $createTufteCodeNode,$createTufteCodeHighlightNode,$createImageQuiltNode,$createFigureNode,$createEmbedNode,exportEditorToDocument,
 } from '../src/index.js';
 export function mountPublicationHarness(input){
  const host=document.createElement('div');host.contentEditable='true';host.setAttribute('aria-label','신규 노드 검증 편집기');document.body.replaceChildren(host);
@@ -25,10 +25,12 @@ export function mountPublicationHarness(input){
    $createEpigraphNode().append($createQuoteNode().append($createParagraphNode().append($createTextNode('검증 인용문')),$createAttributionNode().append($createTextNode('저자 '),$createCiteNode().append($createTextNode('출처'))))),
    $createSectionFooterNode().append($createTextNode('검증 맺음말')),
    $createFullwidthNode().append($createParagraphNode().append($createTextNode('전체 폭 문단'))),
-   $createTufteCodeNode('fullwidth',null).setDirection('rtl').setFormat('right').append($createTextNode('  <code>&'),$createTabNode(),$createLineBreakNode(),$createTextNode('    preserved')),
+   $createTufteCodeNode('fullwidth','text').setDirection('rtl').setFormat('right').append($createTextNode('  <code>&'),$createTabNode(),$createLineBreakNode(),$createTextNode('    '),$createTufteCodeHighlightNode('preserved','keyword')),
    $createFigureNode('fullwidth').append($createImageQuiltNode('/fixture.svg','검증 ImageQuilt',undefined,120,48)),
    $createEmbedNode('youtube','https://www.youtube-nocookie.com/embed/abcdefghijk','검증 16:9','figure','body',16/9),
    $createEmbedNode('vimeo','https://player.vimeo.com/video/1234','검증 4:3','div','fullwidth',4/3),
+   $createEmbedNode('youtube','https://www.youtube-nocookie.com/embed/abcdefghijk','검증 Tufte figure','figure','body',16/9,'tufte'),
+   $createEmbedNode('vimeo','https://player.vimeo.com/video/1234','검증 Tufte div','div','fullwidth',16/9,'tufte'),
   ));
  },{discrete:true});
  const base=input??{schemaVersion:1,id:'publication-check',locale:'ko-KR',title:'신규 노드 검증',assets:[],lexicalState:editor.getEditorState().toJSON()};

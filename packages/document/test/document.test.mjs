@@ -42,6 +42,24 @@ test('malformed structures and unsupported versions fail with precise paths',()=
   [d=>note(d).children[0].future=true,'UNKNOWN_FIELD'],
  ]){const d=fixture();mutate(d);const r=validateDocument(d);assert.ok(has(r,code),JSON.stringify(r));assert.ok(r.diagnostics.every(x=>x.path.startsWith('$.')));}
 });
+test('E1 published heading anchors must remain unique across all nine sections',()=>{
+ const d=fixture();
+ d.titleId='tufte-css';
+ const first=el('heading',[text('Getting Started')],{tag:'h2',id:'getting-started'});
+ const second=el('heading',[text('Again')],{tag:'h3',id:'getting-started'});
+ d.lexicalState.root.children[0].children.push(first);
+ d.lexicalState.root.children.push(el('tufte-section',[second]));
+ const original=JSON.stringify(d);
+ const collision=validateDocument(d);
+ assert.ok(has(collision,'DUPLICATE_HEADING_ID'),JSON.stringify(collision));
+ assert.equal(collision.diagnostics.some(x=>x.path==='$.lexicalState.root.children[1].children[0].id'),true);
+ assert.equal(JSON.stringify(d),original,'Validation must not mutate either heading');
+ second.id='another-section';
+ assert.equal(validateDocument(d).ok,true,'Distinct heading anchors in separate sections are valid');
+ second.id=d.titleId;
+ assert.ok(has(validateDocument(d),'DUPLICATE_TITLE_ID'),'Heading IDs must not reuse the article title anchor');
+});
+
 test('managed images resolve declared assets, dimensions and duplicate identifiers',()=>{
  const d=fixture(),image=note(d).children[2];
  d.assets=[{id:'chart',src:image.src,mimeType:'image/svg+xml',width:800,height:400,byteLength:120,sha256:'a'.repeat(64)}];
@@ -91,4 +109,97 @@ test('R03 canonical serialization is deterministic, reversible and rejects unkno
  assert.equal(canonicalizeDocument({...original,unexpected:'must not drop'}).ok,false);
  assert.equal(canonicalizeDocument({...original,schemaVersion:2}).ok,false);
  assert.equal(canonicalizeDocument(original).value,a.value);
+});
+
+test('P2.2.d.1 capability matrix tracks every canonical node field',()=>{
+ const source=readFileSync(new URL('../../../docs/CAPABILITY_F01_F09_P22D.ko.md',import.meta.url),'utf8');
+ const section=source.split('## NODE_SCHEMA 필드 대조표')[1]?.split('## 남은 체크리스트')[0];
+ assert.ok(section,'Schema matrix section is missing');
+ const expected=Object.keys(NODE_SCHEMA);
+ const rows=[...section.matchAll(/^\| ([a-z][a-z-]*) \| ([^|]+) \|/gm)];
+ const actual=new Map(rows.map(([,type,fields])=>[type,fields.trim()]));
+ assert.equal(rows.length,actual.size,'Duplicate capability row');
+ assert.deepEqual([...actual.keys()].sort(),[...expected].sort(),'Canonical capability rows changed');
+ for(const type of expected){
+  const fields=NODE_SCHEMA[type]?.fields;
+  assert.ok(fields,'NODE_SCHEMA no longer contains '+type);
+  const documented=actual.get(type);
+  assert.ok(documented,'Missing capability row: '+type);
+  if(fields.length===0){
+   assert.equal(documented,'없음',type+' must document empty fields');
+  }else{
+   const listed=documented.split(',').map(s=>s.trim().replaceAll('`',''));
+   assert.deepEqual(listed,[...fields],type+' fields drifted from NODE_SCHEMA');
+  }
+ }
+});
+
+test('P2.5.b directly validated arrays must contain enumerable indexed data',()=>{
+ const tablePath='$.lexicalState.root.children[0].children[4].children[0].colWidths';
+ const childrenPath='$.lexicalState.root.children[0]';
+ let invoked=0;
+ const getter=fixture();
+ Object.defineProperty(getter.lexicalState.root.children,0,{
+  enumerable:true,get(){invoked++;throw Error('array accessor must not run');},
+ });
+ const arrayResult=validateDocument(getter);
+ assert.ok(has(arrayResult,'INVALID_DOCUMENT'));
+ assert.equal(arrayResult.diagnostics[0].path,childrenPath);
+ assert.equal(invoked,0);
+ const sparse=fixture();
+ const table=sparse.lexicalState.root.children[0].children[4].children[0];
+ table.colWidths=Array(table.children[0].children.length);
+ table.colWidths[0]=150;
+ const result=validateDocument(sparse);
+ assert.ok(has(result,'INVALID_DOCUMENT'));
+ assert.equal(result.diagnostics[0].path,tablePath);
+});
+
+test('P2.5.b concrete note identities, asset references and unknown fields report exact paths',()=>{
+ const prefix='$.lexicalState.root.children[0].children[0].children';
+ const cases=[
+  [d=>d.lexicalState.root.children[0].children[0].children.push({...structuredClone(note(d)),type:'tufte-marginnote'}),'INVALID_NOTE_ID',d=>prefix+'['+(d.lexicalState.root.children[0].children[0].children.length-1)+'].noteId'],
+  [d=>d.assets=[{id:'img',src:'/one.png',mimeType:'image/png'},{id:'img',src:'/two.png',mimeType:'image/png'}],'INVALID_ASSET_ID',()=> '$.assets[1].id'],
+  [d=>note(d).children[2].assetId='missing','MISSING_ASSET',()=>prefix+'[1].children[2].assetId'],
+  [d=>note(d).children[2].src='data:image/svg+xml,bad','UNSAFE_URL',()=>prefix+'[1].children[2].src'],
+  [d=>note(d).children[0].futureField=true,'UNKNOWN_FIELD',()=>prefix+'[1].children[0].futureField'],
+ ];
+ for(const [mutate,code,path] of cases){
+  const document=fixture();
+  mutate(document);
+  const source=JSON.stringify(document);
+  const result=parseDocument(source);
+  assert.equal(result.ok,false,code);
+  assert.ok(result.diagnostics.some(item=>item.code===code&&item.path===path(document)),JSON.stringify(result.diagnostics));
+  assert.equal(JSON.stringify(document),source);
+ }
+});
+
+test('P2.5.b exact JSON, text, node, depth and asset limits accept the boundary and reject overflow',()=>{
+ const document=fixture();
+ document.lexicalState.root.children=[el('tufte-section',[p(text('x'))])];
+ const paragraph=document.lexicalState.root.children[0].children[0];
+ const raw=JSON.stringify(document);
+ const atLimit=raw.padEnd(DOCUMENT_LIMITS.jsonCharacters);
+ assert.equal(parseDocument(atLimit).ok,true);
+ assert.ok(has(parseDocument(atLimit+' '),'INVALID_JSON'));
+ paragraph.children=[text('x'.repeat(DOCUMENT_LIMITS.textCharacters))];
+ assert.equal(validateDocument(document).ok,true);
+ paragraph.children[0].text+='x';
+ assert.ok(has(validateDocument(document),'LIMIT_EXCEEDED'));
+ paragraph.children=Array.from({length:DOCUMENT_LIMITS.nodes-3},()=>text('x'));
+ assert.equal(validateDocument(document).ok,true);
+ paragraph.children.push(text('x'));
+ assert.ok(has(validateDocument(document),'LIMIT_EXCEEDED'));
+ let nested=text('x');
+ for(let depth=3;depth<DOCUMENT_LIMITS.depth;depth++)nested=el('tufte-span',[nested],{kind:'sans'});
+ paragraph.children=[nested];
+ assert.equal(validateDocument(document).ok,true);
+ paragraph.children=[el('tufte-span',[nested],{kind:'sans'})];
+ assert.ok(has(validateDocument(document),'LIMIT_EXCEEDED'));
+ paragraph.children=[text('x')];
+ document.assets=Array.from({length:DOCUMENT_LIMITS.assets},(_,i)=>({id:'asset-'+i,src:'/image.png',mimeType:'image/png'}));
+ assert.equal(validateDocument(document).ok,true);
+ document.assets.push({id:'asset-overflow',src:'/image.png',mimeType:'image/png'});
+ assert.ok(has(validateDocument(document),'INVALID_ASSETS'));
 });

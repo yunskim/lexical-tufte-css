@@ -5,6 +5,36 @@ import {$getRoot,$createParagraphNode,$createTextNode,$getSelection} from 'lexic
 import {LinkNode,$createLinkNode} from '@lexical/link';
 import {SidenoteNode,MarginnoteNode,InlineImageNode,$createSidenoteNode,$createMarginnoteNode,$createInlineImageNode,$reidentifyPastedNotes,$prepareNoteComposition,TufteSpanNode,$createTufteSpanNode,$insertNotePhrasing} from '../dist/index.js';
 function editor(){return createHeadlessEditor({namespace:'note-test',nodes:[SidenoteNode,MarginnoteNode,InlineImageNode,LinkNode,TufteSpanNode],onError(error){throw error;}});}
+test('nested rich note text owns its formatting instead of derived container state',()=>{
+ const e=editor();
+ e.update(()=>{
+  for(const createNote of [$createSidenoteNode,$createMarginnoteNode]){
+   const child=$createTextNode('Nested italic').toggleFormat('italic');
+   const note=createNote(createNote===$createSidenoteNode?'nested-side':'nested-margin').append(
+    $createLinkNode('https://example.org/source').append($createTufteSpanNode('sans').append(child)));
+   $getRoot().append($createParagraphNode().append(note));
+   // The DOM reconciler writes these derived fields after loading a note.
+   note.setTextFormat(2).setTextStyle('color: red;');
+   const json=note.exportJSON();
+   assert.equal(json.textFormat,undefined);assert.equal(json.textStyle,undefined);
+   assert.equal(json.children.length,0,'children are filled by state serialization');
+   assert.equal(child.getFormat(),2);assert.equal(child.getTextContent(),'Nested italic');
+  }
+ },{discrete:true});
+ const json=e.getEditorState().toJSON(),next=editor();
+ next.setEditorState(next.parseEditorState(JSON.stringify(json)));
+ assert.deepEqual(next.getEditorState().toJSON(),json);
+});
+test('textless note retains explicit insertion formatting through JSON restore',()=>{
+ const e=editor();
+ e.update(()=>{
+  const note=$createSidenoteNode('image-only').append($createInlineImageNode('/fixture.svg','Image only'));
+  note.setTextFormat(2);$getRoot().append($createParagraphNode().append(note));
+ },{discrete:true});
+ const json=e.getEditorState().toJSON();assert.equal(json.root.children[0].children[0].textFormat,2);
+ const next=editor();next.setEditorState(next.parseEditorState(JSON.stringify(json)));
+ assert.deepEqual(next.getEditorState().toJSON(),json);
+});
 test('rich inline note survives JSON restore with type, identity and body position',()=>{
  const e=editor();
  e.update(()=>{
@@ -26,7 +56,7 @@ test('future note schema and active image URL are rejected',()=>{
  const e=editor();
  e.update(()=>{$getRoot().append($createParagraphNode().append($createSidenoteNode('n').append($createTextNode('내용'))));},{discrete:true});
  const json=e.getEditorState().toJSON();json.root.children[0].children[0].version=2;
- assert.throws(()=>e.parseEditorState(JSON.stringify(json)),/Unsupported/);
+ assert.throws(()=>e.parseEditorState(JSON.stringify(json)),/Invalid sidenote/);
  e.update(()=>assert.throws(()=>InlineImageNode.importJSON({version:1,src:'javascript:alert(1)',alt:''}),/Unsupported|Invalid/),{discrete:true});
 });
 
@@ -45,6 +75,47 @@ test('image metadata and relative URL survive Lexical JSON roundtrip',()=>{
  restored.setEditorState(restored.parseEditorState(JSON.stringify(json)));
  assert.deepEqual(restored.getEditorState().toJSON(),json);
 });
+test('editing image presentation preserves managed asset identity and rejects partial invalid updates',()=>{
+ const e=editor();
+ e.update(()=>{
+  const image=$createInlineImageNode('/fixture.svg','Original','asset-1',640,480);
+  $getRoot().append($createParagraphNode().append($createSidenoteNode('image-note').append(image)));
+  const before=image.exportJSON();
+  assert.throws(()=>image.setImagePresentation('Changed',0,480),/Invalid image properties/);
+  assert.deepEqual(image.exportJSON(),before,'Rejected dimension must not change the image or its metadata');
+  image.setImagePresentation('Changed',320,240);
+  const after=image.exportJSON();
+  assert.equal(after.alt,'Changed');
+  assert.equal(after.width,320);assert.equal(after.height,240);
+  assert.equal(after.assetId,'asset-1');
+  assert.equal(after.src,'/fixture.svg');
+  image.setImagePresentation('Changed again');
+  const cleared=image.exportJSON();
+  assert.equal(Object.hasOwn(cleared,'width'),false);
+  assert.equal(Object.hasOwn(cleared,'height'),false);
+  assert.equal(cleared.assetId,'asset-1');
+ },{discrete:true});
+ const json=e.getEditorState().toJSON();
+ const restored=editor();restored.setEditorState(restored.parseEditorState(JSON.stringify(json)));
+ assert.deepEqual(restored.getEditorState().toJSON(),json);
+});
+
+test('host-asset locator remains detached and intact when image description and size change',()=>{
+ const e=editor(),locator={namespace:'magnolia',assetId:'original',revisionId:'rev-3'};
+ e.update(()=>{
+  const image=$createInlineImageNode('/fixture.svg','Original',undefined,128,96,locator);
+  $getRoot().append($createParagraphNode().append(image));
+  const read=image.getImageProperties();
+  assert.deepEqual(read.hostAsset,locator);
+  read.hostAsset.assetId='mutated-copy';
+  assert.equal(image.exportJSON().hostAsset.assetId,'original');
+  image.setImagePresentation('Revised image',64,48);
+  assert.deepEqual(image.exportJSON().hostAsset,locator);
+  assert.equal(image.exportJSON().width,64);
+  assert.equal(image.exportJSON().alt,'Revised image');
+ },{discrete:true});
+});
+
 test('image and note validation share document constraints',()=>{
  const e=editor();
  e.update(()=>{

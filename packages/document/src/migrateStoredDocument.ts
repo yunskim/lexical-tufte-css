@@ -1,5 +1,6 @@
 import type {Diagnostic} from './types.js';
 import {inspectStoredDocument} from './inspectStoredDocument.js';
+import {inspectStoredData} from './storedData.js';
 import {isRecord} from './schema.js';
 import {validateDocument} from './validate.js';
 import {validateDocumentV2,type TufteDocumentV2} from './validateV2.js';
@@ -8,28 +9,10 @@ export type MigrationResult=
  | {ok:true;document:TufteDocumentV2;from:{schemaVersion:1;formatVersion:'legacy-v1'}|{schemaVersion:2;formatVersion:1};to:{schemaVersion:2;formatVersion:1};diagnostics:[]}
  | {ok:false;diagnostics:Diagnostic[]};
 
-/**
- * Explicit envelope-only migration. This does not certify Lexical runtime
- * compatibility: the editor bridge must still reject lossy parse/export.
- */
-/** Convert only known legacy note wire identities; leave malformed payloads for validation to reject. */
-function containsUnsafeDescriptors(value:unknown,seen=new WeakSet<object>()):boolean{
- if(value===null||typeof value!=='object')return false;
- if(seen.has(value))return false;
- seen.add(value);
- if(Object.getOwnPropertySymbols(value).length)return true;
- for(const descriptor of Object.values(Object.getOwnPropertyDescriptors(value))){
-  if(!('value' in descriptor))return true;
-  if(containsUnsafeDescriptors(descriptor.value,seen))return true;
- }
- return false;
-}
+/** Convert only known legacy note wire identities in a detached payload. */
 function normalizeLegacyNotes(input:unknown):unknown{
  if(!isRecord(input))return input;
- // Never invoke user-defined accessors during migration.
- if(containsUnsafeDescriptors(input))return input;
- let copy:Record<string,unknown>;
- try{copy=structuredClone(input);}catch{return input;}
+ const copy=structuredClone(input);
  const seen=new WeakSet<object>();
  const visit=(node:unknown):void=>{
   if(!isRecord(node)||seen.has(node))return;
@@ -43,8 +26,14 @@ function normalizeLegacyNotes(input:unknown):unknown{
  if(isRecord(copy.lexicalState))visit(copy.lexicalState.root);
  return copy;
 }
+/** Migrate supported stored envelopes before the strict Lexical runtime round trip. */
 export function migrateStoredDocument(input:unknown):MigrationResult{
- const normalized=normalizeLegacyNotes(input);
+ const invalid=inspectStoredData(input);
+ if(invalid)return {ok:false,diagnostics:[invalid]};
+ let normalized:unknown;
+ try{normalized=normalizeLegacyNotes(input);}catch{
+  return {ok:false,diagnostics:[{code:'INVALID_DOCUMENT',path:'$',message:'Stored document could not be cloned as data'}]};
+ }
  const inspected=inspectStoredDocument(normalized);
  if(!inspected.ok)return inspected;
  if(inspected.format.schemaVersion===2){

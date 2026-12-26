@@ -1,5 +1,6 @@
 import {documentToEditorJSON,editorJSONToDocument,migrateStoredDocument,validateDocumentV2,type TufteDocumentV2,type Diagnostic,type TufteDocument} from '@lexical-tufte/document';
 import {CLEAR_HISTORY_COMMAND,HISTORY_MERGE_TAG,type EditorState,type LexicalEditor} from 'lexical';
+import {exportCanonicalEditorState,parseCanonicalEditorState} from './blockSerialization.js';
 
 type Failure={ok:false;diagnostics:Diagnostic[]};
 type Success<T>={ok:true;value:T;diagnostics:Diagnostic[]};
@@ -25,10 +26,10 @@ export function loadDocumentIntoEditor(editor:LexicalEditor,input:unknown):Failu
  const checked=documentToEditorJSON(input);
  if(!checked.ok)return checked;
  try{
-  const state=editor.parseEditorState(JSON.stringify(checked.state));
+  const state=parseCanonicalEditorState(editor,checked.state);
   // Lexical may normalize, discard or rewrite fields while importing.
   // Reject that conversion rather than claiming a lossless document roundtrip.
-  const parsed=state.toJSON();
+  const parsed=exportCanonicalEditorState(state);
   if(JSON.stringify(sortJSON(parsed))!==JSON.stringify(sortJSON(checked.state))){
    return failure('LEXICAL_IMPORT_LOSSY','Lexical import changed the serialized document state');
   }
@@ -50,10 +51,8 @@ export function loadDocumentIntoEditor(editor:LexicalEditor,input:unknown):Failu
 export function loadMigratedDocumentIntoEditor(editor:LexicalEditor,input:unknown):Failure|Success<TufteDocumentV2>{
  const migrated=migrateStoredDocument(input);
  if(!migrated.ok)return migrated;
- // Project only the fields understood by the legacy strict bridge.
- const {id,locale,title,subtitle,lexicalState,assets}=migrated.document;
- const legacy:TufteDocument={schemaVersion:1,id,locale,title,lexicalState,assets};
- if(subtitle!==undefined)legacy.subtitle=subtitle;
+ const {editorFormat:_format,...content}=migrated.document;
+ const legacy:TufteDocument={...content,schemaVersion:1};
  const imported=loadDocumentIntoEditor(editor,legacy);
  if(!imported.ok)return imported;
  // The strict loader applies the shared document replacement/history policy.
@@ -62,7 +61,7 @@ export function loadMigratedDocumentIntoEditor(editor:LexicalEditor,input:unknow
 /** Export is checked against the document schema; no unknown Lexical keys are removed. */
 export function exportEditorToDocument(editor:LexicalEditor,base:unknown):Failure|Success<TufteDocument>{
  try{
-  const state=editor.getEditorState().toJSON();
+  const state=exportCanonicalEditorState(editor.getEditorState());
   const checked=editorJSONToDocument(base,state);
   return checked.ok?{ok:true,value:checked.document,diagnostics:[]}:{ok:false,diagnostics:checked.diagnostics};
  }catch(error){
@@ -78,12 +77,8 @@ export function exportEditorToDocument(editor:LexicalEditor,base:unknown):Failur
 export function exportEditorToDocumentV2(editor:LexicalEditor,base:unknown):Failure|Success<TufteDocumentV2>{
  const checked=validateDocumentV2(base);
  if(!checked.ok)return checked;
- const {id,locale,title,subtitle,assets}=checked.document;
- const legacy:TufteDocument={
-  schemaVersion:1,id,locale,title,assets:structuredClone(assets),
-  lexicalState:structuredClone(checked.document.lexicalState),
-  ...(subtitle===undefined?{}:{subtitle}),
- };
+ const {editorFormat:_format,...content}=checked.document;
+ const legacy:TufteDocument={...content,schemaVersion:1};
  const exported=exportEditorToDocument(editor,legacy);
  if(!exported.ok)return exported;
  const candidate={...exported.value,schemaVersion:2,editorFormat:{engine:'lexical',formatVersion:1}};

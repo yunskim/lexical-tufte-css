@@ -17,7 +17,22 @@ try {
  const editor=page.getByRole('textbox',{name:'본문과 사이드노트 편집'});
  await editor.waitFor();
  const inNote=()=>page.evaluate(()=>Boolean(window.getSelection()?.anchorNode?.parentElement?.closest('[data-note-id]')));
- await editor.click();await page.keyboard.press('Control+Home');
+ const placeCaretBeforeNote=async()=>{
+  await editor.evaluate(element=>{
+   element.focus();
+   const walker=document.createTreeWalker(element,NodeFilter.SHOW_TEXT);
+   const text=walker.nextNode();
+   if(!text?.textContent||text.parentElement?.closest('[data-note-id]'))throw Error('Expected body text before the first note');
+   window.getSelection().collapse(text,0);
+  });
+ };
+ await placeCaretBeforeNote();
+ // Shared command API must preserve both prototype toolbar buttons.
+ await page.getByRole('button',{name:'다음 노트로',exact:true}).click();
+ assert.equal(await inNote(),true,'Next-note toolbar uses the shared command');
+ await page.getByRole('button',{name:'본문으로',exact:true}).click();
+ assert.equal(await inNote(),false,'Return-to-body toolbar uses the shared command');
+ await placeCaretBeforeNote();
  await page.keyboard.press('Alt+ArrowDown');
  assert.equal(await inNote(),true,'Alt+Down enters next note');
  await page.keyboard.insertText('검증 ');
@@ -51,13 +66,20 @@ try {
  const before=await page.getByRole('textbox',{name:'문서 JSON',exact:true}).inputValue();
  const html=await page.getByRole('textbox',{name:'발행 HTML',exact:true}).inputValue();
  assert.match(html,/class="sidenote"/);assert.match(html,/code_test/);assert.match(html,/alt="프로토타입의 파란 막대 그림"/);
+ assert.doesNotMatch(html,/data-tufte-note=|tufte-note-editor/,
+  'Published notes must not leak obsolete wrappers or editor markup');
  const valid=await page.evaluate(html=>{
   const doc=new DOMParser().parseFromString(html,'text/html');
-  return [...doc.querySelectorAll('[data-tufte-note]')].every(n=>{
-   const [label,input,payload]=n.children;
-   return label?.tagName==='LABEL'&&input?.tagName==='INPUT'&&payload?.className==='sidenote'&&label.htmlFor===input.id;
+  const inputs=[...doc.querySelectorAll('input.margin-toggle[type="checkbox"]')];
+  // A missing wrapper must not make a vacuous .every() pass: check count first.
+  return inputs.length===2&&inputs.every(input=>{
+   const label=[...doc.querySelectorAll('label.margin-toggle')].find(label=>label.htmlFor===input.id);
+   const payload=input.nextElementSibling;
+   return !!input.id&&label===input.previousElementSibling&&
+    payload?.matches('span.sidenote')&&
+    input.getAttribute('aria-label')==='Toggle sidenote';
   });
- },html);assert.equal(valid,true,'export keeps adjacent label/input/payload');
+ },html);assert.equal(valid,true,'two notes retain adjacent label/input/payload and accessible names');
  await page.reload();await editor.waitFor();
  await page.getByRole('button',{name:'불러오기',exact:true}).click();
  await page.getByRole('button',{name:'JSON·HTML 확인',exact:true}).click();

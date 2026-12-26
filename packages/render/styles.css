@@ -1,6 +1,22 @@
 /* Scoped publication styles. Include alongside Tufte CSS. */
-.tufte-article { counter-reset: sidenote-counter; }
-.tufte-article .tufte-pre-wrap { white-space: pre-wrap; }
+@import url("./fonts/fonts.css");
+
+/* Keep floating notes in their own article and allow long words to fit. */
+.tufte-article {
+  counter-reset: sidenote-counter;
+  display: flow-root;
+  overflow-wrap: anywhere;
+  font-family: et-book, "Lexical Tufte Han Serif", "Source Han Serif K", "Source Han Serif KR", Palatino, Georgia, serif;
+}
+.tufte-article .sans {
+  font-family: "Lexical Tufte Han Sans", "Source Han Sans K", "Source Han Sans KR", "Gill Sans", Calibri, sans-serif;
+}
+.tufte-article .numeral {
+  font-family: et-book-roman-old-style, "Lexical Tufte Han Serif", "Source Han Serif K", "Source Han Serif KR", Palatino, Georgia, serif;
+}
+.tufte-article .table-wrapper {
+  font-family: "Lexical Tufte Han Sans", "Source Han Sans K", "Source Han Sans KR", "Trebuchet MS", "Gill Sans", sans-serif;
+}
 .tufte-article.tufte-align-left, .tufte-article .tufte-align-left { text-align: left; }
 .tufte-article.tufte-align-center, .tufte-article .tufte-align-center { text-align: center; }
 .tufte-article.tufte-align-right, .tufte-article .tufte-align-right { text-align: right; }
@@ -8,12 +24,82 @@
 .tufte-article.tufte-align-start, .tufte-article .tufte-align-start { text-align: start; }
 .tufte-article.tufte-align-end, .tufte-article .tufte-align-end { text-align: end; }
 
-/* SVG supplies an intrinsic ratio without inline style under strict CSP. */
-.tufte-article .tufte-embed { position: relative; max-width: 55%; }
-.tufte-article .tufte-embed.fullwidth { max-width: 90%; }
+/* A wide article already exposes its notes. Keep its hidden controls out of
+   the tab order, and restore focusability only where the notes collapse. */
+.tufte-article input.margin-toggle {
+  display: block;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  clip-path: inset(50%);
+  visibility: hidden;
+}
+
+@media (max-width: 760px) {
+  .tufte-article input.margin-toggle {
+    visibility: visible;
+  }
+
+  /* Newthought can wrap the label but leave the checkbox directly after it. */
+  .tufte-article label.margin-toggle:has(+ input.margin-toggle:focus-visible),
+  .tufte-article span.newthought:has(+ input.margin-toggle:focus-visible) > label.margin-toggle.sidenote-number {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+}
+
+/* Size both embed layouts from the wrapper's own width. Percentage padding
+   in the official example is relative to the parent, not the wrapper. */
+.tufte-article :is(.iframe-wrapper, .tufte-embed) { width: 55%; max-width: 90%; }
+.tufte-article :is(.iframe-wrapper, .tufte-embed).fullwidth { width: 90%; }
+.tufte-article .iframe-wrapper { padding: 0; height: auto; aspect-ratio: 16 / 9; }
+.tufte-article .iframe-wrapper iframe { border: 0; display: block; }
+
+/* Other embeds retain arbitrary intrinsic ratios under strict CSP. */
+.tufte-article .tufte-embed { position: relative; }
 .tufte-article .tufte-embed > svg { display: block; width: 100%; height: auto; pointer-events: none; }
 .tufte-article .tufte-embed iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0; }
-@media (max-width: 760px) { .tufte-article .tufte-embed { max-width: 90%; } }
+@media (max-width: 760px) {
+  .tufte-article :is(.iframe-wrapper, .tufte-embed) { width: 90%; }
+}
 
 /* Composed ImageQuilt: retain its intrinsic ratio within a Tufte figure. */
 .tufte-article figure img.imagequilt { display: block; max-width: 100%; height: auto; }
+
+.tufte-article :is(.sidenote, .marginnote) {
+  overflow-wrap: anywhere;
+}
+
+.tufte-article :is(figure.fullwidth, div.fullwidth):not(.iframe-wrapper, .tufte-embed) { display: flow-root; }
+@media (min-width: 761px) {
+  .tufte-article figure.fullwidth > .marginnote {
+    width: 33%;
+    margin-inline-end: 0;
+  }
+}
+.tufte-article table.fullwidth { width: 90%; }
+.tufte-article .table-wrapper { width: 90%; overflow-x: auto; }
+.tufte-article .table-wrapper:focus-visible,
+.tufte-article .table-wrapper :is(th,td):focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.tufte-article .table-wrapper.tufte-table-fullwidth { clear: both; }
+@media (min-width: 761px) {
+  .tufte-article .table-wrapper.tufte-table-body { width: 55%; }
+}
+.tufte-article .table-wrapper > table { width: max-content; min-width: 100%; }
+.tufte-article :is(td, th) { overflow-wrap: anywhere; }
+.tufte-article pre { max-width: 100%; }
+.tufte-article pre > code { box-sizing: border-box; max-width: 100%; white-space: pre; }
+.tufte-article .tufte-code-token[data-highlight="comment"] { color: #635e52; }
+.tufte-article .tufte-code-token[data-highlight="keyword"] { color: #692a73; font-weight: bold; }
+.tufte-article .tufte-code-token[data-highlight="string"] { color: #276343; }
+.tufte-article .tufte-code-token[data-highlight="number"] { color: #845021; }
+@media (prefers-color-scheme: dark) {
+  .tufte-article .tufte-code-token[data-highlight="comment"] { color: #b7ad9e; }
+  .tufte-article .tufte-code-token[data-highlight="keyword"] { color: #dda7ed; }
+  .tufte-article .tufte-code-token[data-highlight="string"] { color: #9ed8b4; }
+  .tufte-article .tufte-code-token[data-highlight="number"] { color: #e7b585; }
+}

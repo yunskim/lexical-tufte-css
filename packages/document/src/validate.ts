@@ -1,5 +1,6 @@
 import type {AssetRef,Diagnostic,TufteDocument,ValidationResult} from './types.js';
 import {DOCUMENT_LIMITS as L,NODE_SCHEMA,isIdentifier,isRecord,isSafeURL,isEmbedURL} from './schema.js';
+import {inspectStoredData} from './storedData.js';
 const base=['type','version','children','direction','format','indent','textFormat','textStyle'];
 const integer=(x:unknown,min:number,max:number)=>typeof x==='number'&&Number.isSafeInteger(x)&&x>=min&&x<=max;
 const enumeration=(x:unknown,values:readonly unknown[])=>values.includes(x);
@@ -10,13 +11,36 @@ export function validateDocument(input:unknown):ValidationResult{
  const add=(code:string,path:string,message:string)=>{if(diagnostics.length<L.diagnostics)diagnostics.push({code,path,message});};
  const unknownFields=(obj:Record<string,unknown>,keys:readonly string[],path:string)=>{for(const key of Object.keys(obj))if(!keys.includes(key))add('UNKNOWN_FIELD',`${path}.${key}`,'Unrecognized field');};
  if(!plain(input))return {ok:false,diagnostics:[{code:'INVALID_DOCUMENT',path:'$',message:'Expected plain document object without accessors'}]};
- unknownFields(input,['schemaVersion','id','locale','title','subtitle','lexicalState','assets'],'$');
+ const invalid=inspectStoredData(input);
+ if(invalid)return {ok:false,diagnostics:[invalid]};
+ unknownFields(input,['schemaVersion','id','locale','title','titleId','titleCode','subtitle','subtitleCode','lexicalState','assets'],'$');
  if(input.schemaVersion!==1)add('UNSUPPORTED_VERSION','$.schemaVersion','Only schemaVersion 1 is supported');
  if(!isIdentifier(input.id))add('INVALID_ID','$.id','Invalid document identifier');
  let locale=false;if(typeof input.locale==='string'&&input.locale.length<=64)try{locale=Intl.getCanonicalLocales(input.locale).length===1;}catch{}
  if(!locale)add('INVALID_LOCALE','$.locale','Expected BCP 47 locale');
  if(!nonempty(input.title,1000))add('INVALID_TITLE','$.title','Expected title up to 1000 characters');
+ if(input.titleId!==undefined&&!isIdentifier(input.titleId))add('INVALID_TITLE_ID','$.titleId','Title anchor must be a safe HTML identifier');
+ const titleId=input.titleId;
  if(input.subtitle!==undefined&&(typeof input.subtitle!=='string'||input.subtitle.length>2000))add('INVALID_SUBTITLE','$.subtitle','Invalid subtitle');
+ function validateHeadingCode(text:unknown,ranges:unknown,path:string){
+  if(ranges===undefined)return;
+  if(typeof text!=='string'||!Array.isArray(ranges)||ranges.length===0||ranges.length>text.length){
+   add('INVALID_HEADING_CODE',path,'Expected code ranges over the heading text');return;
+  }
+  const boundary=(index:number)=>!(index>0&&index<text.length&&/[\uD800-\uDBFF]/.test(text[index-1]!)&&/[\uDC00-\uDFFF]/.test(text[index]!));
+  let previousEnd=-1;
+  for(const [i,range] of ranges.entries()){
+   if(!plain(range)||Object.keys(range).length!==2||
+      typeof range.start!=='number'||typeof range.end!=='number'||
+      !integer(range.start,previousEnd+1,text.length)||!integer(range.end,range.start+1,text.length)||
+      !boundary(range.start)||!boundary(range.end)){
+    add('INVALID_HEADING_CODE',path+'['+i+']','Expected ordered, separated code ranges at character boundaries');return;
+   }
+   previousEnd=range.end;
+  }
+ }
+ validateHeadingCode(input.title,input.titleCode,'$.titleCode');
+ validateHeadingCode(input.subtitle,input.subtitleCode,'$.subtitleCode');
  const assets=new Map<string,AssetRef>();
  if(!Array.isArray(input.assets)||input.assets.length>L.assets)add('INVALID_ASSETS','$.assets','Expected at most 1000 assets');
  else for(const [i,a] of input.assets.entries()){
@@ -31,7 +55,7 @@ export function validateDocument(input:unknown):ValidationResult{
   if(a.sha256!==undefined&&(typeof a.sha256!=='string'||! /^[0-9a-f]{64}$/.test(a.sha256)))add('INVALID_CHECKSUM',p+'.sha256','Expected lowercase SHA-256 hex');
   if(isIdentifier(a.id))assets.set(a.id,a as AssetRef);
  }
- const seen=new WeakSet<object>(),notes=new Set<string>();let count=0,textLength=0,exhausted=false;
+ const seen=new WeakSet<object>(),notes=new Set<string>(),headingIds=new Set<string>();let count=0,textLength=0,exhausted=false;
  function visit(raw:unknown,path:string,parent:string|undefined,depth:number,inNote:boolean,inLink:boolean){
   if(exhausted)return;
   if(depth>L.depth||++count>L.nodes){add('LIMIT_EXCEEDED',path,'Depth/node budget exceeded');exhausted=true;return;}
@@ -53,7 +77,7 @@ export function validateDocument(input:unknown):ValidationResult{
    if(type==='tufte-table-layout'&&(raw.children.length!==1||!plain(raw.children[0])||raw.children[0].type!=='table'))add('INVALID_TABLE_LAYOUT',path,'Expected exactly one table');
    if(type==='tufte-figure'){
     const types=raw.children.map(n=>plain(n)?n.type:null);
-    if(!['tufte-inline-image','tufte-imagequilt'].includes(String(types[0]))||types.filter(t=>t==='tufte-inline-image'||t==='tufte-imagequilt').length!==1||types.filter(t=>t==='tufte-caption').length>1)add('INVALID_FIGURE',path,'Expected one leading image and at most one caption');
+    if(types.filter(t=>t==='tufte-inline-image'||t==='tufte-imagequilt').length!==1||types.filter(t=>t==='tufte-caption').length>1||(types.indexOf('tufte-caption')!==-1&&types.indexOf('tufte-caption')<types.findIndex(t=>t==='tufte-inline-image'||t==='tufte-imagequilt')))add('INVALID_FIGURE',path,'Expected one image, optional margin notes, and at most one caption after the image');
     for(const child of raw.children)if(plain(child)&&child.type==='tufte-sidenote')add('INVALID_FIGURE_NOTE',path,'Direct figure notes must be margin notes');
    }
    if(type==='tufte-definition-list'){
@@ -77,6 +101,14 @@ export function validateDocument(input:unknown):ValidationResult{
    if(type==='tab'&&raw.text!=='\t')add('INVALID_TAB',path+'.text','Tab node must contain one tab');
    if(type==='code-highlight'&&raw.highlightType!==null&&(typeof raw.highlightType!=='string'||!/^[a-zA-Z][a-zA-Z0-9_-]{0,63}$/.test(raw.highlightType)))add('INVALID_HIGHLIGHT',path+'.highlightType','Invalid highlight token');
   }
+  if(type==='paragraph'&&raw.tufteClass!==undefined&&raw.tufteClass!=='sans')add('INVALID_PARAGRAPH_CLASS',path+'.tufteClass','Only sans is supported');
+  if(type==='quote'&&raw.cite!==undefined&&!isSafeURL(raw.cite,'link'))add('INVALID_QUOTE_CITE',path+'.cite','Invalid quote cite URL');
+  if(type==='heading'&&raw.id!==undefined){
+   if(!isIdentifier(raw.id))add('INVALID_HEADING_ID',path+'.id','Heading ID must be a safe identifier');
+   else if(headingIds.has(raw.id))add('DUPLICATE_HEADING_ID',path+'.id','Heading anchor ID is already used');
+   else headingIds.add(raw.id);
+  }
+  if(type==='heading'&&titleId!==undefined&&raw.id===titleId)add('DUPLICATE_TITLE_ID',path+'.id','Heading ID conflicts with document title');
   if(type==='heading'&&!enumeration(raw.tag,['h2','h3']))add('INVALID_HEADING',path+'.tag','Only h2/h3 supported');
   if(type==='list'&&(!enumeration(raw.listType,['bullet','number'])||raw.tag!==(raw.listType==='bullet'?'ul':'ol')||!integer(raw.start,1,Number.MAX_SAFE_INTEGER)))add('INVALID_LIST',path,'Invalid list kind/tag/start');
   if(type==='listitem'&&raw.checked!==undefined)add('UNSUPPORTED_PROPERTY',path+'.checked','Checklist semantics are outside this schema');
@@ -120,7 +152,10 @@ export function validateDocument(input:unknown):ValidationResult{
    if(!isIdentifier(raw.noteId)||notes.has(String(raw.noteId)))add('INVALID_NOTE_ID',path+'.noteId','Invalid or duplicate note id');notes.add(String(raw.noteId));
   }
   if(['tufte-figure','tufte-code','tufte-embed'].includes(type)&&!enumeration(raw.width,['body','fullwidth']))add('INVALID_WIDTH',path+'.width','Invalid width');
-  if(type==='tufte-table-layout'&&!enumeration(raw.layout,['body','fullwidth','scroll']))add('INVALID_LAYOUT',path+'.layout','Invalid table layout');
+  if(type==='tufte-table-layout'){
+   if(!enumeration(raw.layout,['body','fullwidth','scroll']))add('INVALID_LAYOUT',path+'.layout','Invalid table layout');
+   if(raw.caption!==undefined&&!nonempty(raw.caption,200))add('INVALID_TABLE_CAPTION',path+'.caption','Expected a table caption of up to 200 characters');
+  }
   if(type==='table'){
    if(raw.colWidths!==undefined&&(!Array.isArray(raw.colWidths)||raw.colWidths.length===0||raw.colWidths.some(w=>!integer(w,1,Number.MAX_SAFE_INTEGER))))add('INVALID_COLUMN_WIDTHS',path+'.colWidths','Expected positive column widths');
    if(raw.rowStriping!==undefined&&typeof raw.rowStriping!=='boolean')add('INVALID_TABLE_PROPERTY',path+'.rowStriping','Expected boolean');
@@ -140,6 +175,7 @@ export function validateDocument(input:unknown):ValidationResult{
    if(!isEmbedURL(raw.src,raw.provider))add('UNSAFE_EMBED',path+'.src','Unsupported provider URL');
    if(!nonempty(raw.title,1000))add('INVALID_EMBED_TITLE',path+'.title','Embed needs accessible title');
    if(!enumeration(raw.wrapper,['figure','div'])||typeof raw.aspectRatio!=='number'||!Number.isFinite(raw.aspectRatio)||raw.aspectRatio<0.1||raw.aspectRatio>10)add('INVALID_EMBED_LAYOUT',path,'Invalid wrapper/aspect ratio');
+   if(raw.layout!==undefined&&(raw.layout!=='tufte'||raw.aspectRatio!==16/9))add('INVALID_EMBED_LAYOUT',path+'.layout','Tufte layout requires the fixed 16:9 CSS rule');
   }
  }
  if(!plain(input.lexicalState)||Object.keys(input.lexicalState).some(k=>k!=='root'))add('INVALID_STATE','$.lexicalState','Expected plain state containing only root');

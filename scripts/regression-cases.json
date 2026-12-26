@@ -1,0 +1,202 @@
+{
+  "E014": {
+    "prevention": "M012",
+    "checks": [["pnpm", "check:editor-regression-contracts"], ["node", "--test", "scripts/regression-review.test.mjs"]]
+  },
+  "E177": {
+    "prevention": "M158",
+    "checks": [["pnpm", "build"], ["node", "--test", "tests/host-asset-connection.test.mjs"], ["node", "tests/controlled-host-assets-browser.mjs"]]
+  },
+  "E178": {
+    "prevention": "M159",
+    "checks": [["pnpm", "build"], ["node", "--test", "packages/render/test/render.test.mjs"]]
+  },
+  "E186": {
+    "prevention": "M167",
+    "checks": [["pnpm", "build"], ["node", "--test", "packages/lexical/test/document-asset-commands.test.mjs"]]
+  },
+  "E187": {
+    "prevention": "M168",
+    "checks": [["pnpm", "build"], ["node", "--test", "packages/render/test/render.test.mjs"]]
+  },
+  "E188": {
+    "prevention": "M169",
+    "checks": [["pnpm", "typecheck:playground"]]
+  },
+  "E189": {
+    "prevention": "M170",
+    "checks": [["pnpm", "build"], ["node", "--test", "packages/document/test/html-media-fragment.test.mjs"]]
+  },
+  "E190": {
+    "prevention": "M171",
+    "checks": [["pnpm", "test:html-media-import"]]
+  },
+  "E191": {
+    "prevention": "M172",
+    "checks": [["pnpm", "test:publication-parity"]]
+  },
+  "E192": {
+    "prevention": "M173",
+    "checks": [["pnpm", "build"], ["node", "--test", "packages/document/test/html-document.test.mjs"]]
+  },
+  "E193": {
+    "prevention": "M174",
+    "checks": [["pnpm", "test:html-document-import"]]
+  },
+  "E194": {
+    "prevention": "M175",
+    "checks": [["pnpm", "test:html-document-import"]]
+  },
+  "E195": {
+    "prevention": "M176",
+    "checks": [["pnpm", "typecheck:playground"], ["pnpm", "package:check"]]
+  },
+  "E196": {
+    "prevention": "M177",
+    "checks": [["pnpm", "build"], ["node", "--test", "packages/document/test/concrete-note-migration.test.mjs"], ["node", "--test", "packages/document/test/sqlite-restore.test.mjs"]]
+  },
+  "E197": {
+    "prevention": "M178",
+    "checks": [["pnpm", "test:json-migration"]]
+  },
+  "E036": {
+    "prevention": "M033",
+    "checks": [["pnpm", "build"], ["node", "--test", "packages/document/test/document.test.mjs"]]
+  },
+  "E198": {
+    "prevention": "M179",
+    "checks": [["pnpm", "test:json-rejection"]]
+  },
+  "E199": {
+    "prevention": "M180",
+    "checks": [["pnpm", "test:json-rejection"]]
+  },
+  "E200": {
+    "prevention": "M181",
+    "checks": [["pnpm", "build"], ["node", "--test", "packages/document/test/backup-file.test.mjs"]]
+  },
+  "E201": {
+    "prevention": "M182",
+    "checks": [["pnpm", "build"], ["node", "--test", "packages/document/test/backup-file.test.mjs"]]
+  },
+  "E203": {
+    "prevention": "M184",
+    "checks": [["pnpm", "test:tufte-actions"]]
+  },
+  "E204": {
+    "prevention": "M185",
+    "checks": [["pnpm", "typecheck:playground"]]
+  },
+  "E206": {
+    "prevention": "M187",
+    "checks": [["pnpm", "test:tufte-actions"]]
+  },
+  "E207": {
+    "prevention": "M188",
+    "checks": [["pnpm", "test:tufte-floating"]]
+  },
+  "E210": {
+    "prevention": "M191",
+    "checks": [["pnpm", "test:playground-blocks"]]
+  },
+  "E211": {
+    "prevention": "M192",
+    "checks": [["pnpm", "test:playground-blocks"]]
+  },
+  "E212": {
+    "prevention": "M193",
+    "checks": [["pnpm", "typecheck:playground"]]
+  },
+  "E213": {
+    "prevention": "M194",
+    "checks": [["pnpm", "test:playground-blocks"]]
+  },
+  "E214": {
+    "prevention": "M195",
+    "checks": [["pnpm", "test:playground-drafts"]]
+  },
+  "E215": {
+    "prevention": "M196",
+    "checks": [["pnpm", "test:playground-assets"]]
+  },
+  "E216": {
+    "prevention": "M197",
+    "checks": [["pnpm", "test:playground-blocks"]]
+  },
+  "E217": {
+    "prevention": "M198",
+    "checks": [["pnpm", "test:playground-mobile-notes"]]
+  },
+  "E218": {
+    "prevention": "M199",
+    "checks": [["pnpm", "test:playground-drafts"]]
+  },
+  "E219": {
+    "prevention": "M200",
+    "checks": [["pnpm", "test:theme-modes"]]
+  },
+  "E220": {
+    "prevention": "M201",
+    "checks": [["pnpm", "test:playground-drafts"]]
+  },
+  "E221": {
+    "prevention": "M202",
+    "checks": [["pnpm", "test:theme-modes"]]
+  },
+  "E222": {
+    "prevention": "M203",
+    "checks": [["pnpm", "test:playground-theme"]]
+  },
+  "E223": {
+    "prevention": "M204",
+    "checks": [["pnpm", "test:blog-example"]]
+  },
+  "E224": {
+    "prevention": "M205",
+    "checks": [["pnpm", "test:blog-example"]]
+  },
+  "E225": {
+    "prevention": "M206",
+    "checks": [["pnpm", "test:blog-example"]]
+  },
+  "E226": {
+    "prevention": "M207",
+    "checks": [["pnpm", "test:p6-accessibility"]]
+  },
+  "E227": {
+    "prevention": "M208",
+    "checks": [["pnpm", "test:p6-responsive"]]
+  },
+  "E228": {
+    "prevention": "M209",
+    "checks": [["pnpm", "test:p6-accessibility"]]
+  },
+  "E229": {
+    "prevention": "M210",
+    "checks": [["pnpm", "test:tufte-actions"]]
+  },
+  "E230": {
+    "prevention": "M211",
+    "checks": [["pnpm", "test:tufte-actions"]]
+  },
+  "E231": {
+    "prevention": "M212",
+    "checks": [["pnpm", "test:p6-accessibility"], ["pnpm", "test:tab-focus"]]
+  },
+  "E232": {
+    "prevention": "M213",
+    "checks": [["pnpm", "test:p6-accessibility"]]
+  },
+  "E233": {
+    "prevention": "M214",
+    "checks": [["pnpm", "test:p6-accessibility"]]
+  },
+  "E234": {
+    "prevention": "M215",
+    "checks": [["pnpm", "release:dry-run"]]
+  },
+  "E235": {
+    "prevention": "M216",
+    "checks": [["pnpm", "release:dry-run"]]
+  }
+}

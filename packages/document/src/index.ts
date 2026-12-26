@@ -2,6 +2,7 @@ export * from './types.js';
 export {DOCUMENT_SCHEMA_VERSION,DOCUMENT_LIMITS,NODE_SCHEMA,isIdentifier,isSafeURL,isEmbedURL} from './schema.js';
 export {validateDocument,parseDocument} from './validate.js';
 export {validateMetadata,validatePostRecord,validatePostRecordV2,type PostRecordV2,isTimestamp} from './metadata.js';
+export {headingTextRuns} from './headingText.js';
 export {canonicalizeDocument,parseCanonicalDocument} from './canonical.js';
 export {assertStorageId,postStorageKey,slugCollisionKey,assertUniqueSlugs} from './storageKeys.js';
 export {documentToEditorJSON,editorJSONToDocument} from './editorBoundary.js';
@@ -17,3 +18,5 @@ export {HOST_REFERENCE_CLASS,HOST_REFERENCE_ATTRIBUTES,hostReferenceAttributes} 
 
 /** Accessible labels for note toggles shared by editor and published HTML. */
 export const NOTE_TOGGLE_ACCESSIBLE_NAME={sidenote:'Toggle sidenote',marginnote:'Toggle marginnote'} as const;
+
+export {EMBED_FRAME_POLICY} from './embedFramePolicy.js';

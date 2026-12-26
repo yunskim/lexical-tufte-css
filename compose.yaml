@@ -1,0 +1,27 @@
+services:
+  blog:
+    image: lexical-tufte-blog:${TUFTE_BLOG_IMAGE_TAG:-local}
+    build:
+      context: .
+    ports:
+      - "127.0.0.1:${TUFTE_BLOG_HOST_PORT:-5192}:5192"
+    environment:
+      TUFTE_BLOG_ORIGIN: "${TUFTE_BLOG_ORIGIN:-http://127.0.0.1:${TUFTE_BLOG_HOST_PORT:-5192}}"
+    secrets:
+      - admin_token
+    volumes:
+      - blog_data:/var/lib/tufte
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    stop_grace_period: 30s
+    restart: unless-stopped
+
+secrets:
+  admin_token:
+    file: ${TUFTE_BLOG_ADMIN_TOKEN_PATH:?Set the path to the administrator token file}
+
+volumes:
+  blog_data:

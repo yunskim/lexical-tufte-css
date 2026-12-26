@@ -1,3 +1,4 @@
+import {exportCanonicalEditorState} from '../dist/index.js';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,writeFileSync,existsSync,mkdirSync} from 'node:fs';
@@ -17,6 +18,25 @@ import {TableNode,TableRowNode,TableCellNode,$createTableNode,$createTableRowNod
 const fixture=()=>JSON.parse(readFileSync(new URL('../../../fixtures/tufte/server-document.json',import.meta.url),'utf8'));
 const editorNodes=TUFTE_NODES;
 const editor=()=>createHeadlessEditor({namespace:'document-bridge-test',nodes:editorNodes,onError(e){throw e;}});
+test('Tufte iframe layout survives bridge, clone and disk without changing older embed defaults',()=>{
+ const source=editor();
+ source.update(()=>{
+  const section=$createSectionNode();
+  for(const wrapper of ['figure','div'])section.append($createEmbedNode('youtube','https://www.youtube-nocookie.com/embed/abcdefghijk','Tufte layout',wrapper,'body',16/9,'tufte'));
+  section.append($createEmbedNode('vimeo','https://player.vimeo.com/video/1234','Ratio layout','div','fullwidth',4/3));
+  $getRoot().append(section);
+ },{discrete:true});
+ source.update(()=>{$getRoot().getFirstChild().getFirstChild().getWritable();},{discrete:true});
+ const doc={...fixture(),lexicalState:exportCanonicalEditorState(source.getEditorState())},before=JSON.stringify(doc);
+ const next=editor(),loaded=loadMigratedDocumentIntoEditor(next,JSON.parse(before));
+ assert.equal(loaded.ok,true,JSON.stringify(loaded.diagnostics));
+ const saved=exportEditorToDocumentV2(next,loaded.value);assert.equal(saved.ok,true);
+ const nodes=saved.value.lexicalState.root.children[0].children;
+ assert.deepEqual(nodes.map(n=>n.layout),['tufte','tufte',undefined]);
+ assert.equal(Object.hasOwn(nodes[2],'layout'),false);
+ assert.equal(JSON.stringify(doc),before);
+ next.update(()=>assert.throws(()=>$createEmbedNode('vimeo','https://player.vimeo.com/video/1234','Conflict','div','body',4/3,'tufte'),/Invalid embed/),{discrete:true});
+});
 test('R02 strict Lexical bridge fails closed when a registered node is missing',()=>{
  const source=editor();
  source.update(()=>{
@@ -24,7 +44,7 @@ test('R02 strict Lexical bridge fails closed when a registered node is missing',
    $createParagraphNode().append($createTufteSpanNode('sans').append($createTextNode('등록 필요')))
   ));
  },{discrete:true});
- const base=fixture(),document={...base,lexicalState:source.getEditorState().toJSON()};
+ const base=fixture(),document={...base,lexicalState:exportCanonicalEditorState(source.getEditorState())};
  const withoutSpan=createHeadlessEditor({namespace:'bridge-missing-node',nodes:[SectionNode,SidenoteNode,MarginnoteNode,InlineImageNode,LinkNode],onError(e){throw e;}});
  const result=loadDocumentIntoEditor(withoutSpan,document);
  assert.equal(result.ok,false);
@@ -55,7 +75,7 @@ test('R02 valid document -> real Lexical -> validated document roundtrip',()=>{
   ));
  },{discrete:true});
  const base=fixture();
- const document={...base,lexicalState:source.getEditorState().toJSON()};
+ const document={...base,lexicalState:exportCanonicalEditorState(source.getEditorState())};
  const destination=editor();
  const imported=loadDocumentIntoEditor(destination,document);
  assert.equal(imported.ok,true,JSON.stringify(imported.diagnostics));
@@ -75,7 +95,7 @@ test('R02 figure and caption survive real Lexical document roundtrip',()=>{
    )
   ));
  },{discrete:true});
- const base=fixture(),document={...base,assets:[...base.assets,{id:'chart-1',src:'/figures/chart.svg',mimeType:'image/svg+xml',width:640,height:360}],lexicalState:source.getEditorState().toJSON()};
+ const base=fixture(),document={...base,assets:[...base.assets,{id:'chart-1',src:'/figures/chart.svg',mimeType:'image/svg+xml',width:640,height:360}],lexicalState:exportCanonicalEditorState(source.getEditorState())};
  const destination=editor(),loaded=loadDocumentIntoEditor(destination,document);
  assert.equal(loaded.ok,true,JSON.stringify(loaded.diagnostics));
  const exported=exportEditorToDocument(destination,document);
@@ -126,7 +146,7 @@ test('R02 ordered list survives Lexical roundtrip',()=>{
    )
   ));
  },{discrete:true});
- const base=fixture(),document={...base,lexicalState:source.getEditorState().toJSON()};
+ const base=fixture(),document={...base,lexicalState:exportCanonicalEditorState(source.getEditorState())};
  const destination=editor(),loaded=loadDocumentIntoEditor(destination,document);
  assert.equal(loaded.ok,true,JSON.stringify(loaded.diagnostics));
  const exported=exportEditorToDocument(destination,document);
@@ -151,7 +171,7 @@ test('R02 scroll table preserves cell headers and layout in Lexical roundtrip',(
   );
   $getRoot().append($createSectionNode().append($createTableLayoutNode('scroll').append(table)));
  },{discrete:true});
- const base=fixture(),document={...base,lexicalState:source.getEditorState().toJSON()};
+ const base=fixture(),document={...base,lexicalState:exportCanonicalEditorState(source.getEditorState())};
  const destination=editor(),loaded=loadDocumentIntoEditor(destination,document);
  assert.equal(loaded.ok,true,JSON.stringify(loaded.diagnostics));
  const exported=exportEditorToDocument(destination,document);
@@ -183,7 +203,7 @@ test('R03 document schema rejects a future table cell field without silent clean
    )
   ));
  },{discrete:true});
- const base=fixture(),document={...base,lexicalState:source.getEditorState().toJSON()};
+ const base=fixture(),document={...base,lexicalState:exportCanonicalEditorState(source.getEditorState())};
  const cell=document.lexicalState.root.children[0].children[0].children[0].children[0].children[0];
  cell.futureTableField='unrecognized';
  const result=validateDocument(document);
@@ -199,7 +219,7 @@ test('R02 Lexical 0.52.0 generated golden snapshot is required',()=>{
    $createListNode('number',3).append($createListItemNode().append($createTextNode('항목')))
   ));
  },{discrete:true});
- const state=source.getEditorState().toJSON();
+ const state=exportCanonicalEditorState(source.getEditorState());
  const snapshot=new URL('./golden/lexical-0.52.0-document.json',import.meta.url);
  const actual=JSON.stringify(state,null,2)+'\n';
  if(process.env.UPDATE_LEXICAL_GOLDEN==='1'){
@@ -238,7 +258,7 @@ test('R02 missing referenced asset fails before editor mutation',()=>{
    )
   ));
  },{discrete:true});
- const base=fixture(),document={...base,lexicalState:source.getEditorState().toJSON()};
+ const base=fixture(),document={...base,lexicalState:exportCanonicalEditorState(source.getEditorState())};
  let parses=0,sets=0;
  const fake={parseEditorState(){parses++;throw Error('unexpected parse');},dispatchCommand(){return true;},setEditorState(){sets++;}};
  const result=loadDocumentIntoEditor(fake,document);
@@ -338,7 +358,7 @@ test('R01 image factory preserves optional asset metadata through real Lexical J
    $createParagraphNode().append($createInlineImageNode('/figures/chart.svg','차트','chart-1',640,360))
   ));
  },{discrete:true});
- const image=e.getEditorState().toJSON().root.children[0].children[0].children[0];
+ const image=exportCanonicalEditorState(e.getEditorState()).root.children[0].children[0].children[0];
  assert.equal(image.type,'tufte-inline-image');
  assert.equal(image.src,'/figures/chart.svg');
  assert.equal(image.alt,'차트');
@@ -346,7 +366,7 @@ test('R01 image factory preserves optional asset metadata through real Lexical J
  assert.equal(image.width,640);
  assert.equal(image.height,360);
  const base=fixture();
- const document={...base,assets:[...base.assets,{id:'chart-1',src:'/figures/chart.svg',mimeType:'image/svg+xml',width:640,height:360}],lexicalState:e.getEditorState().toJSON()};
+ const document={...base,assets:[...base.assets,{id:'chart-1',src:'/figures/chart.svg',mimeType:'image/svg+xml',width:640,height:360}],lexicalState:exportCanonicalEditorState(e.getEditorState())};
  const valid=validateDocument(document);
  assert.equal(valid.ok,true,JSON.stringify(valid.diagnostics));
 });
@@ -359,10 +379,10 @@ test('R01 image asset mismatch fails before editor state is installed',()=>{
   ));
  },{discrete:true});
  const base=fixture();
- const state=source.getEditorState().toJSON();
+ const state=exportCanonicalEditorState(source.getEditorState());
  const validAsset={id:'chart-1',src:'/figures/chart.svg',mimeType:'image/svg+xml',width:640,height:360};
  const destination=editor();
- const before=JSON.stringify(destination.getEditorState().toJSON());
+ const before=JSON.stringify(exportCanonicalEditorState(destination.getEditorState()));
  for(const asset of [
   undefined,
   {...validAsset,src:'/figures/other.svg'},
@@ -373,7 +393,7 @@ test('R01 image asset mismatch fails before editor state is installed',()=>{
   const result=loadDocumentIntoEditor(destination,document);
   assert.equal(result.ok,false);
   assert.ok(result.diagnostics.some(d=>['MISSING_ASSET','ASSET_MISMATCH'].includes(d.code)),JSON.stringify(result.diagnostics));
-  assert.equal(JSON.stringify(destination.getEditorState().toJSON()),before);
+  assert.equal(JSON.stringify(exportCanonicalEditorState(destination.getEditorState())),before);
  }
 });
 
@@ -384,7 +404,7 @@ test('P2 concrete note types preserve identity and payload through export',()=>{
   const margin=$createMarginnoteNode('editable-margin').append($createTextNode('여백주석'));
   $getRoot().append($createSectionNode().append($createParagraphNode().append(side,margin)));
  },{discrete:true});
- const notes=e.getEditorState().toJSON().root.children[0].children[0].children;
+ const notes=exportCanonicalEditorState(e.getEditorState()).root.children[0].children[0].children;
  assert.deepEqual(notes.map(n=>n.type),['tufte-sidenote','tufte-marginnote']);
  assert.deepEqual(notes.map(n=>n.noteId),['editable-side','editable-margin']);
  assert.deepEqual(notes.map(n=>n.children[0].text),['사이드 노트','여백주석']);
@@ -396,25 +416,25 @@ test('R03 migrated loader imports compatible v1 and preserves v2 snapshot',()=>{
  source.update(()=>$getRoot().append($createSectionNode().append(
   $createParagraphNode().append($createTextNode('migrated'))
  )),{discrete:true});
- const legacy={...fixture(),lexicalState:source.getEditorState().toJSON()};
+ const legacy={...fixture(),lexicalState:exportCanonicalEditorState(source.getEditorState())};
  const original=JSON.stringify(legacy);
  const destination=editor();
  const imported=loadMigratedDocumentIntoEditor(destination,legacy);
  assert.equal(imported.ok,true,JSON.stringify(imported.diagnostics));
  assert.equal(imported.value.schemaVersion,2);
  assert.deepEqual(imported.value.editorFormat,{engine:'lexical',formatVersion:1});
- assert.deepEqual(destination.getEditorState().toJSON(),legacy.lexicalState);
+ assert.deepEqual(exportCanonicalEditorState(destination.getEditorState()),legacy.lexicalState);
  assert.equal(JSON.stringify(legacy),original);
  const second=loadMigratedDocumentIntoEditor(editor(),imported.value);
  assert.equal(second.ok,true,JSON.stringify(second.diagnostics));
 });
 test('R03 migrated loader refuses unsupported format before editor replacement',()=>{
- const destination=editor(),before=destination.getEditorState().toJSON();
+ const destination=editor(),before=exportCanonicalEditorState(destination.getEditorState());
  const invalid={...fixture(),schemaVersion:2,editorFormat:{engine:'lexical',formatVersion:999}};
  const result=loadMigratedDocumentIntoEditor(destination,invalid);
  assert.equal(result.ok,false);
  assert.ok(result.diagnostics.some(d=>d.code==='UNSUPPORTED_EDITOR_FORMAT'));
- assert.deepEqual(destination.getEditorState().toJSON(),before);
+ assert.deepEqual(exportCanonicalEditorState(destination.getEditorState()),before);
 });
 
 test('R03 migrated document replacement dispatches history reset only on success',()=>{
@@ -431,7 +451,7 @@ test('R03 migrated document replacement dispatches history reset only on success
  source.update(()=>$getRoot().append($createSectionNode().append(
   $createParagraphNode().append($createTextNode('history boundary'))
  )),{discrete:true});
- const valid={...fixture(),lexicalState:source.getEditorState().toJSON()};
+ const valid={...fixture(),lexicalState:exportCanonicalEditorState(source.getEditorState())};
  const result=loadMigratedDocumentIntoEditor(destination,valid);
  assert.equal(result.ok,true,JSON.stringify(result.diagnostics));
  assert.equal(cleared,1);
@@ -449,14 +469,14 @@ test('R03 malformed migrated import leaves editor state and history untouched',(
  source.update(()=>$getRoot().append($createSectionNode().append(
   $createParagraphNode().append($createTextNode('loss detection'))
  )),{discrete:true});
- const valid={...fixture(),lexicalState:source.getEditorState().toJSON()};
+ const valid={...fixture(),lexicalState:exportCanonicalEditorState(source.getEditorState())};
  // Unknown serialized node must be rejected without touching state/history.
  const malformed=structuredClone(valid);
  malformed.lexicalState.root.children[0].children[0].children[0].type='future-text';
- const before=destination.getEditorState().toJSON();
+ const before=exportCanonicalEditorState(destination.getEditorState());
  const result=loadMigratedDocumentIntoEditor(destination,malformed);
  assert.equal(result.ok,false,JSON.stringify(result.diagnostics));
- assert.deepEqual(destination.getEditorState().toJSON(),before);
+ assert.deepEqual(exportCanonicalEditorState(destination.getEditorState()),before);
  assert.equal(clearCount,0);
  unregister();
 });
@@ -464,12 +484,13 @@ test('R03 malformed migrated import leaves editor state and history untouched',(
 test('R03 actual HistoryPlugin state is cleared after document replacement',()=>{
  const destination=editor();
  const history=createEmptyHistoryState();
+ history.current={editor:destination,editorState:destination.getEditorState()};
  const unregister=registerHistory(destination,history,300);
  const source=editor();
  source.update(()=>$getRoot().append($createSectionNode().append(
   $createParagraphNode().append($createTextNode('replacement'))
  )),{discrete:true});
- const document={...fixture(),lexicalState:source.getEditorState().toJSON()};
+ const document={...fixture(),lexicalState:exportCanonicalEditorState(source.getEditorState())};
  // Seed an old-document undo/redo stack. A successful replacement must clear both.
  history.undoStack.push({editor:destination,editorState:destination.getEditorState()});
  history.redoStack.push({editor:destination,editorState:destination.getEditorState()});
@@ -489,7 +510,7 @@ test('R03 v2 export preserves editor format after migrated import',()=>{
  source.update(()=>$getRoot().append($createSectionNode().append(
   $createParagraphNode().append($createTextNode('v2 export'))
  )),{discrete:true});
- const legacy={...fixture(),lexicalState:source.getEditorState().toJSON()};
+ const legacy={...fixture(),lexicalState:exportCanonicalEditorState(source.getEditorState())};
  const destination=editor();
  const loaded=loadMigratedDocumentIntoEditor(destination,legacy);
  assert.equal(loaded.ok,true,JSON.stringify(loaded.diagnostics));
@@ -504,6 +525,31 @@ test('R03 v2 export preserves editor format after migrated import',()=>{
  assert.ok(invalid.diagnostics.some(d=>d.code==='UNSUPPORTED_EDITOR_FORMAT'));
 });
 
+test('E1 versioned import/export preserves upstream title anchor without mutating either envelope',()=>{
+ const source=editor();
+ source.update(()=>$getRoot().append($createSectionNode().append(
+  $createParagraphNode().append($createTextNode('Nine-section document title'))
+ )),{discrete:true});
+ const input={...fixture(),titleId:'tufte-css',lexicalState:exportCanonicalEditorState(source.getEditorState())};
+ const original=JSON.stringify(input);
+ const first=editor();
+ const migrated=loadMigratedDocumentIntoEditor(first,input);
+ assert.equal(migrated.ok,true,JSON.stringify(migrated.diagnostics));
+ assert.equal(migrated.value.titleId,'tufte-css');
+ const saved=exportEditorToDocumentV2(first,migrated.value);
+ assert.equal(saved.ok,true,JSON.stringify(saved.diagnostics));
+ assert.equal(saved.value.titleId,'tufte-css');
+ assert.deepEqual(saved.value,migrated.value,'v1->v2 export must not strip titleId');
+ const disk=JSON.parse(JSON.stringify(saved.value));
+ const reopened=editor();
+ const loaded=loadMigratedDocumentIntoEditor(reopened,disk);
+ assert.equal(loaded.ok,true,JSON.stringify(loaded.diagnostics));
+ const reopenedSave=exportEditorToDocumentV2(reopened,loaded.value);
+ assert.equal(reopenedSave.ok,true,JSON.stringify(reopenedSave.diagnostics));
+ assert.deepEqual(reopenedSave.value,disk);
+ assert.equal(JSON.stringify(input),original,'Caller document must remain immutable');
+});
+
 test('R03 checked-in v2 golden survives real Lexical import and export',()=>{
  const golden=JSON.parse(readFileSync(new URL('../../../fixtures/tufte/server-document-v2.json',import.meta.url),'utf8'));
  const destination=editor();
@@ -511,7 +557,7 @@ test('R03 checked-in v2 golden survives real Lexical import and export',()=>{
  const loaded=loadMigratedDocumentIntoEditor(destination,golden);
  assert.equal(loaded.ok,true,JSON.stringify(loaded.diagnostics));
  assert.deepEqual(loaded.value,golden);
- assert.deepEqual(JSON.parse(JSON.stringify(destination.getEditorState().toJSON())),golden.lexicalState);
+ assert.deepEqual(JSON.parse(JSON.stringify(exportCanonicalEditorState(destination.getEditorState()))),golden.lexicalState);
  const exported=exportEditorToDocumentV2(destination,loaded.value);
  assert.equal(exported.ok,true,JSON.stringify(exported.diagnostics));
  assert.deepEqual(JSON.parse(JSON.stringify(exported.value)),golden);
@@ -520,12 +566,12 @@ test('R03 checked-in v2 golden survives real Lexical import and export',()=>{
 test('R03 checked-in v2 golden rejects unknown editor format without mutation',()=>{
  const golden=JSON.parse(readFileSync(new URL('../../../fixtures/tufte/server-document-v2.json',import.meta.url),'utf8'));
  const destination=editor();
- const before=destination.getEditorState().toJSON();
+ const before=exportCanonicalEditorState(destination.getEditorState());
  golden.editorFormat.formatVersion=2;
  const result=loadMigratedDocumentIntoEditor(destination,golden);
  assert.equal(result.ok,false);
  assert.ok(result.diagnostics.some(d=>d.code==='UNSUPPORTED_EDITOR_FORMAT'));
- assert.deepEqual(destination.getEditorState().toJSON(),before);
+ assert.deepEqual(exportCanonicalEditorState(destination.getEditorState()),before);
 });
 
 
@@ -544,7 +590,7 @@ test('R01 image export preserves validated asset and dimensions',()=>{
    $createParagraphNode().append($createInlineImageNode('/assets/chart.png','chart','chart_1',640,360))
   ));
  },{discrete:true});
- const node=source.getEditorState().toJSON().root.children[0].children[0].children[0];
+ const node=exportCanonicalEditorState(source.getEditorState()).root.children[0].children[0].children[0];
  assert.equal(node.src,'/assets/chart.png');
  assert.equal(node.assetId,'chart_1');
  assert.equal(node.width,640);
@@ -565,7 +611,7 @@ test('R02 all supported Tufte span kinds and both note kinds roundtrip',()=>{
   );
   $getRoot().append($createSectionNode().append(paragraph));
  },{discrete:true});
- const base=fixture(),document={...base,lexicalState:source.getEditorState().toJSON()};
+ const base=fixture(),document={...base,lexicalState:exportCanonicalEditorState(source.getEditorState())};
  const target=editor(),loaded=loadDocumentIntoEditor(target,document);
  assert.equal(loaded.ok,true,JSON.stringify(loaded.diagnostics));
  const saved=exportEditorToDocument(target,document);
@@ -573,7 +619,7 @@ test('R02 all supported Tufte span kinds and both note kinds roundtrip',()=>{
  assert.deepEqual(saved.value.lexicalState,document.lexicalState);
  const children=saved.value.lexicalState.root.children[0].children[0].children;
  assert.deepEqual(children.slice(0,4).map(node=>node.kind),['sans','newthought','numeral','danger']);
- assert.deepEqual(children.slice(4).map(node=>[node.noteId,node.kind]),[['note-left','sidenote'],['note-right','marginnote']]);
+ assert.deepEqual(children.slice(4).map(node=>[node.noteId,node.type]),[['note-left','tufte-sidenote'],['note-right','tufte-marginnote']]);
 });
 
 test('R02 figure body width and table fullwidth layout roundtrip',()=>{
@@ -593,7 +639,7 @@ test('R02 figure body width and table fullwidth layout roundtrip',()=>{
   ));
  },{discrete:true});
  const base=fixture();
- const document={...base,assets:[...base.assets,{id:'plot-asset',src:'/images/plot.png',mimeType:'image/png',width:320,height:200}],lexicalState:source.getEditorState().toJSON()};
+ const document={...base,assets:[...base.assets,{id:'plot-asset',src:'/images/plot.png',mimeType:'image/png',width:320,height:200}],lexicalState:exportCanonicalEditorState(source.getEditorState())};
  const target=editor(),loaded=loadDocumentIntoEditor(target,document);
  assert.equal(loaded.ok,true,JSON.stringify(loaded.diagnostics));
  const saved=exportEditorToDocument(target,document);
@@ -612,7 +658,7 @@ test('P2.2 heading h2/h3 and quote roundtrip through real Lexical',()=>{
    $createQuoteNode().append($createTextNode('인용문'))
   ));
  },{discrete:true});
- const base=fixture(),document={...base,lexicalState:source.getEditorState().toJSON()};
+ const base=fixture(),document={...base,lexicalState:exportCanonicalEditorState(source.getEditorState())};
  const target=editor(),loaded=loadDocumentIntoEditor(target,document);
  assert.equal(loaded.ok,true,JSON.stringify(loaded.diagnostics));
  const saved=exportEditorToDocument(target,document);
@@ -632,7 +678,7 @@ test('P2.2 horizontal rule retains node type and position across editor roundtri
    $createParagraphNode().append($createTextNode('after'))
   ));
  },{discrete:true});
- const base=fixture(),document={...base,lexicalState:source.getEditorState().toJSON()};
+ const base=fixture(),document={...base,lexicalState:exportCanonicalEditorState(source.getEditorState())};
  const target=editor(),loaded=loadDocumentIntoEditor(target,document);
  assert.equal(loaded.ok,true,JSON.stringify(loaded.diagnostics));
  const saved=exportEditorToDocument(target,document);
@@ -654,7 +700,7 @@ test('F06 definition list with multiple descriptions roundtrips without flatteni
    )
   ));
  },{discrete:true});
- const base=fixture(),document={...base,lexicalState:source.getEditorState().toJSON()};
+ const base=fixture(),document={...base,lexicalState:exportCanonicalEditorState(source.getEditorState())};
  const target=editor(),loaded=loadDocumentIntoEditor(target,document);
  assert.equal(loaded.ok,true,JSON.stringify(loaded.diagnostics));
  const saved=exportEditorToDocument(target,document);
@@ -672,12 +718,12 @@ test('F06 malformed definition list is rejected before editor installation',()=>
    )
   ));
  },{discrete:true});
- const document={...fixture(),lexicalState:source.getEditorState().toJSON()};
- const target=editor(),before=target.getEditorState().toJSON();
+ const document={...fixture(),lexicalState:exportCanonicalEditorState(source.getEditorState())};
+ const target=editor(),before=exportCanonicalEditorState(target.getEditorState());
  const loaded=loadDocumentIntoEditor(target,document);
  assert.equal(loaded.ok,false);
  assert.ok(loaded.diagnostics.some(d=>d.code==='INVALID_DEFINITION_LIST'),JSON.stringify(loaded.diagnostics));
- assert.deepEqual(target.getEditorState().toJSON(),before);
+ assert.deepEqual(exportCanonicalEditorState(target.getEditorState()),before);
 });
 
 test('F08 F09 epigraph quotation and attribution cite survive document roundtrip',()=>{
@@ -695,7 +741,7 @@ test('F08 F09 epigraph quotation and attribution cite survive document roundtrip
    )
   ));
  },{discrete:true});
- const base=fixture(),document={...base,lexicalState:source.getEditorState().toJSON()};
+ const base=fixture(),document={...base,lexicalState:exportCanonicalEditorState(source.getEditorState())};
  const target=editor(),loaded=loadDocumentIntoEditor(target,document);
  assert.equal(loaded.ok,true,JSON.stringify(loaded.diagnostics));
  const saved=exportEditorToDocument(target,document);
@@ -717,7 +763,7 @@ test('F08 quotation rejects attribution before quoted content',()=>{
    )
   ));
  },{discrete:true});
- const document={...fixture(),lexicalState:source.getEditorState().toJSON()};
+ const document={...fixture(),lexicalState:exportCanonicalEditorState(source.getEditorState())};
  const result=loadDocumentIntoEditor(editor(),document);
  assert.equal(result.ok,false);
  assert.ok(result.diagnostics.some(d=>d.code==='INVALID_QUOTE'),JSON.stringify(result.diagnostics));
@@ -734,7 +780,7 @@ test('F07 section footer with cite survives strict document roundtrip',()=>{
    )
   ));
  },{discrete:true});
- const document={...fixture(),lexicalState:source.getEditorState().toJSON()};
+ const document={...fixture(),lexicalState:exportCanonicalEditorState(source.getEditorState())};
  const target=editor(),loaded=loadDocumentIntoEditor(target,document);
  assert.equal(loaded.ok,true,JSON.stringify(loaded.diagnostics));
  const saved=exportEditorToDocument(target,document);
@@ -752,7 +798,7 @@ test('F07 validator rejects footer nested inside a paragraph without Lexical nor
    $createSectionFooterNode().append($createTextNode('Invalid placement'))
   ));
  },{discrete:true});
- const document={...fixture(),lexicalState:source.getEditorState().toJSON()};
+ const document={...fixture(),lexicalState:exportCanonicalEditorState(source.getEditorState())};
  const section=document.lexicalState.root.children[0];
  const footer=section.children.pop();
  section.children[0].children.push(footer);
@@ -775,7 +821,7 @@ test('F15 fullwidth block preserves nested block structure through strict roundt
    )
   ));
  },{discrete:true});
- const document={...fixture(),lexicalState:source.getEditorState().toJSON()};
+ const document={...fixture(),lexicalState:exportCanonicalEditorState(source.getEditorState())};
  const target=editor(),loaded=loadDocumentIntoEditor(target,document);
  assert.equal(loaded.ok,true,JSON.stringify(loaded.diagnostics));
  const saved=exportEditorToDocument(target,document);
@@ -796,7 +842,7 @@ test('F17 code block retains leading spaces, tabs, line breaks and language',()=
    )
   ));
  },{discrete:true});
- const document={...fixture(),lexicalState:source.getEditorState().toJSON()};
+ const document={...fixture(),lexicalState:exportCanonicalEditorState(source.getEditorState())};
  const target=editor(),loaded=loadDocumentIntoEditor(target,document);
  assert.equal(loaded.ok,true,JSON.stringify(loaded.diagnostics));
  const saved=exportEditorToDocument(target,document);
@@ -818,7 +864,7 @@ test('F19 ImageQuilt retains src alt assetId dimensions and figure width',()=>{
    )
   ));
  },{discrete:true});
- const base=fixture(),document={...base,lexicalState:source.getEditorState().toJSON(),
+ const base=fixture(),document={...base,lexicalState:exportCanonicalEditorState(source.getEditorState()),
   assets:[...base.assets,{id:'quiltAsset',src:'/assets/quilt.png',mimeType:'image/png',width:1200,height:720,byteLength:4096}]};
  const target=editor(),loaded=loadDocumentIntoEditor(target,document);
  assert.equal(loaded.ok,true,JSON.stringify(loaded.diagnostics));
@@ -842,7 +888,7 @@ test('F18 embed retains provider title wrapper width and ratio through document 
    $createEmbedNode('youtube','https://www.youtube-nocookie.com/embed/abcdefghijk','Demonstration','figure','fullwidth',16/9)
   ));
  },{discrete:true});
- const document={...fixture(),lexicalState:source.getEditorState().toJSON()};
+ const document={...fixture(),lexicalState:exportCanonicalEditorState(source.getEditorState())};
  const target=editor(),loaded=loadDocumentIntoEditor(target,document);
  assert.equal(loaded.ok,true,JSON.stringify(loaded.diagnostics));
  const saved=exportEditorToDocument(target,document);
@@ -891,14 +937,15 @@ test('F17/F18/F19 serialized contract rejects invalid fields before Lexical impo
 for(const [name,load] of [['strict',loadDocumentIntoEditor],['migrated',loadMigratedDocumentIntoEditor]]){
  test(`R03.d ${name} replacement isolates real undo/redo and preserves rejected-load history`,async()=>{
   const destination=editor(),history=createEmptyHistoryState();
-  const unregister=registerHistory(destination,history,300);
+  history.current={editor:destination,editorState:destination.getEditorState()};
+ const unregister=registerHistory(destination,history,300);
   const flush=()=>new Promise(resolve=>setImmediate(resolve));
   const text=()=>destination.getEditorState().read(()=>$getRoot().getTextContent());
   const edit=value=>destination.update(()=>{$getRoot().getFirstDescendant().setTextContent(value);},{discrete:true,tag:HISTORY_PUSH_TAG});
   try{
    const source=editor();
    source.update(()=>$getRoot().append($createSectionNode().append($createParagraphNode().append($createTextNode('A')))),{discrete:true});
-   const document={...fixture(),lexicalState:source.getEditorState().toJSON()};
+   const document={...fixture(),lexicalState:exportCanonicalEditorState(source.getEditorState())};
    assert.equal(load(destination,document).ok,true);await flush();
    edit('A1');await flush();edit('A2');await flush();
    destination.dispatchCommand(UNDO_COMMAND,undefined);await flush();assert.equal(text(),'A1');
@@ -916,3 +963,336 @@ for(const [name,load] of [['strict',loadDocumentIntoEditor],['migrated',loadMigr
   }finally{unregister();}
  });
 }
+
+test('root presentation remains in canonical editor storage even when publication is deferred',()=>{
+ const doc=fixture();doc.lexicalState.root.direction='rtl';doc.lexicalState.root.format='right';const before=structuredClone(doc);
+ const e=editor(),loaded=loadDocumentIntoEditor(e,doc);assert.equal(loaded.ok,true,JSON.stringify(loaded.diagnostics));
+ const exported=exportEditorToDocument(e,doc);assert.equal(exported.ok,true,JSON.stringify(exported.diagnostics));
+ assert.equal(exported.value.lexicalState.root.direction,'rtl');assert.equal(exported.value.lexicalState.root.format,'right');assert.deepEqual(doc,before);
+});
+
+test('P2.2.d.2 F01-F09 canonical reopen and publication remain identical',async()=>{
+ const {renderArticle}=await import('../../render/dist/index.js');
+ const original=fixture();
+ const source=editor();
+ const imported=loadDocumentIntoEditor(source,original);
+ assert.equal(imported.ok,true,JSON.stringify(imported.diagnostics));
+ const saved=exportEditorToDocument(source,original);
+ assert.equal(saved.ok,true,JSON.stringify(saved.diagnostics));
+ const reopened=editor();
+ const loaded=loadDocumentIntoEditor(reopened,JSON.parse(JSON.stringify(saved.value)));
+ assert.equal(loaded.ok,true,JSON.stringify(loaded.diagnostics));
+ const exported=exportEditorToDocument(reopened,saved.value);
+ assert.equal(exported.ok,true,JSON.stringify(exported.diagnostics));
+ assert.deepEqual(exported.value.lexicalState,saved.value.lexicalState);
+ const before=renderArticle(saved.value),after=renderArticle(exported.value);
+ assert.equal(before.ok,true,JSON.stringify(before.diagnostics));
+ assert.equal(after.ok,true,JSON.stringify(after.diagnostics));
+ assert.equal(after.html,before.html,'reopening must not alter published semantic HTML');
+});
+
+test('P2.2.d.2 root presentation survives reopen but publication rejects it',async()=>{
+ const {renderArticle}=await import('../../render/dist/index.js');
+ const original=fixture();
+ original.lexicalState.root.direction='rtl';
+ const source=editor();
+ const loaded=loadDocumentIntoEditor(source,original);
+ assert.equal(loaded.ok,true,JSON.stringify(loaded.diagnostics));
+ const first=exportEditorToDocument(source,original);
+ assert.equal(first.ok,true,JSON.stringify(first.diagnostics));
+ const destination=editor();
+ const reopened=loadDocumentIntoEditor(destination,JSON.parse(JSON.stringify(first.value)));
+ assert.equal(reopened.ok,true,JSON.stringify(reopened.diagnostics));
+ const second=exportEditorToDocument(destination,first.value);
+ assert.equal(second.ok,true,JSON.stringify(second.diagnostics));
+ assert.equal(second.value.lexicalState.root.direction,'rtl');
+ assert.deepEqual(second.value.lexicalState,first.value.lexicalState);
+ const published=renderArticle(second.value);
+ assert.equal(published.ok,false);
+ assert.equal(published.html,null);
+ assert.ok(published.diagnostics.some(d=>d.code==='UNSUPPORTED_RENDER_PROPERTY'&&d.path==='$.lexicalState.root.direction'),JSON.stringify(published.diagnostics));
+});
+
+test('P2.2.d.2 unsupported list numbering remains canonical across reopen and fails publication',async()=>{
+ const {renderArticle}=await import('../../render/dist/index.js');
+ const original=fixture();
+ original.lexicalState.root.children[0].children.push({
+  type:'list',version:1,listType:'bullet',tag:'ul',start:7,children:[
+   {type:'listitem',version:1,value:7,children:[{type:'text',version:1,text:'Bullet',format:0}]}
+  ]
+ });
+ assert.equal(validateDocument(original).ok,true);
+ const source=editor();
+ // Use real Lexical defaults and derived list values, rather than a lossy hand-built JSON node.
+ const listSource=editor();listSource.update(()=>{$getRoot().append($createSectionNode().append($createListNode('bullet',7).append($createListItemNode().append($createTextNode('Bullet')))));},{discrete:true});
+ original.lexicalState.root.children[0].children[original.lexicalState.root.children[0].children.length-1]=exportCanonicalEditorState(listSource.getEditorState()).root.children[0].children[0];
+ const loaded=loadDocumentIntoEditor(source,original);
+ assert.equal(loaded.ok,true,JSON.stringify(loaded.diagnostics));
+ const first=exportEditorToDocument(source,original);
+ assert.equal(first.ok,true,JSON.stringify(first.diagnostics));
+ const destination=editor();
+ const reopened=loadDocumentIntoEditor(destination,JSON.parse(JSON.stringify(first.value)));
+ assert.equal(reopened.ok,true,JSON.stringify(reopened.diagnostics));
+ const second=exportEditorToDocument(destination,first.value);
+ assert.equal(second.ok,true,JSON.stringify(second.diagnostics));
+ assert.deepEqual(second.value.lexicalState,first.value.lexicalState);
+ const published=renderArticle(second.value);
+ assert.equal(published.ok,false);
+ assert.equal(published.html,null);
+ assert.ok(published.diagnostics.some(d=>d.code==='UNSUPPORTED_RENDER_PROPERTY'&&d.path.endsWith('.start')),JSON.stringify(published.diagnostics));
+});
+
+test('P2.2.d.2 history undo/redo preserves canonical publication across a text edit',async()=>{
+ const {renderArticle}=await import('../../render/dist/index.js');
+ const source=editor();
+ source.update(()=>$getRoot().append($createSectionNode().append(
+  $createParagraphNode().append($createTextNode('Before'))
+ )),{discrete:true});
+ const initial={...fixture(),lexicalState:exportCanonicalEditorState(source.getEditorState())};
+ const destination=editor();
+ const loaded=loadDocumentIntoEditor(destination,initial);
+ assert.equal(loaded.ok,true,JSON.stringify(loaded.diagnostics));
+ const history=createEmptyHistoryState();
+ history.current={editor:destination,editorState:destination.getEditorState()};
+ const unregister=registerHistory(destination,history,300);
+ const flush=()=>new Promise(resolve=>setImmediate(resolve));
+ const snapshot=()=>{
+  const saved=exportEditorToDocument(destination,initial);
+  assert.equal(saved.ok,true,JSON.stringify(saved.diagnostics));
+  const published=renderArticle(saved.value);
+  assert.equal(published.ok,true,JSON.stringify(published.diagnostics));
+  return {state:saved.value.lexicalState,html:published.html};
+ };
+ try{
+  await flush();
+  const before=snapshot();
+  destination.update(()=>{
+   const textNode=$getRoot().getFirstChild().getFirstChild().getFirstChild();
+   textNode.setTextContent('After');
+  },{discrete:true,tag:HISTORY_PUSH_TAG});
+  await flush();
+  const changed=snapshot();
+  assert.notDeepEqual(changed.state,before.state);
+  assert.notEqual(changed.html,before.html);
+  assert.match(changed.html,/After/);
+  destination.dispatchCommand(UNDO_COMMAND,undefined);
+  await flush();
+  assert.deepEqual(snapshot(),before,'undo must restore canonical JSON and published HTML');
+  destination.dispatchCommand(REDO_COMMAND,undefined);
+  await flush();
+  assert.deepEqual(snapshot(),changed,'redo must restore canonical JSON and published HTML');
+ }finally{unregister();}
+});
+
+test('P2.2.d.2 rejected document load preserves real undo and redo stacks',async()=>{
+ const source=editor();
+ source.update(()=>$getRoot().append($createSectionNode().append(
+  $createParagraphNode().append($createTextNode('Original'))
+ )),{discrete:true});
+ const initial={...fixture(),lexicalState:exportCanonicalEditorState(source.getEditorState())};
+ const destination=editor();
+ assert.equal(loadDocumentIntoEditor(destination,initial).ok,true);
+ const history=createEmptyHistoryState();
+ history.current={editor:destination,editorState:destination.getEditorState()};
+ const unregister=registerHistory(destination,history,300);
+ const flush=()=>new Promise(resolve=>setImmediate(resolve));
+ const text=()=>destination.getEditorState().read(()=>$getRoot().getTextContent());
+ const edit=value=>destination.update(()=>$getRoot().getFirstChild().getFirstChild().getFirstChild().setTextContent(value),{discrete:true,tag:HISTORY_PUSH_TAG});
+ try{
+  await flush();
+  edit('Changed');await flush();
+  assert.equal(text(),'Changed');
+  destination.dispatchCommand(UNDO_COMMAND,undefined);await flush();
+  assert.equal(text(),'Original');
+  const beforeState=exportCanonicalEditorState(destination.getEditorState());
+  const beforeUndo=[...history.undoStack];
+  const beforeRedo=[...history.redoStack];
+  assert.ok(beforeRedo.length>0,'test requires a real redo entry');
+  const invalid=structuredClone(initial);
+  invalid.lexicalState.root.children[0].children.push({type:'future-unsupported-block',version:1,children:[]});
+  const rejected=loadDocumentIntoEditor(destination,invalid);
+  assert.equal(rejected.ok,false,'unsupported block must fail loading');
+  assert.deepEqual(exportCanonicalEditorState(destination.getEditorState()),beforeState,'failed load must preserve editor state');
+  assert.deepEqual(history.undoStack,beforeUndo,'failed load must preserve undo stack');
+  assert.deepEqual(history.redoStack,beforeRedo,'failed load must preserve redo stack');
+  destination.dispatchCommand(REDO_COMMAND,undefined);await flush();
+  assert.equal(text(),'Changed','redo must remain usable after rejected load');
+  destination.dispatchCommand(UNDO_COMMAND,undefined);await flush();
+  assert.equal(text(),'Original','undo must remain usable after rejected load');
+ }finally{unregister();}
+});
+
+test('P2.2.d.2 rejected load retains history while successful replacement clears it',async()=>{
+ const source=editor();
+ source.update(()=>$getRoot().append($createSectionNode().append(
+  $createParagraphNode().append($createTextNode('Initial'))
+ )),{discrete:true});
+ const initial={...fixture(),lexicalState:exportCanonicalEditorState(source.getEditorState())};
+ const destination=editor();
+ assert.equal(loadDocumentIntoEditor(destination,initial).ok,true);
+ const history=createEmptyHistoryState();
+ history.current={editor:destination,editorState:destination.getEditorState()};
+ const unregister=registerHistory(destination,history,300);
+ const flush=()=>new Promise(resolve=>setImmediate(resolve));
+ const current=()=>destination.getEditorState().read(()=>$getRoot().getTextContent());
+ try{
+  destination.update(()=>$getRoot().getFirstChild().getFirstChild().getFirstChild().setTextContent('Edited'),{discrete:true,tag:HISTORY_PUSH_TAG});
+  await flush();
+  destination.dispatchCommand(UNDO_COMMAND,undefined);
+  await flush();
+  assert.equal(current(),'Initial');
+  assert.ok(history.redoStack.length>0,'precondition: redo entry exists');
+  const oldUndo=history.undoStack.length,oldRedo=history.redoStack.length;
+  const malformed=structuredClone(initial);
+  malformed.lexicalState.root.children[0].children.push({type:'future-unsupported-block',version:1,children:[]});
+  assert.equal(loadDocumentIntoEditor(destination,malformed).ok,false);
+  assert.equal(history.undoStack.length,oldUndo,'rejected load must retain undo history');
+  assert.equal(history.redoStack.length,oldRedo,'rejected load must retain redo history');
+  assert.equal(current(),'Initial');
+  const replacementSource=editor();
+  replacementSource.update(()=>$getRoot().append($createSectionNode().append(
+   $createParagraphNode().append($createTextNode('Replacement'))
+  )),{discrete:true});
+  const replacement={...fixture(),lexicalState:exportCanonicalEditorState(replacementSource.getEditorState())};
+  const accepted=loadDocumentIntoEditor(destination,replacement);
+  assert.equal(accepted.ok,true,JSON.stringify(accepted.diagnostics));
+  await flush();
+  assert.equal(current(),'Replacement');
+  assert.equal(history.undoStack.length,0,'successful replacement must clear undo history');
+  assert.equal(history.redoStack.length,0,'successful replacement must clear redo history');
+  destination.dispatchCommand(REDO_COMMAND,undefined);await flush();
+  assert.equal(current(),'Replacement','old redo cannot cross document replacement');
+  destination.dispatchCommand(UNDO_COMMAND,undefined);await flush();
+  assert.equal(current(),'Replacement','old undo cannot cross document replacement');
+ }finally{unregister();}
+});
+
+test('P2.2.d.2 F01-F09 fixture text edit undo/redo preserves JSON and publication',async()=>{
+ const {renderArticle}=await import('../../render/dist/index.js');
+ const original=fixture();
+ const destination=editor();
+ const loaded=loadDocumentIntoEditor(destination,original);
+ assert.equal(loaded.ok,true,JSON.stringify(loaded.diagnostics));
+ const history=createEmptyHistoryState();
+ history.current={editor:destination,editorState:destination.getEditorState()};
+ const unregister=registerHistory(destination,history,300);
+ const flush=()=>new Promise(resolve=>setImmediate(resolve));
+ const snapshot=()=>{
+  const saved=exportEditorToDocument(destination,original);
+  assert.equal(saved.ok,true,JSON.stringify(saved.diagnostics));
+  const rendered=renderArticle(saved.value);
+  assert.equal(rendered.ok,true,JSON.stringify(rendered.diagnostics));
+  return {json:saved.value.lexicalState,html:rendered.html};
+ };
+ try{
+  await flush();
+  const before=snapshot();
+  let edited=false;
+  destination.update(()=>{
+   const visit=node=>{
+    if(edited)return;
+    if(node.getType()==='text'){
+     node.setTextContent(node.getTextContent()+' P22D2');
+     edited=true;
+     return;
+    }
+    if(typeof node.getChildren==='function')
+     for(const child of node.getChildren())visit(child);
+   };
+   visit($getRoot());
+  },{discrete:true,tag:HISTORY_PUSH_TAG});
+  assert.equal(edited,true,'representative fixture must contain editable text');
+  await flush();
+  const changed=snapshot();
+  assert.notDeepEqual(changed.json,before.json);
+  assert.notEqual(changed.html,before.html);
+  destination.dispatchCommand(UNDO_COMMAND,undefined);await flush();
+  assert.deepEqual(snapshot(),before,'fixture undo must restore canonical JSON and published HTML');
+  destination.dispatchCommand(REDO_COMMAND,undefined);await flush();
+  assert.deepEqual(snapshot(),changed,'fixture redo must restore canonical JSON and published HTML');
+ }finally{unregister();}
+});
+
+test('P2.2.d.2 representative fixture structural list and quote edits survive undo/redo',async()=>{
+ const {renderArticle}=await import('../../render/dist/index.js');
+ for(const kind of ['list','quote']){
+  const original=fixture(),destination=editor();
+  const loaded=loadDocumentIntoEditor(destination,original);
+  assert.equal(loaded.ok,true,JSON.stringify(loaded.diagnostics));
+  const history=createEmptyHistoryState();history.current={editor:destination,editorState:destination.getEditorState()};
+  const unregister=registerHistory(destination,history,300);
+  const flush=()=>new Promise(resolve=>setImmediate(resolve));
+  const snapshot=()=>{
+   const saved=exportEditorToDocument(destination,original);
+   assert.equal(saved.ok,true,JSON.stringify(saved.diagnostics));
+   const publication=renderArticle(saved.value);
+   assert.equal(publication.ok,true,JSON.stringify(publication.diagnostics));
+   return {json:saved.value.lexicalState,html:publication.html};
+  };
+  try{
+   await flush();
+   const before=snapshot();
+   destination.update(()=>{
+    const section=$getRoot().getFirstChild();
+    if(kind==='list'){
+     const list=$createListNode('number');
+     list.append($createListItemNode().append($createTextNode('History list item')));
+     section.append(list);
+    }else section.append($createQuoteNode().append($createTextNode('History quotation')));
+   },{discrete:true,tag:HISTORY_PUSH_TAG});
+   await flush();
+   const changed=snapshot();
+   assert.notDeepEqual(changed.json,before.json,kind+' must change canonical JSON');
+   assert.notEqual(changed.html,before.html,kind+' must change publication');
+   destination.dispatchCommand(UNDO_COMMAND,undefined);await flush();
+   assert.deepEqual(snapshot(),before,kind+' undo must restore canonical JSON and HTML');
+   destination.dispatchCommand(REDO_COMMAND,undefined);await flush();
+   assert.deepEqual(snapshot(),changed,kind+' redo must restore canonical JSON and HTML');
+  }finally{unregister();}
+ }
+});
+
+test('P2.2.d.2 representative fixture note insertion survives undo/redo and publication',async()=>{
+ const {renderArticle}=await import('../../render/dist/index.js');
+ const original=fixture(),destination=editor();
+ const loaded=loadDocumentIntoEditor(destination,original);
+ assert.equal(loaded.ok,true,JSON.stringify(loaded.diagnostics));
+ const history=createEmptyHistoryState();history.current={editor:destination,editorState:destination.getEditorState()};
+  const unregister=registerHistory(destination,history,300);
+ const flush=()=>new Promise(resolve=>setImmediate(resolve));
+ const snapshot=()=>{
+  const saved=exportEditorToDocument(destination,original);
+  assert.equal(saved.ok,true,JSON.stringify(saved.diagnostics));
+  const published=renderArticle(saved.value);
+  assert.equal(published.ok,true,JSON.stringify(published.diagnostics));
+  return {json:saved.value.lexicalState,html:published.html};
+ };
+ try{
+  await flush();
+  const before=snapshot();
+  destination.update(()=>{
+   const section=$getRoot().getFirstChild();
+   const paragraph=$createParagraphNode();
+   paragraph.append($createTextNode('History note anchor '));
+   paragraph.append($createSidenoteNode('history-note-p22d2').append($createTextNode('History note body')));
+   section.append(paragraph);
+  },{discrete:true,tag:HISTORY_PUSH_TAG});
+  await flush();
+  const changed=snapshot();
+  assert.notDeepEqual(changed.json,before.json,'note insertion must change canonical JSON');
+  assert.notEqual(changed.html,before.html,'note insertion must change published HTML');
+  assert.match(changed.html,/History note body/,'note body must be published');
+  destination.dispatchCommand(UNDO_COMMAND,undefined);await flush();
+  assert.deepEqual(snapshot(),before,'note undo must restore canonical JSON and HTML');
+  destination.dispatchCommand(REDO_COMMAND,undefined);await flush();
+  assert.deepEqual(snapshot(),changed,'note redo must restore canonical JSON and HTML');
+ }finally{unregister();}
+});
+
+for(const kind of ['bullet','number'])test(`list ${kind} start and derived item values survive canonical storage`,()=>{
+ const source=editor();source.update(()=>{$getRoot().append($createSectionNode().append($createListNode(kind,7).append($createListItemNode().append($createTextNode('A')),$createListItemNode().append($createTextNode('B')))));},{discrete:true});
+ const doc={...fixture(),lexicalState:exportCanonicalEditorState(source.getEditorState())};const list=doc.lexicalState.root.children[0].children[0];
+ assert.equal(list.start,7);assert.deepEqual(list.children.map(item=>item.value),[7,8]);
+ const target=editor(),loaded=loadDocumentIntoEditor(target,doc);assert.equal(loaded.ok,true,JSON.stringify(loaded.diagnostics));
+ const saved=exportEditorToDocument(target,doc);assert.equal(saved.ok,true,JSON.stringify(saved.diagnostics));assert.deepEqual(saved.value.lexicalState,doc.lexicalState);
+});

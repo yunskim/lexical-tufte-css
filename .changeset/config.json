@@ -1,0 +1,10 @@
+{
+  "changelog": "@changesets/cli/changelog",
+  "commit": false,
+  "fixed": [["@lexical-tufte/document", "@lexical-tufte/editor-ports", "@lexical-tufte/editor-react", "@lexical-tufte/lexical", "@lexical-tufte/render", "@lexical-tufte/blog", "@lexical-tufte/theme", "@lexical-tufte/adapter-fs"]],
+  "linked": [],
+  "access": "restricted",
+  "baseBranch": "main",
+  "updateInternalDependencies": "patch",
+  "privatePackages": {"version": true, "tag": false}
+}

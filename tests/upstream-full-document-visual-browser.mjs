@@ -76,6 +76,9 @@ try{
    data=css;contentType='text/css; charset=utf-8';
   }else if(resource==='publication.css'&&scope==='/published/'){
    data=publicationCSS;contentType='text/css; charset=utf-8';
+  }else if(resource==='fonts/fonts.css'&&scope==='/published/'){
+   data=readFileSync(new URL('../packages/render/fonts/fonts.css',import.meta.url));
+   contentType='text/css; charset=utf-8';
   }else if(assets.has(resource)){
    data=assets.get(resource);
    contentType=resource.endsWith('.png')?'image/png':'font/woff';
@@ -161,6 +164,7 @@ try{
     b[coordinate]+' (difference '+distance+'px)');
   }
  };
+ const pixelMismatches=[];
  for(const width of [375,759,760,761,1024,1440]){
   const pairs=[];
   const shots=[];
@@ -200,6 +204,22 @@ try{
       matches.length!==1||matches[0]!==code)
       throw Error('Exact pinned legacy explanation code not found uniquely');
      code.textContent=newText;
+     // Apply only the documented video-height exception to the live baseline.
+     // The roundtrip suite separately measures the unmodified upstream rule.
+     const wrapper=frame.parentElement;
+     wrapper.style.padding='0';
+     wrapper.style.height='auto';
+     wrapper.style.aspectRatio='16 / 9';
+     frame.style.border='0';
+     frame.style.display='block';
+
+     // The reconstruction joins the existing margin-note control siblings.
+     // Remove the two formatting-only nodes allowed by the DOM comparison.
+     const toggle=document.getElementById('mn-demo');
+     const controlWhitespace=[toggle?.previousSibling,toggle?.nextSibling];
+     if(controlWhitespace.some(node=>node?.nodeType!==Node.TEXT_NODE||node.textContent.trim()))
+      throw Error('Pinned margin-note control whitespace changed');
+     controlWhitespace.forEach(node=>node.remove());
     },{oldText:legacyCode,newText:modernCode});
    }else{
     await page.evaluate(({src,codeText})=>{
@@ -263,17 +283,17 @@ try{
    width+'px: pixel mask too large or missing');
   if(screenshotDir)writeFileSync(join(screenshotDir,'pixel-report-'+width+'.json'),
    JSON.stringify({width,mask,...diff},null,2)+'\n');
-  assert.equal(diff.unmaskedMismatchPixels,0,
-   width+'px: pixel changes outside pinned iframe: '+JSON.stringify(diff));
+  if(diff.unmaskedMismatchPixels)pixelMismatches.push({width,...diff});
   // Note checkbox accessibility differs intentionally on mobile: compare
   // visible note position only on desktop, not hidden controls at <=760px.
   if(width>760)for(let i=0;i<7;i++)delta(source.notes[i],publishedPage.notes[i],
    width+'px note '+(i+1));
-  console.log('Pinned full-page pixel parity '+width+'px: exact outside iframe, '+
-   '9 sections, 5 images, 4 ET Book faces, 7 notes.');
+  console.log(width+'px: 9 sections, 5 images, 4 ET Book faces, 7 notes; '+
+   diff.unmaskedMismatchPixels+' pixel differences outside the iframe.');
  }
  await comparator.close();
  await context.close();
+ assert.deepEqual(pixelMismatches,[],'Pixel changes outside the pinned iframe');
  console.log('Full-page RGBA parity asserted beyond one verified iframe mask.');
 }finally{
  await browser.close();

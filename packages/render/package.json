@@ -9,11 +9,15 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
-    "./styles.css": "./styles.css"
+    "./styles.css": "./styles.css",
+    "./table-scroll.js": "./table-scroll.js",
+    "./fonts/fonts.css": "./fonts/fonts.css"
   },
   "files": [
     "dist",
     "styles.css",
+    "table-scroll.js",
+    "fonts",
     "LICENSE",
     "THIRD_PARTY_NOTICES.md",
     "licenses"

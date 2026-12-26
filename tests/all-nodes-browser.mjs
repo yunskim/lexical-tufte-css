@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {placeCaret} from './editor-caret.mjs';
 import {chromium} from 'playwright';
 import {spawn} from 'node:child_process';
 import {setTimeout} from 'node:timers/promises';
@@ -17,7 +18,7 @@ try {
  await page.route('**/*',route=>route.request().url().startsWith(url)?route.continue():route.abort());
  // Test the actual React example registry and local save/reopen, not only a headless editor.
  await page.goto(url);await page.locator('.editor').waitFor();
- await page.locator('.editor p').first().click();await page.keyboard.press('End');await page.keyboard.insertText(' 이전 문서 수정');
+ await placeCaret(page.locator('.editor p').first(),{atEnd:true});await page.keyboard.insertText(' 이전 문서 수정');
  await page.evaluate(state=>localStorage.setItem('lexical-tufte-p1',JSON.stringify(state)),golden.lexicalState);
  await page.getByRole('button',{name:'불러오기',exact:true}).click();
  async function exported(){
@@ -29,17 +30,17 @@ try {
  for(const name of ['실행 취소','다시 실행']){await page.getByRole('button',{name,exact:true}).click();assert.deepEqual(await exported(),golden.lexicalState);}
  assert.equal(await page.locator('.editor > section').count(),2);
  assert.equal(await page.locator('.editor .epigraph').count(),1);assert.equal(await page.locator('.editor pre').count(),2);
- await page.getByText('용어',{exact:true}).click();await page.keyboard.press('End');await page.keyboard.insertText(' 수정');
+ await placeCaret(page.getByText('용어',{exact:true}),{atEnd:true});await page.keyboard.insertText(' 수정');
  const edited=await exported();assert.match(JSON.stringify(edited),/용어 수정/);
  await page.getByRole('button',{name:'실행 취소',exact:true}).click();assert.deepEqual(await exported(),golden.lexicalState);
  await page.evaluate(()=>localStorage.setItem('lexical-tufte-p1','{invalid JSON'));
- await page.getByRole('button',{name:'불러오기',exact:true}).click();await page.getByRole('status').filter({hasText:'문서를 불러오지 못했습니다.'}).waitFor();
+ await page.getByRole('button',{name:'불러오기',exact:true}).click();await page.getByRole('status').filter({hasText:'관리 문서 검증 실패: 현재 편집 내용을 유지합니다.'}).waitFor();
  assert.deepEqual(await exported(),golden.lexicalState);
  await page.getByRole('button',{name:'다시 실행',exact:true}).click();assert.deepEqual(await exported(),edited);
  await page.evaluate(state=>localStorage.setItem('lexical-tufte-p1',JSON.stringify(state)),golden.lexicalState);
  await page.getByRole('button',{name:'불러오기',exact:true}).click();
  for(const name of ['실행 취소','다시 실행']){await page.getByRole('button',{name,exact:true}).click();assert.deepEqual(await exported(),golden.lexicalState);}
- await page.getByText('용어',{exact:true}).click();await page.keyboard.press('End');await page.keyboard.insertText(' 수정');assert.deepEqual(await exported(),edited);
+ await placeCaret(page.getByText('용어',{exact:true}),{atEnd:true});await page.keyboard.insertText(' 수정');assert.deepEqual(await exported(),edited);
  const collect=n=>[n,...(n.children?.flatMap(collect)??[])];
  const nodes=collect(edited.root);assert.deepEqual([...new Set(nodes.map(n=>n.type))].sort(),[...new Set(collect(golden.lexicalState.root).map(n=>n.type))].sort());
  assert.deepEqual(nodes.filter(n=>n.type==='code-highlight').map(n=>n.highlightType),['keyword','number',null]);

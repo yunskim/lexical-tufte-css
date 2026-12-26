@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {placeCaret} from './editor-caret.mjs';
 import {chromium} from 'playwright';
 import {spawn} from 'node:child_process';
 import {setTimeout} from 'node:timers/promises';
@@ -13,7 +14,7 @@ try{
   if(i===99)throw Error('Editor server not ready');await setTimeout(100);
  }
  browser=await chromium.launch({headless:true,args:['--no-sandbox']});
- const page=await browser.newPage();page.setDefaultTimeout(6000);
+ const page=await browser.newPage({viewport:{width:Number(process.env.LIST_VIEWPORT_WIDTH||1440),height:1000}});page.setDefaultTimeout(6000);
  const errors=[];page.on('pageerror',error=>errors.push(error.message));
  await page.goto(url);
  const editor=page.locator('.editor');await editor.waitFor();
@@ -25,7 +26,7 @@ try{
   return JSON.parse(await page.getByRole('textbox',{name:'문서 JSON',exact:true}).inputValue());
  }
  const extractList=s=>s.root.children.flatMap(n=>n.children).find(n=>n.type==='list');
- await editor.click();await page.keyboard.press('Control+Home');
+ await placeCaret(editor);
  await action('본문을 섹션으로 묶기').click();
  await action('다음 섹션 추가').click();
  await page.keyboard.insertText('List introduction');
@@ -90,7 +91,7 @@ try{
  assert.deepEqual(await snapshot(),flattened,'Undo restores the flat list after unwrap');
  // Keyboard boundary regression: keep the published list roundtrip above intact.
  // Start from a normal paragraph so the list shortcut never steals toolbar focus.
- await editor.focus();await page.keyboard.press('Control+End');
+ await placeCaret(editor,{atEnd:true});
  await action('다음 섹션 추가').click();
  await action('글머리표 목록 삽입').click();
  await page.keyboard.insertText('Keyboard first');
@@ -104,14 +105,20 @@ try{
  await page.waitForFunction(()=>[...document.querySelectorAll('.editor section ul > li')].some(li=>li.textContent?.includes('Keyboard second')));
  await keyboardList.locator('li').last().click();
  await action('목록 항목 추가').click();
+ const beforeExit=await snapshot();
+ await keyboardList.locator(':scope > li').last().click();
  await page.keyboard.press('Enter');
  await page.waitForFunction(()=>[...document.querySelectorAll('.editor section p')].some(p=>p.previousElementSibling?.tagName==='UL'));
  const afterEnter=await snapshot();
  assert.ok(extractList(afterEnter),'Other lists remain after keyboard exit');
  assert.match(JSON.stringify(afterEnter),/Keyboard first/);
  assert.match(JSON.stringify(afterEnter),/Keyboard second/);
+ await page.getByRole('button',{name:'실행 취소',exact:true}).click();
+ assert.deepEqual(await snapshot(),beforeExit,'One Undo restores the final empty item');
+ await page.getByRole('button',{name:'다시 실행',exact:true}).click();
+ assert.deepEqual(await snapshot(),afterEnter,'Redo restores exit paragraph');
  // Browser Backspace: empty first item must be removed without touching the next.
- await editor.focus();await page.keyboard.press('Control+End');
+ await placeCaret(editor,{atEnd:true});
  await action('다음 섹션 추가').click();
  await action('글머리표 목록 삽입').click();
  await action('목록 항목 추가').click();
@@ -122,13 +129,17 @@ try{
  await page.waitForFunction(()=>[...document.querySelectorAll('.editor section ul')].some(ul=>ul.querySelectorAll(':scope > li').length===1&&ul.textContent?.includes('Keep after Backspace')));
  // Characterize Lexical's native Enter split and Backspace merge on nonempty list items.
  // No custom handler should consume these keys; text and list structure must remain intact.
- await editor.focus();await page.keyboard.press('Control+End');
+ await placeCaret(editor,{atEnd:true});
  await action('다음 섹션 추가').click();
  await action('글머리표 목록 삽입').click();
  await page.keyboard.insertText('AlphaBeta');
  const splitList=editor.locator('section ul').last();
- await splitList.locator('li').first().click();
- await page.keyboard.press('End');
+ const beforeSplit=await snapshot();
+ await placeCaret(splitList.locator('li').first(),{atEnd:true});await page.keyboard.press('ArrowLeft');await page.keyboard.press('Backspace');
+ assert.equal(await splitList.locator('li').first().textContent(),'AlphaBea','Ordinary Backspace deletes one character');
+ await page.getByRole('button',{name:'실행 취소',exact:true}).click();
+ assert.deepEqual(await snapshot(),beforeSplit,'Undo restores ordinary character deletion');
+ await placeCaret(splitList.locator('li').first(),{atEnd:true});
  await page.keyboard.press('ArrowLeft');
  await page.keyboard.press('ArrowLeft');
  await page.keyboard.press('ArrowLeft');
@@ -139,23 +150,46 @@ try{
  const splitState=await snapshot();
  assert.match(JSON.stringify(splitState),/Alpha/);
  assert.match(JSON.stringify(splitState),/Beta/);
- await splitList.locator('li').last().click();
- await page.keyboard.press('Home');
+ await page.getByRole('button',{name:'실행 취소',exact:true}).click();
+ assert.deepEqual(await snapshot(),beforeSplit,'One Undo restores the native Enter split');
+ await page.getByRole('button',{name:'다시 실행',exact:true}).click();
+ assert.deepEqual(await snapshot(),splitState,'Redo restores native Enter');
+ await placeCaret(splitList.locator('li').last());
  await page.keyboard.press('Backspace');
  await page.waitForFunction(()=>[...document.querySelectorAll('.editor section ul')].some(ul=>
    [...ul.querySelectorAll(':scope > li')].some(li=>li.textContent==='AlphaBeta')));
  const mergedState=await snapshot();
+ await page.getByRole('button',{name:'실행 취소',exact:true}).click();
+ assert.deepEqual(await snapshot(),splitState,'One Undo restores the two items before Backspace merge');
+ await page.getByRole('button',{name:'다시 실행',exact:true}).click();
+ assert.deepEqual(await snapshot(),mergedState,'Redo restores Backspace merge');
  assert.match(JSON.stringify(mergedState),/AlphaBeta/);
  const mergedLists=mergedState.root.children.flatMap(n=>n.children).filter(n=>n.type==='list');
  assert.ok(mergedLists.some(list=>list.children.some(item=>item.children?.some(child=>child.text==='AlphaBeta'))));
+ // First nonempty item Backspace safely unwraps into a section paragraph.
+ await placeCaret(splitList.locator(':scope > li').first());await page.keyboard.press('Backspace');
+ const firstUnwrapped=await snapshot();
+ assert.equal(await editor.locator('section').last().locator(':scope > ul').count(),0);
+ assert.ok((await editor.locator('section').last().locator(':scope > p').allTextContents()).includes('AlphaBeta'));
+ await page.getByRole('button',{name:'실행 취소',exact:true}).click();
+ assert.deepEqual(await snapshot(),mergedState,'One Undo restores first-item unwrap');
+ await page.getByRole('button',{name:'다시 실행',exact:true}).click();
+ assert.deepEqual(await snapshot(),firstUnwrapped,'Redo restores the unwrapped paragraph');
+ await page.getByRole('button',{name:'저장',exact:true}).click();
+ await page.reload();await editor.waitFor();
+ await page.getByRole('button',{name:'불러오기',exact:true}).click();
+ assert.deepEqual(await snapshot(),firstUnwrapped,'Save/reopen preserves Backspace unwrap');
+ const backspacePublished=renderArticle({schemaVersion:1,id:'backspace',locale:'ko-KR',title:'Backspace',assets:[],lexicalState:firstUnwrapped});
+ assert.equal(backspacePublished.ok,true,JSON.stringify(backspacePublished.diagnostics));
+ assert.match(backspacePublished.html,/AlphaBeta/);
  // Nested-list keyboard regression: verify Tab/Shift+Tab history and content stability.
- await editor.focus();await page.keyboard.press('Control+End');
+ await placeCaret(editor,{atEnd:true});
  await action('다음 섹션 추가').click();
  await action('글머리표 목록 삽입').click();
  await page.keyboard.insertText('Parent item');
  await action('목록 항목 추가').click();
  await page.keyboard.insertText('Nested item');
- const nestedKeyboardList=editor.locator('section ul').last();
+ const nestedKeyboardList=editor.locator('section').last().locator(':scope > ul');
  await nestedKeyboardList.locator('li').last().click();
  const beforeNestedTab=await snapshot();
  await nestedKeyboardList.locator('li').last().click();
@@ -167,32 +201,44 @@ try{
  assert.deepEqual(await snapshot(),beforeNestedTab,'Undo must restore flat list after Tab');
  await page.getByRole('button',{name:'다시 실행',exact:true}).click();
  assert.deepEqual(await snapshot(),afterNestedTab,'Redo must restore nested list');
+ await placeCaret(editor.locator('section ul ul li').last());await page.keyboard.press('Backspace');
+ const afterNestedBackspace=await snapshot();
+ assert.equal(await editor.locator('section ul ul li').count(),0,'Nested first-item Backspace outdents safely');
+ assert.match(JSON.stringify(afterNestedBackspace),/Parent item/);assert.match(JSON.stringify(afterNestedBackspace),/Nested item/);
+ await page.getByRole('button',{name:'실행 취소',exact:true}).click();
+ assert.deepEqual(await snapshot(),afterNestedTab,'One Undo restores nested Backspace');
+ await page.getByRole('button',{name:'다시 실행',exact:true}).click();
+ assert.deepEqual(await snapshot(),afterNestedBackspace,'Redo restores nested Backspace outdent');
+ await page.getByRole('button',{name:'실행 취소',exact:true}).click();
+ assert.deepEqual(await snapshot(),afterNestedTab);
  // On a nonempty nested item, Enter is delegated to Lexical. It must not
  // accidentally trigger the top-level empty-final-item exit handler.
- await editor.locator('section ul ul li').last().click();
- await page.keyboard.press('End');
+ await placeCaret(editor.locator('section ul ul li').last(),{atEnd:true});
  await page.keyboard.press('Enter');
  await page.waitForFunction(()=>[...document.querySelectorAll('.editor section ul ul li')].some(li=>li.textContent?.includes('Nested item')));
  const afterNestedEnter=await snapshot();
  assert.match(JSON.stringify(afterNestedEnter),/Parent item/);
  assert.match(JSON.stringify(afterNestedEnter),/Nested item/);
  assert.ok(afterNestedEnter.root.children.flatMap(section=>section.children).some(block=>block.type==='list'), 'Nested Enter must retain a list block');
- // Nested empty-item Backspace: record actual browser behavior without assuming
- // Lexical will outdent, merge, or remove the item. Parent content must survive.
+ assert.equal(await editor.locator('section ul ul li').count(),2,'Nonempty nested Enter splits into a new empty item');
+ // Enter on the empty nested item must outdent exactly one level.
  await editor.locator('section ul ul li').last().click();
- await page.keyboard.press('End');
  await page.keyboard.press('Enter');
- const beforeNestedBackspace=await snapshot();
- // snapshot() opens an inspection panel and may steal keyboard focus.
- // Explicitly restore the editor selection before dispatching Backspace.
- await editor.locator('section ul ul li').last().click();
- await page.keyboard.press('Home');
- await page.keyboard.press('Backspace');
- const afterNestedBackspace=await snapshot();
- assert.match(JSON.stringify(afterNestedBackspace),/Parent item/);
- assert.match(JSON.stringify(afterNestedBackspace),/Nested item/);
- assert.ok(afterNestedBackspace.root.children.flatMap(section=>section.children).some(block=>block.type==='list'));
- assert.ok(beforeNestedBackspace.root.children.length>0);
+ const afterEmptyEnter=await snapshot();
+ assert.equal(await editor.locator('section ul ul li').count(),1);
+ assert.equal(await nestedKeyboardList.locator(':scope > li').count(),3);
+ assert.equal(await nestedKeyboardList.locator(':scope > li').last().textContent(),'');
+ await page.getByRole('button',{name:'실행 취소',exact:true}).click();
+ assert.deepEqual(await snapshot(),afterNestedEnter,'One Undo restores the nested empty item');
+ await page.getByRole('button',{name:'다시 실행',exact:true}).click();
+ assert.deepEqual(await snapshot(),afterEmptyEnter,'Redo restores the one-level outdent');
+ await page.getByRole('button',{name:'저장',exact:true}).click();
+ await page.reload();await editor.waitFor();
+ await page.getByRole('button',{name:'불러오기',exact:true}).click();
+ assert.deepEqual(await snapshot(),afterEmptyEnter,'Save/reopen preserves nested Enter');
+ const nestedPublished=renderArticle({schemaVersion:1,id:'nested-enter',locale:'ko-KR',title:'Nested Enter',assets:[],lexicalState:afterEmptyEnter});
+ assert.equal(nestedPublished.ok,true,JSON.stringify(nestedPublished.diagnostics));
+ assert.match(nestedPublished.html,/Parent item/);assert.match(nestedPublished.html,/Nested item/);
  assert.deepEqual(errors,[]);
  console.log('P2.2.b list browser: ul/ol conversion, structural indent/outdent, safe unwrap, history, save/reopen, renderer, reject PASS.');
 }finally{await browser?.close();server.kill();}

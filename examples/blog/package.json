@@ -1,0 +1,29 @@
+{
+  "name": "@lexical-tufte/blog-example",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc --noEmit && vite build",
+    "typecheck": "tsc --noEmit",
+    "start": "node server.mjs",
+    "export": "node export.mjs",
+    "showcase": "node showcase.mjs"
+  },
+  "dependencies": {
+    "@lexical-tufte/adapter-fs": "workspace:*",
+    "@lexical-tufte/blog": "workspace:*",
+    "@lexical-tufte/document": "workspace:*",
+    "@lexical-tufte/render": "workspace:*",
+    "@lexical-tufte/theme": "workspace:*"
+  },
+  "devDependencies": {
+    "@lexical-tufte/editor-react": "workspace:*",
+    "@types/react": "19.2.2",
+    "@types/react-dom": "19.2.2",
+    "react": "19.2.0",
+    "react-dom": "19.2.0",
+    "typescript": "6.0.2",
+    "vite": "8.3.7"
+  }
+}

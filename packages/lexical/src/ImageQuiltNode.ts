@@ -17,6 +17,29 @@ export class ImageQuiltNode extends DecoratorNode<null>{
  constructor(src:string,alt:string,assetId?:string,width:number=0,height:number=0,key?:NodeKey,hostAsset?:HostAssetLocator){
   super(key);this.__src=src;this.__alt=alt;this.__assetId=assetId;this.__hostAsset=hostAsset===undefined?undefined:{...hostAsset};this.__width=width;this.__height=height;
  }
+ getImageProperties(){
+  const {__src:src,__alt:alt,__width:width,__height:height,__assetId:assetId,__hostAsset:hostAsset}=this.getLatest();
+  return {src,alt,width,height,assetId,hostAsset:hostAsset?{...hostAsset}:undefined};
+ }
+ setImageProperties(src:string,alt:string,width:number,height:number):this{
+  const current=this.getLatest();
+  if((current.__assetId!==undefined||current.__hostAsset!==undefined)&&
+    (src!==current.__src||width!==current.__width||height!==current.__height))throw Error('Managed ImageQuilt source and dimensions must match its asset');
+  validate(src,alt,current.__assetId,width,height,current.__hostAsset);
+  const node=this.getWritable();node.__src=src;node.__alt=alt;node.__width=width;node.__height=height;
+  return this;
+ }
+ setDocumentAsset(asset:{id:string;src:string;width:number;height:number},alt:string):this{
+  validate(asset.src,alt,asset.id,asset.width,asset.height);
+  const node=this.getWritable();
+  node.__src=asset.src;
+  node.__alt=alt;
+  node.__width=asset.width;
+  node.__height=asset.height;
+  node.__assetId=asset.id;
+  node.__hostAsset=undefined;
+  return this;
+ }
  decorate():null{return null;}
  isInline():false{return false;}
  private image():HTMLImageElement{

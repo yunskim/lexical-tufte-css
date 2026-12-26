@@ -20,6 +20,54 @@ export class InlineImageNode extends DecoratorNode<null> {
   static getType(): string { return 'tufte-inline-image'; }
   static clone(node: InlineImageNode): InlineImageNode { return new InlineImageNode(node.__src,node.__alt,node.__key,node.__assetId,node.__width,node.__height,node.__hostAsset); }
   constructor(src = '', alt = '', key?: NodeKey, assetId?: string, width?: number, height?: number, hostAsset?: HostAssetLocator) { super(key); this.__src=src; this.__alt=alt; this.__assetId=assetId; this.__hostAsset=hostAsset===undefined?undefined:{...hostAsset}; this.__width=width; this.__height=height; }
+  /** Read-only image properties for host/editor inspectors; never return live metadata. */
+  getImageProperties(): Omit<SerializedInlineImage,'type'|'version'> {
+    const node=this.getLatest();
+    return {src:node.__src,alt:node.__alt,
+      ...(node.__assetId===undefined?{}:{assetId:node.__assetId}),
+      ...(node.__hostAsset===undefined?{}:{hostAsset:{...node.__hostAsset}}),
+      ...(node.__width===undefined?{}:{width:node.__width}),
+      ...(node.__height===undefined?{}:{height:node.__height})};
+  }
+  /** Validate both fields before mutation, preserving any asset/host identity. */
+  setImagePresentation(alt:string,width?:number,height?:number):this {
+    const current=this.getLatest();
+    assertImageProperties(current.__src,alt,current.__assetId,width,height,current.__hostAsset);
+    const writable=this.getWritable();
+    writable.__alt=alt;writable.__width=width;writable.__height=height;
+    return this;
+  }
+  /** Edit an image URL without disconnecting an existing managed asset. */
+  setImageSource(src:string,alt:string):this {
+    const current=this.getLatest();
+    if(src!==current.__src&&(current.__assetId!==undefined||current.__hostAsset!==undefined))
+      throw Error('Use the asset chooser to replace a managed image.');
+    assertImageProperties(src,alt,current.__assetId,current.__width,current.__height,current.__hostAsset);
+    const writable=this.getWritable();
+    writable.__src=src;writable.__alt=alt;
+    return this;
+  }
+  /** Atomically bind a local catalog asset while retaining the image's alt text. */
+  setDocumentAsset(asset:{id:string;src:string;width?:number;height?:number}):this {
+    const current=this.getLatest();
+    assertImageProperties(asset.src,current.__alt,asset.id,asset.width,asset.height);
+    const writable=this.getWritable();
+    writable.__src=asset.src;
+    writable.__assetId=asset.id;
+    writable.__hostAsset=undefined;
+    writable.__width=asset.width;
+    writable.__height=asset.height;
+    return this;
+  }
+  /** Keep the host locator separate from the resolved display URL. */
+  setHostAsset(locator:HostAssetLocator,src:string,alt:string):this {
+    const current=this.getLatest();
+    assertImageProperties(src,alt,undefined,current.__width,current.__height,locator);
+    const writable=this.getWritable();
+    writable.__src=src;writable.__alt=alt;
+    writable.__assetId=undefined;writable.__hostAsset={...locator};
+    return this;
+  }
   isInline(): true { return true; }
   decorate(): null { return null; }
   private createImageElement(): HTMLImageElement {
@@ -32,9 +80,16 @@ export class InlineImageNode extends DecoratorNode<null> {
   createDOM(): HTMLElement {
     const img=this.createImageElement();img.contentEditable='false';return img;
   }
-  updateDOM(previous: InlineImageNode): boolean { return previous.__src!==this.__src || previous.__alt!==this.__alt || previous.__width!==this.__width || previous.__height!==this.__height; }
+  updateDOM(previous: InlineImageNode): boolean { return previous.__src!==this.__src || previous.__alt!==this.__alt || previous.__width!==this.__width || previous.__height!==this.__height || previous.__assetId!==this.__assetId || JSON.stringify(previous.__hostAsset)!==JSON.stringify(this.__hostAsset); }
   exportDOM(): DOMExportOutput { return {element:this.createImageElement()}; }
-  exportJSON(): SerializedInlineImage { return {...super.exportJSON(),type:'tufte-inline-image',version:1,src:this.getLatest().__src,alt:this.getLatest().__alt,...(this.getLatest().__assetId===undefined?{}:{assetId:this.getLatest().__assetId}),...(this.getLatest().__hostAsset===undefined?{}:{hostAsset:{...this.getLatest().__hostAsset}}),...(this.getLatest().__width===undefined?{}:{width:this.getLatest().__width}),...(this.getLatest().__height===undefined?{}:{height:this.getLatest().__height})}; }
+  exportJSON(): SerializedInlineImage {
+    const node=this.getLatest();
+    return {...super.exportJSON(),type:'tufte-inline-image',version:1,src:node.__src,alt:node.__alt,
+      ...(node.__assetId===undefined?{}:{assetId:node.__assetId}),
+      ...(node.__hostAsset===undefined?{}:{hostAsset:{...node.__hostAsset}}),
+      ...(node.__width===undefined?{}:{width:node.__width}),
+      ...(node.__height===undefined?{}:{height:node.__height})};
+  }
   static importJSON(value: SerializedInlineImage): InlineImageNode {
     if(value.version!==1) throw Error('Unsupported image version');
     assertImageProperties(value.src,value.alt,value.assetId,value.width,value.height,value.hostAsset);

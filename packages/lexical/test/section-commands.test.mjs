@@ -1,12 +1,13 @@
 import {test} from 'node:test';
+import {exportCanonicalEditorState} from '../dist/index.js';
 import assert from 'node:assert/strict';
 import {$getRoot,$createParagraphNode,$createTextNode,$getSelection,UNDO_COMMAND,REDO_COMMAND} from 'lexical';
 import {$createTableNode,$createTableRowNode,$createTableCellNode} from '@lexical/table';
 import {$createLinkNode} from '@lexical/link';
 import {createFixtureEditor} from './all-nodes-fixture.mjs';
-import {registerSectionCommands,WRAP_TUFTE_ROOT_COMMAND,INSERT_TUFTE_SECTION_COMMAND,SPLIT_TUFTE_SECTION_COMMAND,MERGE_TUFTE_SECTION_COMMAND,SET_TUFTE_BLOCK_COMMAND,$createSectionNode,$createSidenoteNode,$createInlineImageNode,$createTufteSpanNode,$createTableLayoutNode} from '../dist/index.js';
+import {registerBlockOperations,OPERATE_TUFTE_BLOCK_COMMAND,registerSectionCommands,WRAP_TUFTE_ROOT_COMMAND,INSERT_TUFTE_SECTION_COMMAND,SPLIT_TUFTE_SECTION_COMMAND,MERGE_TUFTE_SECTION_COMMAND,SET_TUFTE_BLOCK_COMMAND,$createTufteHeadingNode,$createTufteParagraphNode,$createSectionNode,$createSidenoteNode,$createInlineImageNode,$createTufteSpanNode,$createTableLayoutNode} from '../dist/index.js';
 import {registerHistory,createEmptyHistoryState} from '@lexical/history';
-const json=editor=>JSON.parse(JSON.stringify(editor.getEditorState().toJSON()));
+const json=editor=>exportCanonicalEditorState(editor.getEditorState());
 const run=(editor,command,payload)=>editor.update(()=>editor.dispatchCommand(command,payload),{discrete:true});
 function setup(seed){const editor=createFixtureEditor(),diagnostics=[],unregister=registerSectionCommands(editor,d=>diagnostics.push(d));editor.update(seed,{discrete:true});return {editor,diagnostics,unregister};}
 test('P2.2.a explicit root wrap preserves rich payload/identities and creates a valid section',()=>{
@@ -50,4 +51,63 @@ test('P2.2.a table cell heading is rejected without changing table payload',()=>
 });
 test('P2.2.a command unregistration removes handlers',()=>{
  const {editor,unregister}=setup(()=>{const text=$createTextNode('body');$getRoot().append($createSectionNode().append($createParagraphNode().append(text)));text.select(1,1);});unregister();let handled;editor.update(()=>handled=editor.dispatchCommand(INSERT_TUFTE_SECTION_COMMAND,undefined),{discrete:true});assert.equal(handled,false);assert.equal(json(editor).root.children.length,1);
+});
+
+
+test('block conversion refuses to discard an anchor or a paragraph style',()=>{
+ for(const [create,conversion,code] of [
+  [()=> $createTufteHeadingNode('h2').setId('keep-anchor'),'paragraph','BLOCK_CONVERSION_LOSS'],
+  [()=> $createTufteParagraphNode().setTufteClass('sans'),'h2','BLOCK_CONVERSION_LOSS'],
+ ]){
+  const {editor,diagnostics}=setup(()=>{
+   const text=$createTextNode('preserve me');
+   $getRoot().append($createSectionNode().append(create().append(text)));
+   text.select(1,1);
+  });
+  const before=json(editor);
+  run(editor,SET_TUFTE_BLOCK_COMMAND,conversion);
+  assert.deepEqual(json(editor),before);
+  assert.equal(diagnostics.at(-1).code,code);
+ }
+});
+
+
+test('block duplication preserves a managed note payload and gives the copy its own identity',()=>{
+ let key;
+ const {editor}=setup(()=>{
+  const image=$createInlineImageNode('/image.png','original','asset-document',320,160);
+  const note=$createSidenoteNode('original-note').append($createTextNode('payload'),image);
+  const paragraph=$createParagraphNode().append($createTextNode('anchor'),note);
+  $getRoot().append($createSectionNode().append(paragraph));key=paragraph.getKey();
+ });
+ const unregister=registerBlockOperations(editor);
+ try{
+  run(editor,OPERATE_TUFTE_BLOCK_COMMAND,{key,operation:'duplicate'});
+  const [original,copy]=json(editor).root.children[0].children;
+  const originalNote=original.children[1],copyNote=copy.children[1];
+  assert.notEqual(copyNote.noteId,originalNote.noteId);
+  assert.deepEqual(copyNote.children,originalNote.children);
+ }finally{unregister();}
+});
+
+test('duplicated heading owns its new anchor and keeps its internal link connected', () => {
+  let key;
+  const {editor} = setup(() => {
+    const heading = $createTufteHeadingNode('h2').setId('existing-heading').append(
+      $createLinkNode('#existing-heading').append($createTextNode('Self link')),
+    );
+    $getRoot().append($createSectionNode().append(heading));
+    key = heading.getKey();
+  });
+  const unregister = registerBlockOperations(editor);
+  try {
+    run(editor, OPERATE_TUFTE_BLOCK_COMMAND, {key, operation: 'duplicate'});
+    const [original, copy] = json(editor).root.children[0].children;
+    assert.equal(original.id, 'existing-heading');
+    assert.equal(original.children[0].url, '#existing-heading');
+    assert.notEqual(copy.id, original.id);
+    assert.equal(copy.children[0].url, '#' + copy.id);
+  } finally {
+    unregister();
+  }
 });

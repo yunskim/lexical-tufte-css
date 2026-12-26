@@ -1,0 +1,76 @@
+{
+  "fontTools": "4.61.1",
+  "brotli": "1.2.0",
+  "families": [
+    {
+      "family": "Lexical Tufte Han Serif",
+      "source": "https://raw.githubusercontent.com/adobe-fonts/source-han-serif/7889f11bf31170b5d092a083b357c8c8130f89e0/SubsetOTF/KR/SourceHanSerifKR-Regular.otf",
+      "sourceSha256": "b2b310255186ce92de2909f96522b9183a9f6c323dbe5663f205f02d6ece08b7",
+      "chunks": [
+        {
+          "file": "serif-hangul.woff2",
+          "postScriptName": "LexicalTufteHanSerif-hangul",
+          "glyphs": 2853,
+          "bytes": 731940,
+          "sha256": "61718fc28c90dafa3fb978199e5ed76671ececde4733e275cee9117920e1e46e"
+        },
+        {
+          "file": "serif-hangul-extra.woff2",
+          "postScriptName": "LexicalTufteHanSerif-hangul-extra",
+          "glyphs": 8822,
+          "bytes": 1387464,
+          "sha256": "01762be674d3485800d4d2e7c4ef7f7fe5ff25cd3bfd1ca3e957ffd074ccf625"
+        },
+        {
+          "file": "serif-hanja.woff2",
+          "postScriptName": "LexicalTufteHanSerif-hanja",
+          "glyphs": 8603,
+          "bytes": 2363332,
+          "sha256": "d31a46c7cb260f6a862de276fd53eb3214882ee6854ed72aa62b80d307d73faf"
+        },
+        {
+          "file": "serif-punctuation.woff2",
+          "postScriptName": "LexicalTufteHanSerif-punctuation",
+          "glyphs": 160,
+          "bytes": 61496,
+          "sha256": "970503294f121b51af8971947d7bcb6b2576aae9c217c9f1d7222d6d2cb29983"
+        }
+      ]
+    },
+    {
+      "family": "Lexical Tufte Han Sans",
+      "source": "https://raw.githubusercontent.com/adobe-fonts/source-han-sans/a4f7cf94edfb9d7ffbdfc4841de276358bd7e0f2/SubsetOTF/KR/SourceHanSansKR-Regular.otf",
+      "sourceSha256": "d8299926a5284f7461b46fa0617cc05d4f1fce8f034ffff78084225ce8b38071",
+      "chunks": [
+        {
+          "file": "sans-hangul.woff2",
+          "postScriptName": "LexicalTufteHanSans-hangul",
+          "glyphs": 2853,
+          "bytes": 359520,
+          "sha256": "0628c73d85afbcbe21299b119a132d81af545bed5a46e31e16515b78e6ad57ae"
+        },
+        {
+          "file": "sans-hangul-extra.woff2",
+          "postScriptName": "LexicalTufteHanSans-hangul-extra",
+          "glyphs": 8822,
+          "bytes": 778424,
+          "sha256": "933d16376c8f434620cb55a0edd21dc575e389d7bbe7af5481fda8056116d32a"
+        },
+        {
+          "file": "sans-hanja.woff2",
+          "postScriptName": "LexicalTufteHanSans-hanja",
+          "glyphs": 8651,
+          "bytes": 1800276,
+          "sha256": "7caf4fd42d05f77b12fc0bb1902ac6facfa12eabfaf9e1d9f58520e407a42993"
+        },
+        {
+          "file": "sans-punctuation.woff2",
+          "postScriptName": "LexicalTufteHanSans-punctuation",
+          "glyphs": 160,
+          "bytes": 42228,
+          "sha256": "24fb54203d58943e3ea0259595d465cbedebdf56e9227b503ed7ad58dd1dc943"
+        }
+      ]
+    }
+  ]
+}
