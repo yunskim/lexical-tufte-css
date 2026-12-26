@@ -1291,3 +1291,7 @@ E256. 커밋 전 git status --short에서 새 파일을 확인하고 대상 파�
 ## M238 — 보호된 경로의 백업 대상 확인
 
 E257. sudo 앞의 사용자 셸에서 보호 디렉터리 내용을 glob으로 확장하지 않는다. sudo find로 목록을 확인하고 sudo du -sh /var/lib/lexical-tufte/blog /var/lib/lexical-tufte/uploads로 각각 확인한다. M223과 함께 복원 전후 파일 목록·해시를 비교한다.
+
+## M239 — 발행 이력이 있는 선택 목록과 실제 복원 결과 확인
+
+E258. tests/p74-hosted-blog-browser.mjs에서 두 발행본을 만든 뒤 combobox 역할과 정확한 접근 가능한 이름 Publication snapshot으로 목록을 찾고 처음 보관한 snapshotId를 선택한다. 최초·복원 HTML의 SHA-256과 두 번째 초안의 보존을 각각 검사한다. 다음 관리자 UI·발행 이력 변경 때 테스트 전용 호스트에서 재검증한다. 실패 시 생성한 slug와 현재 리비전·세대를 확인하고 기존 실행의 임시 글을 처리한 뒤 다음 실행으로 넘어간다.

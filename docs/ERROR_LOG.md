@@ -1580,3 +1580,7 @@ Brave의 tests/playground-quick-actions-browser.mjs 초안에서 Link 실행 후
 ## E257 — 보호된 서버 디렉터리의 용량 확인
 
 2026-12-27 P6.7. 일반 사용자 셸에서 sudo du -sh /var/lib/lexical-tufte/* 실행 시 별표가 그대로 전달되어 No such file or directory가 출력됐다. 상위 경로는 0700으로 정상 보호되고 있었다. sudo find와 명시적인 blog, uploads 경로의 du에서 각각 12K, 520K를 확인했다. 서비스 권한은 유지했다. M238.
+
+## E258 — P7.4 발행본 선택의 레이블 일치 실패
+
+2026-12-27. TW 오라클에서 `node tests/p74-hosted-blog-browser.mjs` 첫 실행 중 리비전 3·세대 3의 비공개 전환까지 통과했다. 이어서 `getByLabel('Publication snapshot', {exact:true}).selectOption(...)`이 30초 후 TimeoutError로 중단됐다. 첫 발행본을 선택할 것으로 기대했으나 복원 요청은 발생하지 않았다. 같은 글을 다시 열어 옵션이 두 개 있는 선택 목록에서 정확한 레이블 검색은 0개, combobox 역할과 접근 가능한 이름 검색은 1개로 확인했다. M239로 선택기를 수정해 해당 글 복원과 정리를 마치고 새 글로 전 과정 통과. 제품의 복원 오류는 관찰되지 않았다.
