@@ -1157,6 +1157,8 @@ Mac mini에서 Brave/WebKit 실행을 확인했다. Firefox Playwright는 세션
 - 2026-12-26 P3.2 · 잠금 해제 후 `pnpm test:macos-korean-ime` 최초 실패는 `Missing native compositionstart`였다. DOM 포커스와 입력 소스 검사를 통과했으나 문서 키 이벤트 0건, 본문 불변이었다. 전경 요청과 macOS 접근성 포커스 확인을 추가한 뒤 키가 도착했다. 최초 키 누락의 정확한 원인은 미확정이다.
 - 이어서 `Missing native compositionend`가 발생했다. 종료 이벤트 자체는 ‘한’, ‘글 ’로 도착했으나 isTrusted=false였다. 편집기 없는 동일 Brave의 빈 contenteditable에서도 두 종료가 false였다. 모든 이벤트에 true를 요구한 검사 오류다. M150의 복합 판정으로 두 경로를 각각 2회 통과했다. 편집기 동작 수정은 없었다.
 
+- 2026-12-26 P6.8 · 첫 검사에서 조합 중 KeyF 대기 8초 초과. 별도 실행에서 영문 gksrmf만 수신하거나 조합이 ‘그’에서 종료됐고, 포커스 또는 입력 소스 변경으로 Swift 코드 3도 발생했다. 정확한 외부 원인은 미확정이다. M150에 따라 블록 전용 검사는 실제 조합과 확정 경계를 확인한 실행만 통과 처리했다. 기존 기본 IME 두 경로의 이번 연속 재검증은 미완료다.
+
 ## E170 — 한글 글꼴 지정과 실제 다운로드 사이의 차이 (F04)
 
 이전 Brave 수락 검증에서 한국어 글자가 본명조·본고딕 웹폰트 대신 AppleSDGothicNeo로 그려졌다. 프로덕션 화면에 Source Han 폰트 이름과 대체 글꼴만 선언되어 있었고 해당 WOFF2를 제공하는 폰트 정의가 없었다. 고정 OTF에서 OFL 이름을 준수하는 두 계열의 서브셋을 빌드하고, 편집기와 미리보기·발행이 패키지의 같은 서브셋을 요청하도록 연결했다. M151 참조.
@@ -1511,3 +1513,9 @@ E203 수정 후 WebKit·Brave에서 등록 회귀가 통과했다. E204의 Playg
 ## E243 — Compose 테스트용 관리자 토큰 경로가 VM에 없음
 
 2026-12-26 P8.4. `pnpm test:docker-blog`가 기동 단계에서 `bind source path does not exist`로 실패했다. macOS 기본 임시 경로와 홈 바로 아래의 시험 경로 모두 실패했다. Colima 프로필 설정과 `findmnt -t virtiofs`는 전용 디렉터리 한 곳만 읽기 전용 공유함을 보여 줬다. 홈 기본값 변경을 폐기하고 기존 TUFTE_BLOG_TEST_SECRET_DIR에 해당 경로를 지정했다. 미설정 조건에서 안내 문구와 실패 상태를 재확인하고 설정 후 같은 이미지로 복원까지 통과했다. M224.
+
+## E244 — 조합 중 핸들을 누르면 드래그 시작 전에 한글이 확정되어 블록이 이동함
+
+2026-12-26 P3.1.g/P6.8 · Brave에서 두벌식 ‘글’ 조합 중 아래로 이동 명령은 거부됐지만 첫 문단 핸들을 두 번째 문단 아래로 끌자 첫 문단이 바뀌었다. 수정 전 포인터 기록은 mousedown에서 isComposing=true, dragstart·drop·dragend에서 false였다. compositionend가 발생해 기존 드롭 시점 검사로 막을 수 없었다. 기존 합성 검사는 드래그가 시작된 다음 조합을 주입했다(E209/M190).
+
+Tufte 핸들의 조합 중 mousedown 기본 동작을 차단했다. 같은 조건에서 mousedown만 발생하고 조합을 보존했다. 확정 후 이동·복제·삭제·이력과 JSON·HTML 왕복도 통과했다. M225 참조.

@@ -1,3 +1,9 @@
+## 2026-12-26 · P3.1.g/P6.8 실제 한글 조합 중 블록 이동
+
+main `7e0903f`에서 E169/M150·E209/M190을 검토했다. macOS Brave 159.1.101.66, 1440×900, 5218 포트에서 [두벌식 블록 검사](P6_VERIFICATION.ko.md#p68-두벌식-블록-검사)로 E244를 재현했다. `playground/overlay/packages/lexical-playground/src/plugins/DraggableBlockPlugin/index.tsx`의 조합 중 핸들 누름을 수정했다. M225를 추가하고 E/M을 재검토했다.
+
+`pnpm build`, `pnpm typecheck:playground`(수정 후 재실행), Swift 타입·Node 구문 검사 통과. `pnpm test:macos-korean-ime --blocks`에서 실제 두벌식 조합 중 이동 명령과 드래그 차단, 공백 확정 후 드래그·복제·삭제·Undo/Redo 각 3단계·위로 이동과 JSON 재열기·발행 HTML 동일성을 확인했다. Brave에서 playground의 test-block-operations.mjs, test-tufte-shortcuts.mjs, test-document-roundtrip.mjs도 통과했다. 별도 기본 IME 검사는 간헐적 조기 확정과 포커스 또는 입력 소스 변경으로 재검증이 남았다. 모바일 실기기와 낭독은 미검증이다.
+
 ## 2026-12-26 · P8.4 main 재점검
 
 P3.2 커밋 `92aed60`을 GitHub main에서 확인하고 Colima Linux arm64에서 `docker build -t lexical-tufte-blog:main-92aed60 .`을 실행했다. 이미지 ID는 `sha256:08d65083712e846cdb29224b9c579b0002f3aa3f9be218e70e1dc67affd005cf`다. E239/M220·E241/M222 검토 후 Trivy 0.77.0 DB(2026-12-26 07:15 UTC)를 내려받고 `trivy image --skip-db-update --image-src docker --scanners vuln,secret --format json lexical-tufte-blog:main-92aed60`으로 검사했다.

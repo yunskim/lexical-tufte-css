@@ -715,7 +715,14 @@ export default function DraggableBlockPlugin({
               className="icon icon-plus"
               onClick={openComponentPicker}
             />
-            <div className="icon" title={tufteMode ? "Drag to move. Hold Alt to move between sections." : undefined} />
+            <div
+              className="icon"
+              onMouseDown={event => {
+                // A handle press can commit the IME before dragstart sees it.
+                if (tufteMode && editor.isComposing()) event.preventDefault();
+              }}
+              title={tufteMode ? "Drag to move. Hold Alt to move between sections." : undefined}
+            />
           </div>
         }
         targetLineComponent={

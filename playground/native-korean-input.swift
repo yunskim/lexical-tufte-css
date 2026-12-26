@@ -66,12 +66,24 @@ func enterFixture() throws {
             exit(4)
         }
     }
-    Thread.sleep(forTimeInterval: 0.25)
+    if CommandLine.arguments[2] == "blocks" {
+        RunLoop.current.run(until: Date().addingTimeInterval(0.5))
+    } else {
+        Thread.sleep(forTimeInterval: 0.25)
+    }
     // g k s r m f Space -> 한글 followed by a commit boundary.
     var keys: [CGKeyCode] = [5, 40, 1, 15, 46, 3]
     if CommandLine.arguments[2] == "shortcut" { keys.append(7) } // Command-Shift-X
     keys.append(49)
     for code in keys {
+        if code == 49 && CommandLine.arguments[2] == "blocks" {
+            // Hold the marked text until the browser has attempted both operations.
+            var input = pollfd(fd: STDIN_FILENO, events: Int16(POLLIN), revents: 0)
+            guard poll(&input, 1, 15000) > 0, readLine() == "commit",
+                  focusedAttribute("AXTitle") == "Tufte document" else {
+                throw NSError(domain: "Block probe interrupted before commit", code: 9)
+            }
+        }
         try checkSession()
         guard NSWorkspace.shared.frontmostApplication?.processIdentifier == pid,
               inputID(TISCopyCurrentKeyboardInputSource().takeRetainedValue()) == identifier else {

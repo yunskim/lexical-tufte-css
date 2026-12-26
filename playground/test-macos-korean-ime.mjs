@@ -16,7 +16,8 @@ const browser = await chromium.launch({
   headless: false,
 });
 try {
-  for (const mode of ['space', 'shortcut']) {
+  const modes = process.argv.includes('--blocks') ? ['blocks'] : ['space', 'shortcut'];
+  for (const mode of modes) {
     await verifyInput(mode);
   }
 } finally {
@@ -34,6 +35,7 @@ async function verifyInput(mode) {
   const actions = page.locator('.tufte-playground-actions');
   const initial = await paragraph.innerText();
   await page.bringToFront();
+  await page.evaluate(() => document.fonts.ready);
   await paragraph.click();
   await paragraph.evaluate(node => {
     const leaf = document.createTreeWalker(node, NodeFilter.SHOW_TEXT).nextNode();
@@ -59,7 +61,23 @@ async function verifyInput(mode) {
   const cdp = await browser.newBrowserCDPSession();
   const processes = await cdp.send('SystemInfo.getProcessInfo');
   const {id} = processes.processInfo.find(process => process.type === 'browser');
-  const {stdout} = await runSwift('swift', [helper, String(id), mode]);
+  const input = runSwift('swift', [helper, String(id), mode]);
+  if (mode === 'blocks') {
+    const probe = async () => {
+      await page.waitForFunction(() => window.keys.some(key => key.type === 'keyup' && key.code === 'KeyF'), null, {polling: 10});
+      await checkMarkedBlock(page, editor);
+      input.child.stdin.end('commit\n');
+    };
+    try {
+      await Promise.race([probe(), input]);
+    } catch (error) {
+      console.error(await page.evaluate(() => [window.keys.at(-1), window.compositions.at(-1)]));
+      input.child.stdin.end();
+      await input.catch(() => {});
+      throw error;
+    }
+  }
+  const {stdout} = await input;
   await page.waitForFunction(() => window.keys.some(key => key.type === 'keyup' && key.code === 'Space'));
   const {events, keys} = await page.evaluate(() => ({events: window.compositions, keys: window.keys}));
   console.log(mode, browser.version(), stdout.trim(), JSON.stringify(events));
@@ -80,6 +98,8 @@ async function verifyInput(mode) {
   assert.equal(await paragraph.locator('s, [class*="Strikethrough"]').count(), 0);
   assert.equal(await paragraph.innerText(), '한글 ' + initial);
   assert.equal(await page.getByPlaceholder('Filter document elements…').count(), 0);
+  if (mode === 'blocks') await checkBlockHistory(page, editor);
+  const expectedText = await editor.innerText();
   const download = async name => {
     const [file] = await Promise.all([
       page.waitForEvent('download'),
@@ -98,8 +118,76 @@ async function verifyInput(mode) {
   await file.setFiles({name: 'korean-ime.json', mimeType: 'application/json', buffer: json});
   await actions.getByText('JSON document opened.', {exact: true}).waitFor();
   assert.equal(await paragraph.innerText(), '한글 ' + initial);
+  assert.equal(await editor.innerText(), expectedText);
   assert.deepEqual(await download('Export HTML'), html);
   assert.deepEqual(errors, []);
   console.log('macOS Korean IME in Brave: composition, commit, JSON reopen, identical HTML passed.');
   await page.close();
+}
+
+async function dragFirstBelowSecond(page, editor) {
+  const blocks = editor.locator(':scope > section').first().locator(':scope > p');
+  await blocks.first().hover();
+  const handle = page.locator('.draggable-block-menu > div.icon').first();
+  const target = blocks.nth(1);
+  const bounds = await target.boundingBox();
+  await handle.dragTo(target, {targetPosition: {x: 40, y: bounds.height - 2}});
+}
+
+async function checkMarkedBlock(page, editor) {
+  const before = await editor.textContent();
+  await editor.evaluate(root => {
+    // Use the registered command directly. Opening a context menu changes IME focus.
+    const instance = root.__lexicalEditor;
+    if (!instance.isComposing()) throw Error('Expected live Lexical composition');
+    const command = [...instance._commands.keys()].find(item => item.type === 'OPERATE_TUFTE_BLOCK');
+    const source = root.querySelector('section > p');
+    const key = [...instance.getEditorState()._nodeMap.keys()].find(id => instance.getElementByKey(id) === source);
+    if (!command || !key || !instance.dispatchCommand(command, {key, operation: 'down'})) {
+      throw Error('Move command did not reach its handler');
+    }
+    window.dragTrace = [];
+    for (const type of ['mousedown', 'dragstart', 'drop', 'dragend']) {
+      document.addEventListener(type, event => window.dragTrace.push([type, instance.isComposing(), event.isTrusted]), true);
+    }
+  });
+  assert.equal(await editor.textContent(), before);
+  await dragFirstBelowSecond(page, editor);
+  assert.deepEqual(await page.evaluate(() => window.dragTrace), [['mousedown', true, true]]);
+  assert.ok(await editor.evaluate(root => root.__lexicalEditor.isComposing()), 'Drag ended marked text');
+  assert.equal(await editor.textContent(), before);
+}
+
+async function checkBlockHistory(page, editor) {
+  const blocks = editor.locator(':scope > section').first().locator(':scope > p');
+  const [first, second, ...rest] = await blocks.allInnerTexts();
+  const original = [first, second, ...rest];
+  const moved = [second, first, ...rest];
+  const copied = [second, first, first, ...rest];
+  async function operate(label) {
+    await blocks.nth(1).click({button: 'right'});
+    for (const name of ['Editing', 'Block', label]) {
+      await page.getByRole('menuitem', {name, exact: true}).click();
+    }
+  }
+  async function history(name, expected) {
+    await page.getByRole('toolbar', {name: 'Editor toolbar'}).getByRole('button', {name: 'Editing', exact: true}).click();
+    await page.getByRole('button', {name, exact: true}).click();
+    assert.deepEqual(await blocks.allInnerTexts(), expected);
+  }
+  await dragFirstBelowSecond(page, editor);
+  assert.deepEqual(await blocks.allInnerTexts(), moved);
+  await operate('Duplicate Block');
+  assert.deepEqual(await blocks.allInnerTexts(), copied);
+  await operate('Delete Block');
+  assert.deepEqual(await blocks.allInnerTexts(), moved);
+  await history('Undo', copied);
+  await history('Undo', moved);
+  await history('Undo', original);
+  await history('Redo', moved);
+  await history('Redo', copied);
+  await history('Redo', moved);
+  await operate('Move Block Up');
+  assert.deepEqual(await blocks.allInnerTexts(), original);
+  console.log('IME move and drag guards, committed drag, duplicate, delete, Undo/Redo and move passed.');
 }

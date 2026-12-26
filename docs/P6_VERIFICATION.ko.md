@@ -14,9 +14,9 @@
 | P6.3 · 저장·복원·실패 | 선택한 HTML 요소·속성 제약, 공식 샘플과 저장 fixture, 조합 시 ID, 손상 JSON·UTF-8 거부, 자산 누락, 파일 교체와 복구 및 무변경 | 전원 장애 시 내구성·Windows 실제 저장은 운영 환경 수락 대기 |
 | P6.4 · 성능 | 한글·라틴 본문 50,000자 및 노트 200개. 브라우저 입력 15회와 JSON 다운로드·파싱 5회, 워밍업 후 Node 렌더링 20회 | 로컬 데스크톱, 1440px, 디버그 트리 비활성 |
 | P6.5 · 소비자가 설치한 패키지 | tarball 8개를 임시 소비자 환경에서 import·타입 검사·SSR 했다. Vite 청크의 모듈 목록을 검사해 서버 모듈이 들어오면 빌드 실패 | 로컬 Node 26과 workspace baseline. 블로그 로그인 청크 221.44 kB와 편집 청크 452.26 kB를 별도로 로드 |
-| P6.6 · 한국어 IME | macOS Brave의 실제 두벌식 본문 입력과 조합 중 취소선 단축키, 저장·재열기·발행 통과 | [실행 조건](#macos-한국어-ime-확인) · 블록 이동 중 조합과 모바일 실기기는 별도 |
+| P6.6 · 한국어 IME | macOS Brave의 실제 두벌식 본문 입력과 조합 중 취소선 단축키, 저장·재열기·발행 통과 | [실행 조건](#macos-한국어-ime-확인) · 블록 조작은 P6.8 참조. 모바일 실기기 대기 |
 | P6.7 · 호스트 | 루프백 예제에서 공개/관리 CSP, 프레임 허용 범위, 자산 MIME·공개 전환, 관리 세션·백업의 `no-store`, Origin, 세션 만료, 로그인 제한, 비인가 백업·복원·삭제 거부 및 발행 스냅샷 격리 | 저장소에 호스트 주소가 없고 GitHub 저장소 홈페이지·배포 기록에서 대상이 확인되지 않았다. 배포 또는 스테이징 URL과 테스트용 권한이 확보되면 TLS·헤더·실제 역할·복원·보존 정책을 검증한다. |
-| P6.8 · 블록 조작 | Brave·WebKit에서 키보드·포인터·375px 터치, 드롭 거부·취소·합성 조합, 표 복제·Undo, JSON 저장·재열기 뒤 동일 HTML 및 편집기 마크업 부재 | 실제 IME, 터치 장치 및 화면 낭독 검증은 별도 |
+| P6.8 · 블록 조작 | Brave·WebKit에서 키보드·포인터·375px 터치, 드롭 거부·취소·합성 조합, 표 복제·Undo, JSON 저장·재열기 뒤 동일 HTML 및 편집기 마크업 부재 | Brave에서 macOS 두벌식 조합 중 이동·드래그 차단 및 확정 후 조작 통과(E244/M225). 터치 장치와 화면 낭독은 별도 |
 
 ## 성능 기준
 
@@ -35,6 +35,12 @@ Playground를 기존 5173 포트에서 실행한 상태로 `pnpm test:p6-perform
 - `TUFTE_VISUAL_EVIDENCE`를 지정하고 `node playground/test-responsive-publication.mjs`를 실행하면 화면 폭별 편집기/발행, 밝은/어두운 테마 PNG를 남긴다. 같은 표본으로 두 엔진에서 40장을 생성했다. 스크립트는 뷰포트 내부의 CSS 동작, 한글 제목, 이미지, 노트, 표와 DOM 계약을 함께 확인한다.
 - `pnpm test:p6-accessibility`로 펼친 메뉴와 노트를 포함한 axe 및 키보드 회귀를 실행한다. axe가 수동 확인으로 분류한 텍스트는 실제 색 조합별 대상 수와 최저 대비를 JSON으로 남긴다. `TUFTE_A11Y_EVIDENCE`를 지정하면 메뉴 포커스와 열린 노트 상태를 8장으로 캡처한다. [Deque axe API](https://www.deque.com/axe/core-documentation/api-documentation/)
 - `pnpm test:p6-host`로 실제 로컬 HTTP 요청과 예제 편집·공개 경로를 검사한다. JavaScript 없는 공개 응답은 Trusted Types를 제한하고, 관리 모드는 미리보기와 편집 DOM 호환성을 위해 현재 CSP를 유지한다. [MDN Trusted Types CSP](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Security-Policy/require-trusted-types-for)
+
+## P6.8 두벌식 블록 검사
+
+아래 macOS 입력 환경에서 `TUFTE_PLAYGROUND_URL=http://127.0.0.1:5218/ pnpm test:macos-korean-ime --blocks`를 실행한다. 별도 Brave 창이 닫힐 때까지 키보드와 포인터를 사용하지 않는다. Swift가 두벌식으로 ‘한글’을 입력하고 공백 전에 대기한다. 조합 중 메뉴를 열면 포커스가 바뀌므로 등록된 이동 명령을 직접 호출하고, 핸들 드래그는 Playwright 포인터로 실시한다. 이동 명령과 드래그 모두 본문·순서를 유지하고 조합이 계속돼야 한다.
+
+공백 확정 후 동일 핸들로 이동하고 우클릭으로 복제·삭제한다. Undo와 Redo 각 3회로 단계별 순서를 확인하고 위로 이동한 뒤 JSON을 저장한다. 다시 열었을 때 본문 전체와 발행 HTML 바이트가 같아야 한다. 2026-12-26 Brave에서 통과했다. 영문 키만 전달되거나 조합이 일찍 끝나면 해당 실행은 수락하지 않는다.
 
 ## macOS 한국어 IME 확인
 
