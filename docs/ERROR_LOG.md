@@ -1154,6 +1154,9 @@ Mac mini에서 Brave/WebKit 실행을 확인했다. Firefox Playwright는 세션
 
 - P6 재발. 설치된 Firefox와 공식 Firefox 135 배포본을 각각 실행했다. 설치기의 압축 해제가 중단돼 공식 ZIP 무결성을 검사하고 작업용 디렉터리에 다시 풀었다. 완전한 바이너리도 창 표시와 headless에서 macOS sandbox extension 오류를 내고 정적 데이터 페이지 전 단계에서 타임아웃됐다. 제품의 Firefox 지원 결과는 미검증으로 유지한다.
 
+- 2026-12-26 P3.2 · 잠금 해제 후 `pnpm test:macos-korean-ime` 최초 실패는 `Missing native compositionstart`였다. DOM 포커스와 입력 소스 검사를 통과했으나 문서 키 이벤트 0건, 본문 불변이었다. 전경 요청과 macOS 접근성 포커스 확인을 추가한 뒤 키가 도착했다. 최초 키 누락의 정확한 원인은 미확정이다.
+- 이어서 `Missing native compositionend`가 발생했다. 종료 이벤트 자체는 ‘한’, ‘글 ’로 도착했으나 isTrusted=false였다. 편집기 없는 동일 Brave의 빈 contenteditable에서도 두 종료가 false였다. 모든 이벤트에 true를 요구한 검사 오류다. M150의 복합 판정으로 두 경로를 각각 2회 통과했다. 편집기 동작 수정은 없었다.
+
 ## E170 — 한글 글꼴 지정과 실제 다운로드 사이의 차이 (F04)
 
 이전 Brave 수락 검증에서 한국어 글자가 본명조·본고딕 웹폰트 대신 AppleSDGothicNeo로 그려졌다. 프로덕션 화면에 Source Han 폰트 이름과 대체 글꼴만 선언되어 있었고 해당 WOFF2를 제공하는 폰트 정의가 없었다. 고정 OTF에서 OFL 이름을 준수하는 두 계열의 서브셋을 빌드하고, 편집기와 미리보기·발행이 패키지의 같은 서브셋을 요청하도록 연결했다. M151 참조.

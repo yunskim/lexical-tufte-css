@@ -19,7 +19,7 @@ func checkSession() throws {
 }
 
 func enterFixture() throws {
-    guard CommandLine.arguments.count == 2, let pid = Int32(CommandLine.arguments[1]),
+    guard CommandLine.arguments.count == 3, let pid = Int32(CommandLine.arguments[1]),
           let app = NSRunningApplication(processIdentifier: pid),
           app.bundleIdentifier == "com.brave.Browser" else {
         throw NSError(domain: "Expected an isolated Brave process", code: 5)
@@ -37,6 +37,22 @@ func enterFixture() throws {
     guard NSWorkspace.shared.frontmostApplication?.processIdentifier == pid else {
         throw NSError(domain: "Brave fixture does not have foreground focus", code: 6)
     }
+    let appElement = AXUIElementCreateApplication(pid)
+    func focusedAttribute(_ attribute: String) -> String? {
+        var focused: CFTypeRef?
+        guard AXUIElementCopyAttributeValue(appElement, kAXFocusedUIElementAttribute as CFString, &focused) == .success,
+              let focused else { return nil }
+        var value: CFTypeRef?
+        AXUIElementCopyAttributeValue(focused as! AXUIElement, attribute as CFString, &value)
+        return value as? String
+    }
+    let deadline = Date().addingTimeInterval(3)
+    while focusedAttribute("AXRole") != "AXTextArea" || focusedAttribute("AXTitle") != "Tufte document" {
+        guard Date() < deadline else {
+            throw NSError(domain: "Expected the Tufte document to have native focus", code: 8)
+        }
+        RunLoop.current.run(until: Date().addingTimeInterval(0.1))
+    }
     let previous = TISCopyCurrentKeyboardInputSource().takeRetainedValue()
     let identifier = "com.apple.inputmethod.Korean.2SetKorean"
     let filter = [kTISPropertyInputSourceID: identifier] as CFDictionary
@@ -52,7 +68,10 @@ func enterFixture() throws {
     }
     Thread.sleep(forTimeInterval: 0.25)
     // g k s r m f Space -> 한글 followed by a commit boundary.
-    for code: CGKeyCode in [5, 40, 1, 15, 46, 3, 49] {
+    var keys: [CGKeyCode] = [5, 40, 1, 15, 46, 3]
+    if CommandLine.arguments[2] == "shortcut" { keys.append(7) } // Command-Shift-X
+    keys.append(49)
+    for code in keys {
         try checkSession()
         guard NSWorkspace.shared.frontmostApplication?.processIdentifier == pid,
               inputID(TISCopyCurrentKeyboardInputSource().takeRetainedValue()) == identifier else {
@@ -60,7 +79,7 @@ func enterFixture() throws {
         }
         for down in [true, false] {
             let event = CGEvent(keyboardEventSource: nil, virtualKey: code, keyDown: down)!
-            event.flags = []
+            event.flags = code == 7 ? [.maskCommand, .maskShift] : []
             event.postToPid(pid)
         }
         Thread.sleep(forTimeInterval: 0.10)

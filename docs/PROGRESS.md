@@ -1,3 +1,9 @@
+## 2026-12-26 · P3.2 macOS 실제 두벌식과 단축키 검증
+
+main `45b8147`에서 고정 설치, `pnpm build`, `pnpm typecheck:playground` 후 별도 5218 포트에서 [Brave 수락 검사](P6_VERIFICATION.ko.md#macos-한국어-ime-확인)를 실행했다. E169/M150의 키 누락과 종료 이벤트 판정 오류에 따라 `playground/native-korean-input.swift`와 `playground/test-macos-korean-ime.mjs`를 보강했다. Swift 타입과 Node 구문 검사를 통과했다.
+
+두벌식 ㅎ→하→한, ㄱ→그→글을 확인했다. 공백 확정과 조합 중 ⌘⇧X 후 공백을 각각 2회 통과했다. 취소선·슬래시 메뉴 개입 없이 ‘한글 ’ 한 번 입력, Save JSON → Export HTML → Open JSON → Export HTML 본문과 발행 바이트 일치를 확인했다. `node --test tests/ime-key-policy.test.mjs` 2건, Brave의 `playground/test-tufte-shortcuts.mjs` 및 `tests/editor-ime-keyboard-browser.mjs`도 통과했다. Escape·229·Process 검사는 합성 이벤트다. 모바일 실기기 수락은 남아 있다.
+
 ## 2026-12-26 · P3.1.e 개발 서버 초기 빌드 재검증
 
 기존 로컬 main의 변경 6개를 `56a782d`와 대조했다. AGENTS.md의 리뷰 절차, pnpm-lock.yaml의 editor-ports 선언 두 곳, package.json의 editor-react 의존성 빌드, InlineImageNode.exportJSON의 단일 조회와 복제는 최신 main에서 확인했다. 두 오류 문서의 초기 실행 증거를 E105/M097과 E106/M098에 연결했다.

@@ -337,7 +337,7 @@ P2 gate: F01–F19의 데이터 보존 및 구조 검증 통과. 편집·시각 
   - [x] P3.1.g.5 블록 복제/붙여넣기에서 note ID·내부 참조를 필요 시 재발급/재연결하고 자산 참조는 보존한다. drag/drop 전후 caret/selection·focus·history(한 번에 undo/redo)·자동저장 상태를 일치시킨다. 블록 외부 drop, 조합 중 drop, 스키마 불허 대상, 취소(Escape)는 무변경. 노트·제목 앵커·링크와 문서 자산의 복제/붙여넣기, 드래그 이력 및 JSON·HTML을 검증했다.
   - [x] P3.1.g.6 모바일 터치에서 핸들·삽입 메뉴·블록 이동을 키보드/마우스와 기능적으로 동등하게 제공하고 screen reader용 블록 종류/위치·이동 결과를 알린다. 손잡이 hover에만 의존하지 않고 touch/assistive 기술로 발견 가능해야 한다. 375px의 터치 메뉴와 라이브 발표용 DOM을 검사했다. 실기기와 실제 보조기술 수락은 P6.6/P6.8의 별도 검증이다.
   - [x] P3.1.g.7 적용 순서: **1차** 핸들 표시·삽입/슬래시 메뉴·블록 유형 전환 → **2차** 키보드 이동·삭제·복제/undo → **3차** 실제 포인터 드래그·섹션 간 이동 → **4차** 복합 블록/모바일·접근성 확대. 각 차수마다 최소 반례와 JSON 저장→재열기→발행 HTML 동등성 증거를 남긴다. P2 명령·스키마 gate 및 P3.1.e 재사용 컴포넌트 경계를 먼저 확보한다. 네 차수의 대표 경로에서 JSON 저장·재열기·발행 바이트를 비교했다. [수락표](EDITOR_BLOCK_ACTIONS.ko.md).
-- [ ] P3.2 키보드·focus·selection·clipboard·undo/redo·한국어 IME·모바일 터치. 로컬 키보드·선택·클립보드·Undo/Redo·터치와 합성 조합 검증을 통과했다. 실제 한국어 IME와 모바일 실기기 수락은 P6.6에 남겼다.
+- [ ] P3.2 키보드·focus·selection·clipboard·undo/redo·한국어 IME·모바일 터치. 로컬 키보드·선택·클립보드·Undo/Redo·터치와 합성 조합 검증을 통과했다. macOS Brave의 실제 두벌식 조합·확정, 조합 중 ⌘⇧X, JSON·HTML 왕복을 통과했다. 모바일 실기기 수락은 P6.6에 남겼다.
 - [x] P3.3 동일 렌더러로 preview, draft 복구·dirty state·오류 표시. 격리 미리보기와 브라우저의 로컬 초안 복구를 검증했다.
   - [x] P3.3.a `renderArticle` 정본 결과를 독립 sandbox/격리 스타일의 preview로 보여 주고 발행 실패 진단을 위치·원인과 연결한다. JSON/HTML 텍스트 표시를 실제 미리보기로 오인하지 않는다. 공용 렌더러의 샌드박스 미리보기, 합본 HTML 동등성 및 실패 진단을 확인했다.
   - [x] P3.3.b 로컬 복구본 목록·선택적 복원·복원 전 diff/확인, dirty/saving/saved/error/conflict 표시와 navigate-away 보호, 비공개 draft 및 최종 공개 snapshot 분리를 검증한다. 로컬 복구본과 변경 경로, 두 JSON 비교, 확인·저장·저장 실패·나가기 보호를 브라우저에서 검사했다.
