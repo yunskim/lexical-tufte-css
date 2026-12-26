@@ -30,7 +30,7 @@ export type TufteAction = {
   title: string;
   icon: ToolbarIconName;
   preview?: string;
-  shortcut?: 'B' | 'I' | 'U' | 'Z' | 'redo' | 'strike' | 'link' | 'clear';
+  shortcut?: 'B' | 'I' | 'F' | 'Z' | 'redo' | 'link' | 'clear';
 };
 type CommandAction = TufteAction & {run(editor: LexicalEditor): boolean};
 
@@ -99,7 +99,7 @@ export const tufteActions = {
   anchor: {title: 'Edit Heading Anchor', icon: 'link'},
   clearFormatting: {title: 'Clear Text Formatting', icon: 'paragraph', shortcut: 'clear'},
   sans: command(WRAP_TUFTE_SPAN_COMMAND, 'sans', {title: 'Sans Serif', icon: 'paragraph', preview: 'sans'}),
-  newthought: command(WRAP_TUFTE_SPAN_COMMAND, 'newthought', {title: 'New Thought', icon: 'heading', preview: 'newthought'}),
+  newthought: command(WRAP_TUFTE_SPAN_COMMAND, 'newthought', {title: 'New Thought', icon: 'newthought', preview: 'newthought'}),
   numeral: command(WRAP_TUFTE_SPAN_COMMAND, 'numeral', {title: 'Old-style Numerals', icon: 'numbered', preview: 'numeral'}),
   danger: command(WRAP_TUFTE_SPAN_COMMAND, 'danger', {title: 'Danger', icon: 'highlight', preview: 'danger'}),
   removeStyle: command(UNWRAP_TUFTE_SPAN_COMMAND, undefined, {title: 'Remove Tufte Style', icon: 'paragraph'}),
@@ -128,13 +128,13 @@ export const tufteActions = {
   splitSection: {title: 'Split Section Before Block', icon: 'split'},
   mergeSection: {title: 'Merge with Next Section', icon: 'merge'},
   wrapSection: {title: 'Wrap Body in Section', icon: 'section'},
+  contents: {title: 'Table of Contents', icon: 'outline'},
+  find: {title: 'Find & Replace', icon: 'search', shortcut: 'F'},
+  focus: {title: 'Focus Mode', icon: 'focus'},
+  help: {title: 'Keyboard Shortcuts', icon: 'keyboard'},
   bold: command(FORMAT_TEXT_COMMAND, 'bold', {title: 'Bold', icon: 'bold', preview: 'bold', shortcut: 'B'}),
   italic: command(FORMAT_TEXT_COMMAND, 'italic', {title: 'Italic', icon: 'italic', preview: 'italic', shortcut: 'I'}),
-  underline: command(FORMAT_TEXT_COMMAND, 'underline', {title: 'Underline', icon: 'underline', preview: 'underline', shortcut: 'U'}),
-  strikethrough: command(FORMAT_TEXT_COMMAND, 'strikethrough', {title: 'Strikethrough', icon: 'strike', preview: 'strikethrough', shortcut: 'strike'}),
   superscript: command(FORMAT_TEXT_COMMAND, 'superscript', {title: 'Superscript', icon: 'superscript', preview: 'superscript'}),
-  subscript: command(FORMAT_TEXT_COMMAND, 'subscript', {title: 'Subscript', icon: 'subscript', preview: 'subscript'}),
-  highlight: command(FORMAT_TEXT_COMMAND, 'highlight', {title: 'Highlight', icon: 'highlight', preview: 'highlight'}),
   undo: command(UNDO_COMMAND, undefined, {title: 'Undo', icon: 'undo', shortcut: 'Z'}),
   redo: command(REDO_COMMAND, undefined, {title: 'Redo', icon: 'redo', shortcut: 'redo'}),
 } satisfies Record<string, TufteAction>;
@@ -146,12 +146,10 @@ export function actionShortcut(action: TufteAction, apple = IS_APPLE) {
       ? {title: '⌘⇧Z', aria: 'Meta+Shift+Z'}
       : {title: 'Ctrl+Y / Ctrl+Shift+Z', aria: 'Control+Y Control+Shift+Z'};
   }
-  const key = action.shortcut === 'strike' ? 'X'
-    : action.shortcut === 'link' ? 'K'
+  const key = action.shortcut === 'link' ? 'K'
     : action.shortcut === 'clear' ? '\\'
     : action.shortcut;
-  const shift = action.shortcut === 'strike';
   return apple
-    ? {title: '⌘' + (shift ? '⇧' : '') + key, aria: 'Meta+' + (shift ? 'Shift+' : '') + key}
-    : {title: 'Ctrl+' + (shift ? 'Shift+' : '') + key, aria: 'Control+' + (shift ? 'Shift+' : '') + key};
+    ? {title: '⌘' + key, aria: 'Meta+' + key}
+    : {title: 'Ctrl+' + key, aria: 'Control+' + key};
 }

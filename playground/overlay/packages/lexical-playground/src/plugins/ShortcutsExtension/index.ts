@@ -52,7 +52,6 @@ import {
   $updateFontSize,
   UpdateFontSizeType,
 } from '../ToolbarPlugin/utils';
-import {tufteActions} from '../tufteActions';
 import {SHORTCUT_BINDINGS} from './shortcuts';
 
 export type ShortcutName = keyof typeof SHORTCUT_BINDINGS;
@@ -190,7 +189,6 @@ export const ShortcutsExtension = defineExtension({
     // or intercept browser/OS chords while editing a Tufte document.
     if (config.tufteMode) {
       return mergeRegister(
-        listen('STRIKETHROUGH', e => tufteActions.strikethrough.run(e)),
         listen('CLEAR_FORMATTING', () => $clearFormatting()),
         listen('INSERT_LINK', $toggleLink),
       );

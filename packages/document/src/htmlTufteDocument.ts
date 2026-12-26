@@ -11,8 +11,8 @@ import {validateDocument} from './validate.js';
 
 type Container=Extract<JsonNode,{children:JsonNode[]}>;
 type TextNode=Extract<JsonNode,{type:'text'}>;
-const marks:Readonly<Record<string,number>>={strong:1,em:2,s:4,u:8,code:16,sub:32,sup:64,mark:128};
-const alignments=['left','center','right','justify','start','end'] as const;
+import {TUFTE_MARKS} from './tuftePolicy.js';
+const marks:Readonly<Record<string,number>>=TUFTE_MARKS;
 const spanKinds=['sans','newthought','numeral','danger'] as const;
 const words=(value?:string)=>value?.split(/[\t\n\f\r ]+/).filter(Boolean)??[];
 const text=(value:string,format=0):TextNode=>({type:'text',version:1,text:value,format,detail:0,mode:'normal',style:''});
@@ -46,11 +46,9 @@ function stableListSiblings(entries:HTMLSourceEntry[]){
 function layout(entry:HTMLElementEntry,allowedClasses:readonly string[]=[],other:readonly string[]=[]){
  const attrs=attributes(entry,['class','dir',...other]);
  const classes=new Set<string>();
- let format:Alignment='';
+ const format:Alignment='';
  for(const name of words(attrs.class)){
-  const alignment=alignments.find(value=>name==='tufte-align-'+value);
-  if(alignment&&!format)format=alignment;
-  else if(allowedClasses.includes(name)&&!classes.has(name))classes.add(name);
+  if(allowedClasses.includes(name)&&!classes.has(name))classes.add(name);
   else reject('UNSUPPORTED_HTML_ATTRIBUTE',entry.path+'.attributes.class','Unsupported or duplicate class: '+name);
  }
  const direction=attrs.dir??null;

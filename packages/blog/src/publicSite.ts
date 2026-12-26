@@ -12,12 +12,18 @@ function page(title:string, pathname:string, body:string, options:SiteOptions, d
  const canonical = new URL(pathname, options.baseURL).href;
  const meta = (name:string,content:string)=>'<meta name="'+name+'" content="'+escape(content)+'">';
  const property = (name:string,content:string)=>'<meta property="'+name+'" content="'+escape(content)+'">';
+ const home = pathname === '/';
+ const navigation = '<nav class="blog-nav" aria-label="Blog">' +
+   (home ? '' : '<a href="/">'+escape(options.title)+'</a>') +
+   '<a href="/archive/"'+(pathname==='/archive/'?' aria-current="page"':'')+'>Archive</a>' +
+   '<a href="/tags/"'+(pathname==='/tags/'?' aria-current="page"':'')+'>Tags</a>' +
+   '<a href="/atom.xml">Atom feed</a></nav>';
  return '<!doctype html><html lang="'+escape(lang)+'"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'+
   '<title>'+escape(title)+'</title><link rel="canonical" href="'+escape(canonical)+'">'+
   '<link rel="alternate" type="application/atom+xml" href="/atom.xml"><link rel="stylesheet" href="/theme/full-page.css">'+
   meta('description',description)+property('og:title',title)+property('og:description',description)+
   property('og:url',canonical)+property('og:type',article?'article':'website')+
-  '</head><body>'+body+'</body></html>';
+  '</head><body class="blog-site">'+navigation+body+'</body></html>';
 }
 
 export function buildPublicSite(input: readonly SitePost[], options: SiteOptions): Map<string,string> {
@@ -50,8 +56,10 @@ export function buildPublicSite(input: readonly SitePost[], options: SiteOptions
   const month=item.day.slice(0,7);
   addCategory('/archive/'+month+'/',month,item);
  }
- const list=(items:typeof entries)=>'<ul>'+items.map(item=>'<li><a href="'+escape(item.path)+'">'+escape(item.title)+
-  '</a> <time datetime="'+escape(item.first)+'">'+escape(item.day)+'</time></li>').join('')+'</ul>';
+ const list=(items:typeof entries)=>items.length ? '<ul class="blog-posts">'+items.map(item=>
+  '<li><time datetime="'+escape(item.first)+'">'+escape(item.day)+'</time>'+
+  '<div><a href="'+escape(item.path)+'">'+escape(item.title)+'</a>'+
+  (item.summary?'<p>'+escape(item.summary)+'</p>':'')+'</div></li>').join('')+'</ul>' : '<p>No posts published yet.</p>';
  const indexPath=(index:number)=>index===0?'/':'/page/'+(index+1)+'/';
  const count=Math.max(1,Math.ceil(entries.length/limit));
  for(let index=0;index<count;index++){
@@ -65,8 +73,8 @@ export function buildPublicSite(input: readonly SitePost[], options: SiteOptions
  for(const kind of ['tags','archive']){
   const path='/'+kind+'/';
   const links=[...categories].filter(([key])=>key.startsWith(path)).sort(([a],[b])=>a<b?-1:a>b?1:0);
-  pages.set(path,page(kind,path,'<main><h1>'+kind+'</h1><ul>'+links.map(([key,category])=>
-   '<li><a href="'+escape(key)+'">'+escape(category.title)+'</a></li>').join('')+'</ul></main>',options));
+  pages.set(path,page(kind,path,'<main><h1>'+(kind==='tags'?'Tags':'Archive')+'</h1>'+(links.length?'<ul class="blog-index">'+links.map(([key,category])=>
+   '<li><a href="'+escape(key)+'">'+escape(category.title)+'</a></li>').join('')+'</ul>':'<p>'+(kind==='tags'?'No tags yet.':'No posts published yet.')+'</p>')+'</main>',options));
  }
  const feedTime=entries.map(entry=>new Date(entry.updated).toISOString()).sort().at(-1)??'1970-01-01T00:00:00.000Z';
  const xml='<?xml version="1.0" encoding="UTF-8"?>';

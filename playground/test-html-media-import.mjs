@@ -27,7 +27,7 @@ try {
   ]);
   return readFile(await file.path(),'utf8');
  }
- const code='<pre class="fullwidth tufte-align-right" dir="rtl"><code data-language="js">  &lt;x&gt;\t\n<span class="tufte-code-token" data-highlight="keyword">return</span></code></pre>';
+ const code='<pre class="fullwidth" dir="rtl"><code data-language="js">  &lt;x&gt;\t\n<span class="tufte-code-token" data-highlight="keyword">return</span></code></pre>';
  const official='<figure class="iframe-wrapper"><iframe src="https://www.youtube-nocookie.com/embed/YslQ2625TR4" title="Imported YouTube"></iframe></figure>';
  const custom='<div class="fullwidth tufte-embed" data-tufte-ratio="1.3333333333333333"><svg viewBox="0 0 960 720" width="960" height="720" aria-hidden="true" focusable="false"></svg><iframe src="https://player.vimeo.com/video/123" title="Imported Vimeo" width="960" height="720"></iframe></div>';
  const baseline=JSON.parse(await download('Save JSON'));
@@ -44,11 +44,11 @@ try {
  prior.lexicalState.root.children.at(-1).children.splice(-3);
  assert.deepEqual(prior,baseline);
 
- await page.getByRole('button',{name:'Editing',exact:true}).click();
- await page.getByRole('button',{name:'Undo',exact:true}).click();
+ await page.getByRole('button',{name:'More',exact:true}).click();
+ await page.locator('.tufte-menu-group').getByRole('button',{name:'Undo',exact:true}).click();
  assert.deepEqual(JSON.parse(await download('Save JSON')),baseline);
- await page.getByRole('button',{name:'Editing',exact:true}).click();
- await page.getByRole('button',{name:'Redo',exact:true}).click();
+ await page.getByRole('button',{name:'More',exact:true}).click();
+ await page.locator('.tufte-menu-group').getByRole('button',{name:'Redo',exact:true}).click();
  assert.deepEqual(JSON.parse(await download('Save JSON')),stored);
 
  const published=await download('Export HTML');
@@ -60,7 +60,7 @@ try {
    language:block.firstElementChild.dataset.language,text:block.textContent,
    token:block.querySelector('.tufte-code-token').dataset.highlight};
  },published);
- assert.deepEqual(publishedCode,{classes:['fullwidth','tufte-align-right'],direction:'rtl',
+ assert.deepEqual(publishedCode,{classes:['fullwidth'],direction:'rtl',
   language:'js',text:'  <x>\t\nreturn',token:'keyword'});
  assert.match(published,/title="Imported YouTube" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" sandbox="allow-scripts allow-same-origin allow-presentation"/);
  await page.reload();

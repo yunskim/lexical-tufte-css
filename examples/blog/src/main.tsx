@@ -44,11 +44,27 @@ function BlogEditor() {
   const recoveryState=useRef(new Map<string,{sessionId:string;sequence:number}>());
   const [notice,setNotice]=useState('');
   const [busy,setBusy]=useState(false);
+  const [failed,setFailed]=useState(false);
+  const titleField=useRef<HTMLInputElement>(null);
+  const tokenField=useRef<HTMLInputElement>(null);
+  useEffect(()=>{
+    if(entry && titleField.current) {
+      titleField.current.focus({preventScroll:true});
+      titleField.current.scrollIntoView({block:'nearest'});
+    }
+  },[entry?.draft.document.id]);
 
   async function perform(operation:()=>Promise<string>) {
+    if(busy)return;
     setBusy(true);
+    setFailed(false);
+    setNotice('Working…');
     try {setNotice(await operation());}
-    catch(error){setNotice(error instanceof Error?error.message:String(error));}
+    catch(error){
+      setFailed(true);
+      setNotice(error instanceof Error?error.message:String(error));
+      if(!signedIn)tokenField.current?.focus();
+    }
     finally{setBusy(false);}
   }
   async function load(id:string) {
@@ -183,39 +199,46 @@ function BlogEditor() {
     window.addEventListener('beforeunload',protect);
     return()=>window.removeEventListener('beforeunload',protect);
   },[dirty]);
-  return <main>
+  return <main className={signedIn?'blog-admin':'blog-admin login'}>
     <link rel="stylesheet" href="/theme/editor.css"/>
     <header><h1>Blog editor</h1><a href="/">View public site</a></header>
+    <p className="notice" id="notice" role="status" data-error={failed}>{failed?'Error: ':''}{notice}</p>
     {!signedIn ? <form onSubmit={login}>
-      <label>Admin token <input type="password" value={token} onChange={event=>setToken(event.target.value)} required/></label>
-      <button disabled={busy}>Sign in</button>
+      <label>Admin token <input ref={tokenField} type="password" name="token" autoComplete="current-password"
+        aria-invalid={failed} aria-describedby="notice" value={token}
+        onChange={event=>{setToken(event.target.value);if(failed){setFailed(false);setNotice('');}}} required/></label>
+      <button className="primary" disabled={busy}>Sign in</button>
     </form> : <>
-      <div className="workspace">
+      <div className={entry?"workspace":"workspace library"}>
         <aside>
           <h2>Posts</h2>
-          <ul>{posts.map(post=><li key={post.document.id}><button disabled={busy} type="button" onClick={()=>{if(!dirty||confirm('Open a different draft and discard unsaved changes?'))void perform(async()=>{await load(post.document.id);return 'Draft loaded.';});}}>{post.document.title}</button></li>)}</ul>
+          {posts.length===0 && <p>No posts yet.</p>}
+          <ul>{posts.map(post=><li key={post.document.id}><button aria-current={entry?.draft.document.id===post.document.id?'true':undefined} disabled={busy} type="button" onClick={()=>{if(!dirty||confirm('Open a different draft and discard unsaved changes?'))void perform(async()=>{await load(post.document.id);return 'Draft loaded.';});}}>{post.document.title}</button></li>)}</ul>
           <form onSubmit={create}>
             <label>New post title <input value={title} onChange={event=>setTitle(event.target.value)} required/></label>
-            <label>New post slug <input value={slug} onChange={event=>setSlug(event.target.value)} required/></label>
-            <button disabled={busy}>Create draft</button>
+            <label>New post slug <input autoCapitalize="none" spellCheck={false} value={slug} onChange={event=>setSlug(event.target.value)} required/></label>
+            <button className="primary" disabled={busy}>Create draft</button>
           </form>
         </aside>
         {entry && draft && <section>
           <h2>{entry.head.snapshotId?'Published post':'Private draft'}</h2>
-          <label>Post title <input value={draft.document.title} onChange={event=>setDraft({...draft,document:{...draft.document,title:event.target.value}})}/></label>
+          <label>Post title <input ref={titleField} value={draft.document.title} onChange={event=>setDraft({...draft,document:{...draft.document,title:event.target.value}})}/></label>
+          <div className="metadata">
           <label>Summary <input value={draft.summary} onChange={event=>setDraft({...draft,summary:event.target.value})}/></label>
           <label>Tags <input value={draft.tags} onChange={event=>setDraft({...draft,tags:event.target.value})}/></label>
+          </div>
           <div className="editor-host tufte-editor-theme">
             <Suspense fallback={<p>Loading editor…</p>}>
               <TufteEditor key={entry.draft.document.id} value={draft.document} onChange={document=>setDraft(current=>current?{...current,document}:current)} ariaLabel="Post body" onError={error=>setNotice(error.message)}/>
             </Suspense>
           </div>
+          {dirty && <p className="unsaved">Unsaved changes. Save the draft before publishing.</p>}
           <div className="actions">
-            <button disabled={busy} onClick={()=>action('save','Draft saved.')}>Save draft</button>
+            <button className="primary" disabled={busy} onClick={()=>action('save','Draft saved.')}>Save draft</button>
             <button disabled={busy} onClick={()=>action('preview','Preview ready.')}>Preview</button>
             <button disabled={busy||dirty} onClick={()=>action('publish','Post published.')}>Publish saved draft</button>
             <button disabled={busy||!entry.head.snapshotId} onClick={()=>action('unpublish','Post unpublished.')}>Unpublish</button>
-            <button disabled={busy||Boolean(entry.head.snapshotId)} onClick={()=>{if(confirm('Delete this private draft and its history?'))action('delete','Post deleted.');}}>Delete</button>
+            <button className="danger" disabled={busy||Boolean(entry.head.snapshotId)} onClick={()=>{if(confirm('Delete this private draft and its history?'))action('delete','Post deleted.');}}>Delete</button>
           </div>
           <details><summary>Add image</summary>
             <label>Image alt text <input value={imageAlt} onChange={event=>setImageAlt(event.target.value)}/></label>
@@ -258,7 +281,7 @@ function BlogEditor() {
         </section>}
       </div>
     </>}
-    <p role="status">{notice}</p>
+
   </main>;
 }
 

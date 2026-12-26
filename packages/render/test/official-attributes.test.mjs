@@ -168,7 +168,7 @@ test('F03 unsafe URL and invalid target fail closed with exact property paths',(
  }
 });
 
-test('F01-F09 common direction and alignment publish as semantic attributes',()=>{
+test('F01-F09 alignment is rejected without changing source direction',()=>{
  const doc=fixture();
  const section=doc.lexicalState.root.children[0];
  section.direction='rtl';
@@ -176,9 +176,8 @@ test('F01-F09 common direction and alignment publish as semantic attributes',()=
  section.children.push(element('paragraph',[text('Aligned')],{direction:'ltr',format:'right'}));
  const before=structuredClone(doc);
  const result=renderArticle(doc);
- assert.equal(result.ok,true,JSON.stringify(result.diagnostics));
- assert.match(result.html,/<section[^>]*dir="rtl"[^>]*class="tufte-align-center"/);
- assert.match(result.html,/<p[^>]*dir="ltr"[^>]*class="tufte-align-right">Aligned<\/p>/);
+ assert.equal(result.ok,false);
+ assert.equal(result.diagnostics.filter(item=>item.path.endsWith('.format')).length,2);
  assert.deepEqual(doc,before);
 });
 

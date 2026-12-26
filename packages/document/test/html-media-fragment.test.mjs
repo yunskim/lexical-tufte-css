@@ -4,13 +4,14 @@ import * as document from '@lexical-tufte/document/html-media-fragment';
 
 test('imports code with preserved whitespace and published video wrappers',()=>{
  assert.equal(typeof document.parseTufteMediaFragment,'function');
- const html='<pre class="fullwidth tufte-align-right" dir="rtl"><code data-language="js">  &lt;x&gt;\t\n<span class="tufte-code-token" data-highlight="keyword">return</span></code></pre>'+
+ const html='<pre class="fullwidth" dir="rtl"><code data-language="js">  &lt;x&gt;\t\n<span class="tufte-code-token" data-highlight="keyword">return</span></code></pre>'+
   '<figure class="iframe-wrapper"><iframe src="https://www.youtube-nocookie.com/embed/YslQ2625TR4" title="Example" width="853" height="480" allowfullscreen></iframe></figure>';
  const result=document.parseTufteMediaFragment(html);
  assert.equal(result.ok,true,JSON.stringify(result.diagnostics));
  const [code,video]=result.blocks;
  assert.equal(code.width,'fullwidth');
- assert.equal(code.format,'right');
+ assert.equal(code.format,'');
+ assert.equal(document.parseTufteMediaFragment(html.replace('fullwidth','fullwidth tufte-align-right')).ok,false);
  assert.equal(code.direction,'rtl');
  assert.equal(code.language,'js');
  assert.equal(code.children.map(child=>child.text).join(''),'  <x>\t\nreturn');

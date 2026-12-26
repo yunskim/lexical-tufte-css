@@ -31,8 +31,8 @@ try{
   catch(error){throw Error('Expected '+message+', received '+await status.textContent(),{cause:error});}
  }
  async function editCommand(name){
-  await page.getByRole('button',{name:'Editing',exact:true}).click();
-  await page.getByRole('button',{name,exact:true}).click();
+  await page.getByRole('button',{name:'More',exact:true}).click();
+  await page.locator('.tufte-menu-group').getByRole('button',{name,exact:true}).click();
  }
  const initial=await download('Save JSON');
  await editor.locator('h1').first().click();

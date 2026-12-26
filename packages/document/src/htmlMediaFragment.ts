@@ -14,7 +14,6 @@ const isElement=defaultTreeAdapter.isElementNode;
 const isText=defaultTreeAdapter.isTextNode;
 const isSpace=(value:string)=>/^[\t\n\f\r ]*$/.test(value);
 const BODY_RATIO=16/9;
-const ALIGNMENTS=['left','center','right','justify','start','end'] as const;
 
 class ImportError extends Error {
  constructor(readonly diagnostic:Diagnostic){super(diagnostic.message);}
@@ -80,11 +79,9 @@ export function parseTufteMediaFragment(source:string):TufteMediaImport{
   function codeBlock(node:HTMLElement,path:string):TufteMediaBlock{
    const attrs=attributes(node,path,['class','dir']);
    let width:'body'|'fullwidth'='body';
-   let format:Alignment='';
+   const format:Alignment='';
    for(const name of (attrs.class??'').split(/\s+/).filter(Boolean)){
-    const alignment=ALIGNMENTS.find(value=>name==='tufte-align-'+value);
     if(name==='fullwidth'&&width==='body')width='fullwidth';
-    else if(alignment&&!format)format=alignment;
     else reject('UNSUPPORTED_HTML_ATTRIBUTE',path+'.attributes.class','Unsupported code block class');
    }
    const direction=attrs.dir??null;

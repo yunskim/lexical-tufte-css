@@ -43,12 +43,12 @@ try {
     assert.equal(await locator.textContent(), text);
   }
 
-  async function choose(label, menu = 'Document Elements') {
+  async function choose(label, menu = 'Insert') {
     const paragraph = editable.locator(':scope > section > p').first();
     await paragraph.click();
     await page.keyboard.press('End');
-    await page.getByRole('button', {name: menu}).click();
-    await page.getByText(label, {exact: true}).click();
+    await page.getByRole('toolbar', {name: 'Editor toolbar'}).getByRole('button', {name: menu, exact: true}).click();
+    await page.locator('.tufte-menu-group').getByText(label, {exact: true}).click();
   }
 
   async function download(label) {
@@ -98,7 +98,7 @@ try {
       window.getSelection().addRange(range);
     }, token);
     await page
-      .getByRole('button', {name: 'Document Elements', exact: true})
+      .getByRole('button', {name: 'Insert', exact: true})
       .click();
     await page.getByRole('group', {name: 'Links and Code', exact: true})
       .getByRole('button', {name: 'Inline Code', exact: true}).click();
@@ -110,7 +110,7 @@ try {
 
   async function editAnchor(heading, id, verifyDuplicate = false) {
     await heading.click();
-    await page.getByRole('button', {name: 'Editing', exact: true}).click();
+    await page.getByRole('button', {name: 'More', exact: true}).click();
     await page
       .getByRole('button', {name: 'Edit Heading Anchor', exact: true})
       .click();
@@ -140,7 +140,7 @@ try {
   // The menu previews use the same heading hierarchy as the editing canvas.
   await editable.locator(':scope > section > p').first().click();
   await page
-    .getByRole('button', {name: 'Document Elements', exact: true})
+    .getByRole('button', {name: 'Insert', exact: true})
     .click();
   for (const [label, heading] of [
     ['Document Title', editorTitle],
@@ -176,18 +176,18 @@ try {
 
   await choose('Sidenote');
   await page
-    .getByRole('button', {name: 'Document Elements', exact: true})
+    .getByRole('button', {name: 'Insert', exact: true})
     .click();
   await page.getByRole('button', {name: 'Note Image', exact: true}).click();
   await page.getByLabel('Image URL').fill('/tufte-sample/img/rhino.png');
   await page.getByLabel('Alt text').fill('Sidenote image');
-  await page.getByRole('button', {name: 'Insert', exact: true}).click();
+  await page.getByRole('dialog').getByRole('button', {name: 'Insert', exact: true}).click();
 
   await editable
     .getByRole('img', {name: 'Sidenote image', exact: true})
     .click();
   await page
-    .getByRole('button', {name: 'Document Elements', exact: true})
+    .getByRole('button', {name: 'Insert', exact: true})
     .click();
   await page
     .getByRole('button', {name: 'Edit Note Image', exact: true})
@@ -289,7 +289,7 @@ try {
 
   await choose('Definition List');
   await page
-    .getByRole('button', {name: 'Document Elements', exact: true})
+    .getByRole('button', {name: 'Insert', exact: true})
     .click();
   await page
     .getByRole('button', {name: 'Term and Definition', exact: true})
@@ -297,7 +297,7 @@ try {
 
   await choose('Bulleted List');
   await page
-    .getByRole('button', {name: 'Document Elements', exact: true})
+    .getByRole('button', {name: 'Insert', exact: true})
     .click();
   await page.getByRole('button', {name: 'List Item', exact: true}).click();
 
@@ -305,14 +305,14 @@ try {
   const epigraph = editable.locator('.epigraph').first();
   await page.keyboard.insertText('First epigraph quote ');
   await page
-    .getByRole('button', {name: 'Document Elements', exact: true})
+    .getByRole('button', {name: 'Insert', exact: true})
     .click();
   await page
     .getByRole('button', {name: 'Quote in Epigraph', exact: true})
     .click();
   await page.keyboard.insertText('Second epigraph quote ');
   await page
-    .getByRole('button', {name: 'Document Elements', exact: true})
+    .getByRole('button', {name: 'Insert', exact: true})
     .click();
   await page
     .getByRole('button', {name: 'Quote Attribution', exact: true})
@@ -334,7 +334,7 @@ try {
 
   await choose('Block Quote');
   await page
-    .getByRole('button', {name: 'Document Elements', exact: true})
+    .getByRole('button', {name: 'Insert', exact: true})
     .click();
   await page
     .getByRole('button', {name: 'Quote Attribution', exact: true})
@@ -344,7 +344,7 @@ try {
     .first();
   await addedAttribution.waitFor();
   await page
-    .getByRole('button', {name: 'Document Elements', exact: true})
+    .getByRole('button', {name: 'Insert', exact: true})
     .click();
   await page
     .getByRole('button', {name: 'Quote Source URL', exact: true})
@@ -370,9 +370,9 @@ try {
   }
   await quoteCaret(1);
   await page
-    .getByRole('button', {name: 'Document Elements', exact: true})
+    .getByRole('button', {name: 'Insert', exact: true})
     .click();
-  await page.getByRole('button', {name: 'Sidenote', exact: true}).click();
+  await page.locator('.tufte-menu-group').getByRole('button', {name: 'Sidenote', exact: true}).click();
   await directQuote.locator(':scope > [data-kind="sidenote"]').waitFor();
 
   const quoteTextPoint = await directQuote.evaluate(quote => {
@@ -398,19 +398,19 @@ try {
   await choose('Figure');
   await page.getByLabel('Image URL').fill('/tufte-sample/img/rhino.png');
   await page.getByLabel('Alt text').fill('왕복 검증 그림');
-  await page.getByRole('button', {name: 'Insert', exact: true}).click();
+  await page.getByRole('dialog').getByRole('button', {name: 'Insert', exact: true}).click();
   const figure = editable.locator('figure').filter({
     has: page.locator('img[alt="왕복 검증 그림"]'),
   });
   await figure.getByRole('img', {name: '왕복 검증 그림', exact: true}).click();
   await page
-    .getByRole('button', {name: 'Document Elements', exact: true})
+    .getByRole('button', {name: 'Insert', exact: true})
     .click();
   await page.getByRole('button', {name: 'Figure Caption', exact: true}).click();
   await page.keyboard.insertText('그림 캡션');
   assert.equal(await figure.locator('figcaption').textContent(), '그림 캡션');
   await page
-    .getByRole('button', {name: 'Document Elements', exact: true})
+    .getByRole('button', {name: 'Insert', exact: true})
     .click();
   await page
     .getByRole('button', {name: 'Figure Margin Note', exact: true})
@@ -418,10 +418,10 @@ try {
   await page
     .getByLabel('Note text')
     .fill('Figure note inserted from the menu.');
-  await page.getByRole('button', {name: 'Insert', exact: true}).click();
+  await page.getByRole('dialog').getByRole('button', {name: 'Insert', exact: true}).click();
   await figure.getByRole('img', {name: '왕복 검증 그림', exact: true}).click();
   await page
-    .getByRole('button', {name: 'Document Elements', exact: true})
+    .getByRole('button', {name: 'Insert', exact: true})
     .click();
   await page
     .getByRole('button', {name: 'Edit Figure Image', exact: true})
@@ -443,15 +443,15 @@ try {
   await page.getByLabel('Alt text').fill('Roundtrip ImageQuilt');
   await page.getByLabel('Width (px)', {exact: true}).fill('360');
   await page.getByLabel('Height (px)', {exact: true}).fill('240');
-  await page.getByRole('button', {name: 'Insert', exact: true}).click();
+  await page.getByRole('dialog').getByRole('button', {name: 'Insert', exact: true}).click();
   await choose('Table with Headers');
   await page.getByLabel('Rows').fill('2');
   await page.getByLabel('Columns').fill('2');
   await page.getByRole('combobox', {name: /Layout/}).selectOption('fullwidth');
-  await page.getByRole('button', {name: 'Insert', exact: true}).click();
+  await page.getByRole('dialog').getByRole('button', {name: 'Insert', exact: true}).click();
   await editable.locator('[data-layout="fullwidth"] table th').first().click();
   await page
-    .getByRole('button', {name: 'Formatting & Layout', exact: true})
+    .getByRole('button', {name: 'More', exact: true})
     .click();
   await page
     .getByRole('button', {name: 'Horizontal Scroll', exact: true})
@@ -460,7 +460,7 @@ try {
   await choose('Code Block');
   await page.keyboard.insertText('const roundtrip = 42;');
   await page
-    .getByRole('button', {name: 'Formatting & Layout', exact: true})
+    .getByRole('button', {name: 'More', exact: true})
     .click();
   await page.getByRole('button', {name: 'Full Width', exact: true}).click();
   await choose('Video Embed');
@@ -470,19 +470,19 @@ try {
   await page.getByLabel('Video title (optional)').fill('왕복 검증 동영상');
   await page.getByRole('combobox', {name: /Embed wrapper/}).selectOption('div');
   await page.getByRole('combobox', {name: /Aspect ratio/}).selectOption('4:3');
-  await page.getByRole('button', {name: 'Insert', exact: true}).click();
+  await page.getByRole('dialog').getByRole('button', {name: 'Insert', exact: true}).click();
 
   const copiedImage = copiedNote.getByRole('img', {name: 'Sidenote image with edited alt'});
   await copiedImage.click();
-  await page.getByRole('button', {name: 'Document Elements', exact: true}).click();
+  await page.getByRole('button', {name: 'Insert', exact: true}).click();
   await page.getByRole('button', {name: 'Convert to Margin Note', exact: true}).click();
   const convertedNote = pasteTarget.locator(`[data-note-id="${copyId}"][data-kind="marginnote"]`);
   await convertedNote.getByRole('img', {name: 'Sidenote image with edited alt'}).waitFor();
-  await page.getByRole('button', {name: 'Editing', exact: true}).click();
-  await page.getByRole('button', {name: 'Undo', exact: true}).click();
+  await page.getByRole('button', {name: 'More', exact: true}).click();
+  await page.locator('.tufte-menu-group').getByRole('button', {name: 'Undo', exact: true}).click();
   await copiedImage.waitFor();
-  await page.getByRole('button', {name: 'Editing', exact: true}).click();
-  await page.getByRole('button', {name: 'Redo', exact: true}).click();
+  await page.getByRole('button', {name: 'More', exact: true}).click();
+  await page.locator('.tufte-menu-group').getByRole('button', {name: 'Redo', exact: true}).click();
   await convertedNote.waitFor();
 
   await convertedNote.getByRole('img', {name: 'Sidenote image with edited alt'}).click({button: 'right'});
@@ -490,8 +490,8 @@ try {
   await page.getByRole('menuitem', {name: 'Margin Note', exact: true}).click();
   await page.getByRole('menuitem', {name: 'Convert to Sidenote', exact: true}).click();
   await copiedImage.waitFor();
-  await page.getByRole('button', {name: 'Editing', exact: true}).click();
-  await page.getByRole('button', {name: 'Undo', exact: true}).click();
+  await page.getByRole('button', {name: 'More', exact: true}).click();
+  await page.locator('.tufte-menu-group').getByRole('button', {name: 'Undo', exact: true}).click();
   await convertedNote.waitFor();
 
   const saved = await download('Save JSON');
@@ -711,7 +711,7 @@ try {
   const unsupportedTable = structuredClone(document);
   collect(unsupportedTable.lexicalState.root, 'table')[0].frozenColumnCount = 1;
   await open(JSON.stringify(unsupportedTable));
-  await actions.getByText('JSON document opened.', {exact: true}).waitFor();
+  await actions.getByText(/Publication blocked.*Frozen columns/).waitFor();
   assert.deepEqual(JSON.parse(await download('Save JSON')), unsupportedTable);
   let blockedDownload = false;
   page.once('download', () => {

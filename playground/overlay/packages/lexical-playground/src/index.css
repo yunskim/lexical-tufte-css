@@ -802,7 +802,7 @@ i.page-setup,
   width: calc(100% - 33px);
 }
 
-.link-editor div.link-edit {
+.link-editor button.link-edit {
   background-image: url(images/icons/pencil-fill.svg);
   background-size: 16px;
   background-position: center;
@@ -816,7 +816,7 @@ i.page-setup,
   cursor: pointer;
 }
 
-.link-editor div.link-trash {
+.link-editor button.link-trash {
   background-image: url(images/icons/trash.svg);
   background-size: 16px;
   background-position: center;
@@ -830,7 +830,7 @@ i.page-setup,
   cursor: pointer;
 }
 
-.link-editor div.link-cancel {
+.link-editor button.link-cancel {
   background-image: url(images/icons/close.svg);
   background-size: 16px;
   background-position: center;
@@ -845,7 +845,7 @@ i.page-setup,
   cursor: pointer;
 }
 
-.link-editor div.link-confirm {
+.link-editor button.link-confirm {
   background-image: url(images/icons/success-alt.svg);
   background-size: 16px;
   background-position: center;

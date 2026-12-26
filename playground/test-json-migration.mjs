@@ -35,8 +35,8 @@ try{
   return {path,original};
  }
  async function action(name){
-  await page.getByRole('button',{name:'Editing',exact:true}).click();
-  await page.getByRole('button',{name,exact:true}).click();
+  await page.getByRole('button',{name:'More',exact:true}).click();
+  await page.locator('.tufte-menu-group').getByRole('button',{name,exact:true}).click();
  }
 
  const original=JSON.parse(await download('Save JSON'));

@@ -3,6 +3,7 @@ import {validateRenderProfile} from './profile.js';
 import {element,serializeHTML,type RenderChild,type RenderElement} from './tree.js';
 export {element,serializeHTML,type RenderElement,type RenderChild} from './tree.js';
 export {parseDocument,validateDocument,isSafeURL,type TufteDocument,type JsonNode,type Diagnostic,type AssetRef} from '@lexical-tufte/document';
+import {TUFTE_MARKS} from '@lexical-tufte/document';
 export {RENDER_PROFILE} from './profile.js';
 export {escapeHTML} from './tree.js';
 export type RenderResult={ok:true;html:string;diagnostics:Diagnostic[]}|{ok:false;html:null;diagnostics:Diagnostic[]};
@@ -83,7 +84,7 @@ export function renderArticle(input:unknown,options:{idPrefix?:string;scopeHeadi
     // Let the browser apply normal HTML whitespace rules, as the pinned Tufte demo does.
     // Wrapping every text node in an extra span changes DOM and layout semantics.
     let child:RenderChild=String(n.text);
-    for(const [flag,tag] of [[16,'code'],[1,'strong'],[2,'em'],[4,'s'],[8,'u'],[32,'sub'],[64,'sup'],[128,'mark']] as const)
+    for(const [tag,flag] of Object.entries(TUFTE_MARKS))
      if((Number(n.format)&flag)!==0)child=element(tag,{},[child]);
     return [child];
    }

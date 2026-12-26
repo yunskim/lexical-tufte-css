@@ -88,3 +88,13 @@ test('unsupported nodes, ambiguous note controls and parser repairs produce a di
   assert.match(result.diagnostics[0].path,path);
  }
 });
+
+test('Tufte only accepts semantic text marks and default alignment',()=>{
+ imported(article('<p><strong>one</strong><em>two</em><sup>3</sup><code>x</code></p>'));
+ for(const fragment of ['<u>x</u>','<s>x</s>','<sub>x</sub>','<mark>x</mark>']){
+  const result=parseTufteHTMLDocument(article('<p>'+fragment+'</p>'));
+  assert.equal(result.ok,false);
+  assert.ok(result.diagnostics.some(d=>d.code==='UNSUPPORTED_HTML_STRUCTURE'));
+ }
+ assert.equal(parseTufteHTMLDocument(article('<p class="tufte-align-right">x</p>')).ok,false);
+});

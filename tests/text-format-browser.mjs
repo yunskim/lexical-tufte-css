@@ -37,28 +37,30 @@ try{
  const bits=async text=>{const nodes=collect((await snapshot()).root).filter(n=>n.type==='text'&&n.text===text);assert.equal(nodes.length,1);return nodes[0].format;};
  for(const [original,initial,replacement]of [['서버 본문 & <script> 금지 ',0,'포맷 본문'],['주석 <내용>',1,'포맷 주석'],['문서',0,'포맷 링크']]){
   let expected=initial;
-  for(const [name,flag]of [['밑줄',8],['취소선',4],['마크',128]]){
+  for(const [name,flag]of [['기울임',2],['위 첨자',64]]){
    await select(original);await page.getByRole('toolbar',{name:'노트 편집',exact:true}).getByRole('button',{name,exact:true}).click();expected|=flag;assert.equal(await bits(original),expected);
    await page.getByRole('button',{name:'실행 취소',exact:true}).click();assert.equal(await bits(original),expected&~flag);
    await page.getByRole('button',{name:'다시 실행',exact:true}).click();assert.equal(await bits(original),expected);
   }
-  for(const [name,flag]of [['밑줄',8],['취소선',4],['마크',128]]){await select(original);await page.getByRole('toolbar',{name:'노트 편집',exact:true}).getByRole('button',{name,exact:true}).click();expected&=~flag;assert.equal(await bits(original),expected);}
+  for(const [name,flag]of [['기울임',2],['위 첨자',64]]){await select(original);await page.getByRole('toolbar',{name:'노트 편집',exact:true}).getByRole('button',{name,exact:true}).click();expected&=~flag;assert.equal(await bits(original),expected);}
   assert.equal(expected,initial);
-  for(const name of ['밑줄','취소선','마크']){await select(original);await page.getByRole('toolbar',{name:'노트 편집',exact:true}).getByRole('button',{name,exact:true}).click();}
+  for(const name of ['기울임','위 첨자']){await select(original);await page.getByRole('toolbar',{name:'노트 편집',exact:true}).getByRole('button',{name,exact:true}).click();}
   if(original==='문서')assert.ok(collect((await snapshot()).root).some(n=>n.type==='link'&&n.url==='https://lexical.dev'&&n.children.some(c=>c.text===original)));
-  await select(original);await page.keyboard.press('ArrowLeft');await page.keyboard.press('ArrowRight');await page.keyboard.insertText(replacement);
-  const changed=original.slice(0,1)+replacement+original.slice(1);editedText[replacement]=changed;assert.equal(await bits(changed),initial|140);
+  await select(original);await page.evaluate(()=>{const s=getSelection();s.collapse(s.anchorNode,1);});
+  await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+  await page.keyboard.insertText(replacement);
+  const changed=original.slice(0,1)+replacement+original.slice(1);editedText[replacement]=changed;assert.equal(await bits(changed),initial|66);
  }
  const edited=await snapshot();
  const result=renderArticle({...base,lexicalState:edited});assert.equal(result.ok,true,JSON.stringify(result.diagnostics));
- assert.match(result.html,/<mark><u><s>/);assert.match(result.html,/포맷 본문/);assert.match(result.html,/포맷 주석/);
+ assert.match(result.html,/<sup><em>/);assert.match(result.html,/포맷 본문/);assert.match(result.html,/포맷 주석/);
  const published=await browser.newPage({javaScriptEnabled:false});await published.setContent(result.html);
- for(const text of ['포맷 본문','포맷 주석','포맷 링크']){const target=published.getByText(editedText[text],{exact:true});assert.equal(await target.evaluate(e=>Boolean(e.closest('mark')&&e.closest('u')&&e.closest('s'))),true);}
+ for(const text of ['포맷 본문','포맷 주석','포맷 링크']){const target=published.getByText(editedText[text],{exact:true});assert.equal(await target.evaluate(e=>Boolean(e.closest('sup')&&e.closest('em'))),true);}
  assert.equal(await published.getByText(editedText['포맷 링크'],{exact:true}).evaluate(e=>e.closest('a')?.getAttribute('href')),'https://lexical.dev',result.html);
  assert.equal(await published.getByText(editedText['포맷 주석'],{exact:true}).evaluate(e=>Boolean(e.closest('strong')&&e.closest('.sidenote'))),true);
  await page.getByRole('button',{name:'저장',exact:true}).click();await page.reload();await page.locator('.editor').waitFor();await page.getByRole('button',{name:'불러오기',exact:true}).click();assert.deepEqual(await snapshot(),edited);
- const style=await page.getByText(editedText['포맷 본문'],{exact:true}).evaluate(e=>({line:getComputedStyle(e).textDecorationLine,background:getComputedStyle(e).backgroundColor}));assert.match(style.line,/underline/);assert.match(style.line,/line-through/);assert.notEqual(style.background,'rgba(0, 0, 0, 0)');
+ const style=await page.getByText(editedText['포맷 본문'],{exact:true}).evaluate(e=>({line:getComputedStyle(e).textDecorationLine,background:getComputedStyle(e).backgroundColor}));assert.doesNotMatch(style.line,/underline|line-through/);
  await select(editedText['포맷 본문']);await page.keyboard.press('ControlOrMeta+c');await select('번호 없는 주석');await page.keyboard.press('ControlOrMeta+v');
- const pasted=await snapshot(),margin=collect(pasted.root).find(n=>n.type==='tufte-marginnote'&&n.noteId==='server-margin');assert.ok(margin.children.some(n=>n.type==='text'&&n.text===editedText['포맷 본문']&&n.format===140));
+ const pasted=await snapshot(),margin=collect(pasted.root).find(n=>n.type==='tufte-marginnote'&&n.noteId==='server-margin');assert.ok(margin.children.some(n=>n.type==='text'&&n.text===editedText['포맷 본문']&&n.format===66));
  assert.deepEqual(errors,[]);console.log('R10: body/note/link format bits, combinations, toggle off/on, undo/redo, edit, reopen, combined CSS and semantic publication passed.');
 }finally{await browser.close();server?.kill();}

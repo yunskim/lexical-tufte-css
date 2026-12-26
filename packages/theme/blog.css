@@ -1,0 +1,64 @@
+
+/* Blog navigation and indexes share the publication's paper and type. */
+.blog-site {
+  --blog-rule: #bcc6bb;
+  --blog-accent: #245345;
+  --blog-muted: #505c56;
+  font-family: et-book, "Lexical Tufte Han Serif", Georgia, serif;
+  overflow-wrap: anywhere;
+}
+.blog-site :is(.blog-nav, time, main nav) {
+  font: 1.1rem/1.5 "Lexical Tufte Han Sans", system-ui, sans-serif;
+  color: var(--blog-muted);
+}
+.blog-site .blog-nav, .blog-site main {
+  width: min(100%, 54rem);
+}
+.blog-site .blog-nav, .blog-site main nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 1.5rem;
+  padding-block: .85rem;
+  border-bottom: 1px solid var(--blog-rule);
+}
+.blog-site .blog-nav a[href="/"] { margin-inline-end: auto; }
+.blog-site :is(.blog-nav, main, aside) a {
+  display: inline-block;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding-block: .6rem;
+  min-height: 44px;
+  color: var(--blog-accent);
+  background: none;
+  text-shadow: none;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: .22em;
+}
+.blog-site a:is(:hover, [aria-current]) { text-decoration-thickness: 2px; }
+.blog-site a:focus-visible { outline: 3px solid var(--blog-accent); outline-offset: 3px; }
+.blog-site main h1 { margin: 2.5rem 0 1.4rem; line-height: 1.1; }
+.blog-site :is(.blog-index, .blog-posts) { margin: 0; padding: 0; width: 100%; list-style: none; }
+.blog-site .blog-posts li {
+  display: grid;
+  grid-template-columns: 9rem minmax(0, 1fr);
+  border-top: 1px solid var(--blog-rule);
+  padding-block: 1.25rem;
+  margin: 0;
+}
+.blog-site .blog-posts time { font-variant-numeric: tabular-nums; padding-top: .85rem; }
+.blog-site .blog-posts a { font-size: 1.8rem; line-height: 1.35; word-break: keep-all; }
+.blog-site .blog-posts p { margin: .25rem 0; width: 100%; color: var(--blog-muted); }
+.blog-site > article.tufte-article { padding-top: 0; }
+.blog-site > article.tufte-article > h1:first-child { margin-top: 2.5rem; }
+@media (max-width: 760px) {
+  .blog-site .blog-posts li { grid-template-columns: minmax(0, 1fr); }
+  .blog-site .blog-posts time { padding-top: 0; }
+  .blog-site main h1 { font-size: 2.7rem; }
+  .blog-site .blog-nav { gap: 0 1rem; }
+}
+@media (prefers-color-scheme: dark) {
+  .blog-site { --blog-rule: #59665f; --blog-accent: #b0dec8; --blog-muted: #c4cec6; }
+}
+.blog-site > article.tufte-article > h1 { word-break: keep-all; overflow-wrap: anywhere; text-wrap: balance; }

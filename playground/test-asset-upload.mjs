@@ -20,7 +20,7 @@ try {
   const message = dialog.locator('.tufte-upload-notice');
   async function openFigure() {
     await editor.locator('section > p').first().click();
-    await toolbar.getByRole('button', {name: 'Document Elements'}).click();
+    await toolbar.getByRole('button', {name: 'Insert', exact: true}).click();
     await page.getByRole('button', {name: 'Figure', exact: true}).click();
   }
   await openFigure();

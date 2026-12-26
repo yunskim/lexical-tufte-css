@@ -1,15 +1,13 @@
 import type {ToolbarIconName} from './toolbar.js';
 
-export type InlineAction='bold'|'italic'|'underline'|'strikethrough'|'code'|'highlight';
+export type InlineAction='bold'|'italic'|'code'|'superscript';
 
 /** One registry shared by the prototype toolbar and contextual toolbar. */
 export const INLINE_ACTIONS:ReadonlyArray<{id:InlineAction;label:string;icon:ToolbarIconName}>=[
  {id:'bold',label:'굵게',icon:'bold'},
  {id:'italic',label:'기울임',icon:'italic'},
- {id:'underline',label:'밑줄',icon:'underline'},
- {id:'strikethrough',label:'취소선',icon:'strike'},
  {id:'code',label:'코드',icon:'code'},
- {id:'highlight',label:'마크',icon:'highlight'}
+ {id:'superscript',label:'위 첨자',icon:'superscript'}
 ];
 
 export const EDITOR_SHORTCUTS:Readonly<Record<string,string>>={

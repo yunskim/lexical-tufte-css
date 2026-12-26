@@ -524,3 +524,249 @@
   max-height: none;
   overflow: visible;
 }
+
+@media (max-width: 767px), (pointer: coarse) {
+  .tufte-touch-block-actions {
+    flex: 1 1 8rem;
+    color: var(--tufte-ink);
+    font: 1rem/1.3 var(--tufte-sans);
+    border: 1px solid var(--tufte-muted);
+    background: var(--tufte-paper);
+    border-radius: 5px;
+  }
+  .tufte-touch-block-actions:focus-visible { outline: 3px solid currentColor; outline-offset: 2px; }
+}
+.toolbar.tufte-toolbar {
+  container: tufte-bar / inline-size;
+  height: auto;
+  padding: 6px;
+  font: 1rem/1.35 var(--tufte-sans);
+}
+.tufte-controls {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.toolbar.tufte-toolbar button.toolbar-item {
+  min-height: 44px;
+  padding: 4px 8px;
+  margin: 0;
+  gap: 5px;
+  justify-content: center;
+  color: var(--tufte-ink);
+}
+.toolbar.tufte-toolbar .toolbar-item .text.dropdown-button-text {
+  /* Playground otherwise hides all button text below 1100px. */
+  display: block !important;
+  height: auto;
+  line-height: 1.35;
+  color: inherit;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  padding: 0;
+}
+.tufte-toolbar .toolbar-item i.chevron-down { margin: 0; flex: none; }
+.tufte-toolbar .tufte-insert { margin-inline-start: auto !important; }
+.tufte-toolbar .tufte-quick {
+  display: grid;
+  place-items: center;
+  position: relative;
+  flex: 0 0 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--tufte-ink);
+  cursor: pointer;
+}
+.tufte-quick-icon { width: 20px; height: 20px; }
+.tufte-quick:disabled { opacity: .38; cursor: default; }
+.tufte-quick:enabled:hover { background: color-mix(in srgb, currentColor 10%, transparent); }
+.tufte-toolbar .tufte-quick[aria-pressed="true"] {
+  color: var(--tufte-paper);
+  background: var(--tufte-ink);
+}
+.tufte-quick:focus-visible { outline: 2px solid currentColor; outline-offset: -4px; }
+@container tufte-bar (min-width: 62rem) {
+  .tufte-controls :is(.start, .tufte-block-picker) {
+    margin-inline-start: 12px !important;
+    position: relative;
+  }
+  .tufte-controls :is(.start, .tufte-block-picker)::before {
+    content: '';
+    position: absolute;
+    inset-inline-start: -7px;
+    height: 20px;
+    border-left: 1px solid currentColor;
+    opacity: .22;
+  }
+}
+@container tufte-bar (width < 62rem) {
+  .tufte-toolbar .tufte-quick.wide { display: none; }
+}
+@container tufte-bar (width < 44rem) {
+  .tufte-toolbar .tufte-quick.medium { display: none; }
+  .tufte-controls { display: grid; grid-template-columns: repeat(21, minmax(0, 1fr)); }
+  .tufte-toolbar .tufte-quick { grid-column: span 3; }
+  .toolbar.tufte-toolbar button.toolbar-item {
+    order: 1;
+    grid-column: span 7;
+    min-width: 0;
+    padding-inline: 0;
+    gap: 2px;
+    font-size: .9rem;
+    border-radius: 0;
+    border-top: 1px solid color-mix(in srgb, currentColor 15%, transparent);
+  }
+  .toolbar.tufte-toolbar button.tufte-block-picker { grid-column: span 8; }
+  .toolbar.tufte-toolbar button.toolbar-item:last-child { grid-column: span 6; }
+  .toolbar.tufte-toolbar button.tufte-insert { margin-inline-start: 0 !important; }
+}
+@container tufte-bar (width < 15rem) {
+  .toolbar.tufte-toolbar button.toolbar-item:nth-child(n) { grid-column: 1 / -1; }
+}
+
+.tufte-count {
+  font: 1rem/1.5 var(--tufte-sans);
+  color: var(--tufte-muted);
+  font-variant-numeric: tabular-nums;
+}
+.tufte-outline, .tufte-key-help {
+  width: min(65vw, 32rem);
+  max-height: 60vh;
+  overflow: auto;
+  color: var(--tufte-ink);
+  font: 1rem/1.5 var(--tufte-sans);
+}
+.tufte-key-help > div {
+  display: flex;
+  gap: .75rem;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  padding: .5rem;
+}
+.tufte-key-help dd { margin: 0; }
+.tufte-outline button, .tufte-focus-exit {
+  background: var(--tufte-paper);
+  color: var(--tufte-ink);
+  border: 0;
+  padding: .5rem;
+  min-height: 44px;
+  cursor: pointer;
+  text-align: left;
+}
+.tufte-outline button {
+  display: block;
+  width: 100%;
+  overflow-wrap: anywhere;
+  font: 1.25rem/1.35 var(--tufte-serif);
+}
+.tufte-outline [data-level="H1"] { font-size: 1.55rem; }
+.tufte-outline [data-level="H3"] { padding-inline-start: 1.8rem; font-size: 1.1rem; }
+.tufte-outline button:hover, .tufte-focus-exit:hover { text-decoration: underline; }
+:is(.tufte-outline button, .tufte-focus-exit):focus-visible { outline: 2px solid currentColor; outline-offset: -3px; }
+.tufte-controls:has(.tufte-focus-exit) { display: flex; justify-content: end; }
+.tufte-toolbar .tufte-controls:has(.tufte-focus-exit) > button:not(.tufte-focus-exit),
+.editor-shell:has(.tufte-focus-exit) :is(.tufte-touch-actions, .tree-view-output),
+body:has(.tufte-focus-exit) .editor-brand { display: none; }
+
+/* Keep file actions separate from editing. No document styling leaks into controls. */
+.tufte-playground-actions {
+  font: 1rem/1.45 var(--tufte-sans);
+  align-items: center;
+  border-top: 1px solid color-mix(in srgb, currentColor 20%, transparent);
+  padding-block: 1rem;
+}
+.tufte-playground-actions button {
+  min-height: 44px;
+  border: 1px solid color-mix(in srgb, currentColor 48%, transparent);
+  background: var(--tufte-paper);
+  border-radius: 5px;
+  color: var(--tufte-ink);
+  cursor: pointer;
+  padding: .4rem .75rem;
+}
+.tufte-playground-actions button:hover { text-decoration: underline; }
+.tufte-count { flex-basis: 100%; color: var(--tufte-muted, #505c56); }
+.tufte-playground-actions [role="status"] { overflow-wrap: anywhere; }
+body:has(.tufte-document) :is(.find-replace-panel, .link-editor) {
+  box-sizing: border-box;
+  max-width: calc(100vw - 12px);
+  background: var(--tufte-paper);
+  color: var(--tufte-ink);
+  font: 1rem/1.4 var(--tufte-sans);
+}
+body:has(.tufte-document) .link-editor { width: min(400px, 100vw - 12px); }
+body:has(.tufte-document) .link-editor .link-input { width: calc(100% - 111px); }
+body:has(.tufte-document) .link-editor .link-view {
+  display: flex;
+  align-items: center;
+  width: auto;
+  margin: 0;
+  padding: 4px;
+}
+body:has(.tufte-document) .link-editor .link-view a { flex: 1; min-width: 0; color: var(--tufte-ink); }
+body:has(.tufte-document) .link-editor button {
+  background-color: transparent;
+  border: 0;
+  width: 44px;
+  min-height: 44px;
+  margin: 0;
+}
+body:has(.tufte-document) .link-view button { position: static; }
+body:has(.tufte-document) .link-editor .link-cancel { right: 44px; }
+body:has(.tufte-document) :is(.link-editor, .find-replace-panel) input {
+  background: var(--tufte-control, #f6f5ef);
+  color: var(--tufte-ink);
+  font: inherit;
+  min-height: 44px;
+}
+body:has(.tufte-document) .find-replace-panel button {
+  min-width: 44px;
+  min-height: 44px;
+  font: inherit;
+  color: inherit;
+}
+body:has(.tufte-document) .find-replace-count { color: inherit; }
+body:has(.tufte-document) :is(.link-editor, .find-replace-panel) :focus-visible {
+  outline: 2px solid var(--tufte-ink);
+  outline-offset: -2px;
+}
+@media (prefers-color-scheme: dark) {
+  body:has(.tufte-document) .link-editor button { filter: invert(1); }
+}
+@media (max-width: 720px) {
+  body:has(.tufte-document) .find-replace-panel {
+    left: 6px;
+    right: 6px;
+    top: 6px;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-template-rows: auto auto auto;
+    padding: 6px;
+    gap: 3px;
+  }
+  body:has(.tufte-document) .find-replace-panel > * {
+    grid-column: auto !important;
+    grid-row: auto !important;
+  }
+  body:has(.tufte-document) .find-replace-panel input {
+    grid-column: 1 / 5 !important;
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+  }
+  body:has(.tufte-document) .find-replace-panel .find-replace-count {
+    grid-area: 1 / 5 / 2 / 7 !important;
+    text-align: center;
+  }
+  body:has(.tufte-document) .find-replace-panel .find-replace-row2-actions {
+    grid-area: 2 / 5 / 3 / 7 !important;
+    display: flex;
+    gap: 0;
+  }
+  body:has(.tufte-document) .find-replace-panel .find-replace-action { padding-inline: 3px; font-size: .9rem; }
+  body:has(.tufte-document) .find-replace-panel .find-replace-separator { display: none; }
+  body:has(.tufte-document) .find-replace-panel [aria-label="Close"] { grid-column: 6 !important; }
+}

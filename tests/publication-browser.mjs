@@ -50,7 +50,7 @@ try {
   for(const frame of measured.tufteFrames){assert.equal(frame.children,1);assert.equal(frame.svg,0);assert.equal(frame.position,'absolute');assert.equal(frame.border,'0px');assert.ok(frame.title);assert.match(frame.sandbox,/allow-scripts/);}
   assert.equal(measured.inline,0);assert.equal(measured.overflow,false,`overflow ${width}`);
  }
- await staticPage.setContent(edited.html);assert.equal(await staticPage.locator('pre').getAttribute('dir'),'rtl');assert.match(await staticPage.locator('pre').getAttribute('class'),/tufte-align-right/);assert.equal(await staticPage.locator('.tufte-embed > svg[aria-hidden="true"]').count(),2);assert.equal(await staticPage.locator('.iframe-wrapper > iframe').count(),2);assert.equal(await staticPage.locator('.iframe-wrapper > svg').count(),0);assert.equal(await staticPage.locator('pre > code').textContent(),'  <code>&\t\n    preserved');
+ await staticPage.setContent(edited.html);assert.equal(await staticPage.locator('pre').getAttribute('dir'),'rtl');assert.doesNotMatch(await staticPage.locator('pre').getAttribute('class'),/tufte-align-/);assert.equal(await staticPage.locator('.tufte-embed > svg[aria-hidden="true"]').count(),2);assert.equal(await staticPage.locator('.iframe-wrapper > iframe').count(),2);assert.equal(await staticPage.locator('.iframe-wrapper > svg').count(),0);assert.equal(await staticPage.locator('pre > code').textContent(),'  <code>&\t\n    preserved');
  const codeSemantics=markup=>staticPage.evaluate(html=>{
   const fragment=document.createElement('template');
   fragment.innerHTML=html;

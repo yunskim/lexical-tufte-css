@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {mkdtemp,rm,writeFile,readdir} from 'node:fs/promises';
+import {mkdtemp,rm,writeFile,readdir,utimes} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {cleanupOrphanedBackupTemps} from '../scripts/backup-cleanup.mjs';
@@ -13,6 +13,8 @@ test('crash leftovers are inspected without touching valid backups',async()=>{
   const unrelated='.other.json.123e4567-e89b-42d3-a456-426614174000.tmp';
   await writeFile(path,'stable');
   await writeFile(join(dir,orphan),'partial');
+  // Keep the stale fixture older than the millisecond-resolution clock.
+  await utimes(join(dir,orphan),1,1);
   await writeFile(join(dir,unrelated),'unrelated');
   await writeFile(join(dir,'.post.json.fake.tmp'),'unrelated');
   const preview=await cleanupOrphanedBackupTemps(path,{minAgeMs:0});

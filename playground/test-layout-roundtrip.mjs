@@ -125,7 +125,7 @@ try {
 
   async function menu(group, name) {
     await page.getByRole('button', {name: group, exact: true}).click();
-    await page.getByRole('button', {name, exact: true}).click();
+    await page.locator('.tufte-menu-group').getByRole('button', {name, exact: true}).click();
   }
 
   async function selectEnd(locator) {
@@ -143,7 +143,7 @@ try {
     const target = editor.getByText(anchor, {exact: true});
     await target.click();
     await selectEnd(target);
-    await menu('Document Elements', name);
+    await menu('Insert', name);
   }
 
   await open(fixture);
@@ -157,7 +157,7 @@ try {
     await dialog.getByLabel('Image URL').fill('/tufte-sample/img/rhino.png');
     await dialog.getByLabel('Alt text').fill(alt);
     await dialog.getByLabel('Caption (optional)').fill(caption);
-    await dialog.getByRole('button', {name: 'Insert'}).click();
+    await dialog.getByRole('button', {name: 'Insert', exact: true}).click();
   }
   const wideFigure = editor
     .locator('figure')
@@ -168,24 +168,24 @@ try {
     ['Full Width', 'fullwidth'],
   ]) {
     await selectEnd(wideFigure.locator('figcaption'));
-    await menu('Formatting & Layout', label);
+    await menu('More', label);
     assert.equal(await wideFigure.getAttribute('data-width'), width);
   }
 
   await selectEnd(wideFigure.locator('figcaption'));
-  await menu('Document Elements', 'Figure Margin Note');
+  await menu('Insert', 'Figure Margin Note');
   const noteDialog = page.getByRole('dialog', {
     name: 'Insert Figure Margin Note',
   });
   await noteDialog.getByLabel('Note text').fill('Wide figure margin note');
-  await noteDialog.getByRole('button', {name: 'Insert'}).click();
+  await noteDialog.getByRole('button', {name: 'Insert', exact: true}).click();
 
   // F15: the div wrapper remains a section child and clears the preceding note.
   await editor
     .getByText('Fullwidth insertion', {exact: false})
     .first()
     .click({position: {x: 3, y: 3}});
-  await menu('Document Elements', 'Full-width Block');
+  await menu('Insert', 'Full-width Block');
   await page.keyboard.insertText('Clear-width block');
   const fullBlock = editor
     .locator('section > div.fullwidth')
@@ -197,7 +197,7 @@ try {
   const tableDialog = page.getByRole('dialog', {name: 'Insert Table'});
   await tableDialog.getByLabel('Rows').fill('2');
   await tableDialog.getByLabel('Header column').check();
-  await tableDialog.getByRole('button', {name: 'Insert'}).click();
+  await tableDialog.getByRole('button', {name: 'Insert', exact: true}).click();
   const layout = editor.locator('[data-tufte-editor="table-layout"]');
   for (const [label, value] of [
     ['Full Width', 'fullwidth'],
@@ -205,11 +205,11 @@ try {
     ['Horizontal Scroll', 'scroll'],
   ]) {
     await layout.locator('th').first().click();
-    await menu('Formatting & Layout', label);
+    await menu('More', label);
     assert.equal(await layout.getAttribute('data-layout'), value);
   }
   await layout.locator('th').first().click();
-  await menu('Formatting & Layout', 'Edit Table Dimensions');
+  await menu('More', 'Edit Table Dimensions');
   const dimensions = page.getByRole('dialog', {name: 'Edit Table Dimensions'});
   await dimensions
     .getByLabel('Column widths (px, comma-separated)')
@@ -229,25 +229,25 @@ try {
   await tableDialog
     .getByRole('combobox', {name: /Layout/})
     .selectOption('fullwidth');
-  await tableDialog.getByRole('button', {name: 'Insert'}).click();
+  await tableDialog.getByRole('button', {name: 'Insert', exact: true}).click();
 
   const fullWidthTable = editor.locator('[data-layout="fullwidth"]');
   await fullWidthTable.locator('td').first().click();
-  await menu('Formatting & Layout', 'Edit Table Dimensions');
+  await menu('More', 'Edit Table Dimensions');
   await dimensions.getByLabel('Cell width (px)').fill('620');
   await dimensions.getByRole('button', {name: 'Apply'}).click();
 
   // F17: real code editing, language, width, exact whitespace and existing tokens.
   await insert('Code insertion', 'Code Block');
   await page.keyboard.insertText(literalCode);
-  await menu('Formatting & Layout', 'Edit Code Language');
+  await menu('More', 'Edit Code Language');
   const language = page.getByRole('dialog', {name: 'Edit Code Language'});
   await language.getByLabel('Language (optional)').fill('text');
   await language.getByRole('button', {name: 'Apply'}).click();
   const codeBlock = editor.locator('pre[data-language="text"]');
   assert.equal(await codeBlock.textContent(), literalCode);
   await selectEnd(codeBlock);
-  await menu('Formatting & Layout', 'Full Width');
+  await menu('More', 'Full Width');
 
   const inlineAnchor = editor.getByText('Code insertion', {exact: true});
   await inlineAnchor.click();
@@ -258,7 +258,7 @@ try {
     selection.removeAllRanges();
     selection.addRange(range);
   });
-  await menu('Document Elements', 'Inline Code');
+  await menu('Insert', 'Inline Code');
 
   // F18: URL validation, official and custom wrappers, and editing an existing embed.
   await insert('Video insertion', 'Video Embed');
@@ -267,15 +267,15 @@ try {
   await videoURL.fill(
     'https://www.youtube-nocookie.com.example.org/embed/dQw4w9WgXcQ',
   );
-  assert.ok(await video.getByRole('button', {name: 'Insert'}).isDisabled());
+  assert.ok(await video.getByRole('button', {name: 'Insert', exact: true}).isDisabled());
   await videoURL.fill('https://youtu.be/dQw4w9WgXcQ');
   await video.getByLabel('Video title (optional)').fill('Official video frame');
-  await video.getByRole('button', {name: 'Insert'}).click();
+  await video.getByRole('button', {name: 'Insert', exact: true}).click();
   await insert('Video insertion', 'Video Embed');
   await videoURL.fill('https://player.vimeo.com/video/123456789');
   await video.getByLabel('Video title (optional)').fill('Video before edit');
-  await video.getByRole('button', {name: 'Insert'}).click();
-  await menu('Formatting & Layout', 'Edit Video Embed');
+  await video.getByRole('button', {name: 'Insert', exact: true}).click();
+  await menu('More', 'Edit Video Embed');
   const videoEdit = page.getByRole('dialog', {name: 'Edit Video Embed'});
   await videoEdit
     .getByLabel('Video title (optional)')

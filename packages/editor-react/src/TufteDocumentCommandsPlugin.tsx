@@ -1,6 +1,7 @@
 import {useEffect,useRef} from 'react';
 import {useLexicalComposerContext} from '@lexical/react/LexicalComposerContext';
-import {COMMAND_PRIORITY_HIGH,type LexicalCommand} from 'lexical';
+import {TUFTE_FORMATS} from '@lexical-tufte/document';
+import {COMMAND_PRIORITY_CRITICAL,FORMAT_TEXT_COMMAND,FORMAT_ELEMENT_COMMAND,COMMAND_PRIORITY_HIGH,type LexicalCommand} from 'lexical';
 import type {Diagnostic} from '@lexical-tufte/document';
 import {
  registerSectionCommands,registerInlineCommands,registerDefinitionCommands,
@@ -68,6 +69,14 @@ export function TufteDocumentCommandsPlugin({
   const unregister:Array<()=>void>=[];
   const diagnostic=(item:Diagnostic)=>current.current.onNotice?.(item.message);
   try{
+   const rejectStyle=()=>{
+    current.current.onNotice?.('Tufte CSS에서 지원하지 않는 서식입니다.');
+    return true;
+   };
+   unregister.push(editor.registerCommand(FORMAT_TEXT_COMMAND,
+    format=>!Object.hasOwn(TUFTE_FORMATS,format)&&rejectStyle(),COMMAND_PRIORITY_CRITICAL));
+   unregister.push(editor.registerCommand(FORMAT_ELEMENT_COMMAND,
+    alignment=>alignment!==''&&rejectStyle(),COMMAND_PRIORITY_CRITICAL));
    for(const command of EDIT_COMMANDS){
     unregister.push(editor.registerCommand(command as LexicalCommand<unknown>,()=>{
      if(!current.current.readonly&&editor.isEditable())return false;

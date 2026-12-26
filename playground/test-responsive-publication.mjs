@@ -160,7 +160,7 @@ try {
   }
   async function menu(group, item) {
     await page.getByRole('button', {name: group, exact: true}).click();
-    await page.getByRole('button', {name: item, exact: true}).click();
+    await page.locator('.tufte-menu-group').getByRole('button', {name: item, exact: true}).click();
   }
   const saveJSON = actions.getByRole('button', {name: 'Save JSON'});
   const exportHTML = actions.getByRole('button', {
@@ -171,7 +171,7 @@ try {
 
   // F19
   await editor.getByText('Add quilt here').click();
-  await menu('Document Elements', 'ImageQuilt');
+  await menu('Insert', 'ImageQuilt');
   const insertQuilt = page.getByRole('dialog', {name: 'Insert ImageQuilt'});
   await insertQuilt.getByLabel('Image URL').fill(bodyQuilt);
   await insertQuilt.getByLabel('Alt text').fill('Initial quilt');
@@ -203,7 +203,7 @@ try {
     ['Full Width', 'fullwidth'],
   ]) {
     await caption.click();
-    await menu('Formatting & Layout', label);
+    await menu('More', label);
     assert.equal(
       await caption
         .locator('xpath=ancestor::figure')
@@ -212,7 +212,7 @@ try {
     );
   }
   await editor.getByText('Managed quilt caption', {exact: true}).click();
-  await menu('Document Elements', 'Edit ImageQuilt');
+  await menu('Insert', 'Edit ImageQuilt');
   for (const name of ['Image URL', 'Width (px)', 'Height (px)'])
     assert.equal(await edit.getByLabel(name).getAttribute('readonly'), '');
   const catalogPicker = edit.getByLabel('Document image asset');
@@ -225,14 +225,14 @@ try {
   await edit.getByRole('button', {name: 'Apply'}).click();
   const replacement = editor.getByRole('img', {name: 'Managed quilt description'});
   await replacement.waitFor();
-  await menu('Editing', 'Undo');
+  await menu('More', 'Undo');
   await editor.getByRole('img', {name: 'Managed quilt', exact: true}).waitFor();
-  await menu('Editing', 'Redo');
+  await menu('More', 'Redo');
   await replacement.waitFor();
 
   // F20 fixture includes scroll table, list, figures and both kinds of notes.
   await editor.getByText('Add table here').click();
-  await menu('Document Elements', 'Table with Headers');
+  await menu('Insert', 'Table with Headers');
   const table = page.getByRole('dialog', {name: 'Insert Table'});
   await table.getByRole('combobox', {name: /Layout/}).selectOption('scroll');
   await table.getByRole('button', {name: 'Insert', exact: true}).click();
@@ -283,7 +283,7 @@ try {
       /Source Han Sans/,
     );
     await page
-      .getByRole('button', {name: 'Document Elements', exact: true})
+      .getByRole('button', {name: 'Insert', exact: true})
       .click();
     assert.equal(
       await page

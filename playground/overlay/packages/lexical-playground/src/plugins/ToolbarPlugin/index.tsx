@@ -949,13 +949,14 @@ export default function ToolbarPlugin({
   if (!isCollab) {
     return (
       <div
-        ref={toolbarRef}
+        ref={focusManagerRef}
         className="toolbar tufte-toolbar"
         role="toolbar"
         aria-label="Editor toolbar">
         <TufteToolbarMenus
           editor={activeEditor}
           editable={isEditable}
+          formats={toolbarState}
           canUndo={toolbarState.canUndo}
           canRedo={toolbarState.canRedo}
           insertLink={insertLink}

@@ -110,7 +110,8 @@ writeFileSync(new URL('et-book.css', output), bookFontCSS);
 writeFileSync(new URL('editor-et-book.css', output), bookFontCSS
   .replaceAll('"et-book"', '"ET Book"')
   .replaceAll('"et-book-roman-old-style"', '"ET Book Old Style"'));
-writeFileSync(new URL('full-page.css', output), '@import url("./upstream.css");\n@import url("./publication.css");\n');
+writeFileSync(new URL('full-page.css', output), '@import url("./upstream.css");\n@import url("./publication.css");\n' +
+  readFileSync(new URL('packages/theme/blog.css', root), 'utf8'));
 writeFileSync(new URL('embedded.css', output),
   '@import url("./et-book.css");\n@import url("./fonts/fonts.css");\n\n' +
   host + ' { container: tufte-embedded / inline-size; }\n' +

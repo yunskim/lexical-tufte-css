@@ -35,6 +35,11 @@ try {
   assert.equal(await navigateProtected(), true);
   assert.doesNotMatch(await readFile(await published.path(), 'utf8'), /PRIVATE-RECOVERY-TEXT/);
 
+  // Another autosave can finish while the page scrolls to the recovery panel.
+  const savedKey = await page.evaluate(() => Object.keys(localStorage).find(key =>
+    key.startsWith('lexical-tufte-css:playground-recovery:') &&
+    localStorage.getItem(key).includes('PRIVATE-RECOVERY-TEXT')));
+  assert.ok(savedKey);
   const originalStorageMethod = await page.evaluate(() => {
     window.tufteOriginalStorageWrite = Storage.prototype.setItem;
     Storage.prototype.setItem = function (key, value) {
@@ -54,7 +59,7 @@ try {
   await append(' CURRENT-UNSAVED-TEXT');
   await open.click();
   const dialog = page.getByRole('dialog', {name: 'Local Draft Recovery'});
-  await dialog.getByRole('combobox', {name: 'Recovery copy'}).selectOption({index: 1});
+  await dialog.getByRole('combobox', {name: 'Recovery copy'}).selectOption(savedKey);
   await dialog.getByText('Recovery conflict', {exact: false}).waitFor();
   await dialog.getByText('Compare current and recovery JSON').click();
   await dialog.getByRole('heading', {name: 'Changed Fields'}).waitFor();

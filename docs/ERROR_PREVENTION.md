@@ -1239,3 +1239,51 @@ E243. `tests/docker-blog.mjs`에서 토큰 파일의 bind 경로 누락에만 TU
 ## M225 — 드래그 전부터 진행 중인 실제 조합 검사
 
 E244. `DraggableBlockPlugin/index.tsx`의 핸들 누름과 기존 명령·드롭 검사를 함께 유지한다. 핸들·입력기·이력 변경 시 [실제 두벌식 블록 검사](P6_VERIFICATION.ko.md#p68-두벌식-블록-검사)와 `node playground/test-block-operations.mjs`를 실행한다. `playground/native-korean-input.swift`는 본문 포커스를 확인하고 검사 응답이 없으면 공백 전송을 중단한다. `playground/test-macos-korean-ime.mjs`는 신뢰된 포인터 누름과 조합 유지, 확정 후 같은 경로의 성공을 모두 요구한다. Lexical 갱신 시 등록 명령 및 노드 키 조회도 확인한다.
+
+## M226 — 배치 전 저장 공간 및 실행 정책 확인
+
+E245. 새 호스트는 df와 Docker 설치 방식을 확인하고 서비스용 옵션으로 격리된 Node 버전 실행부터 검사한다. 실패하면 커널의 거부 기록과 컨테이너 로그를 비교한다. 호스트 보안 정책을 유지하고 다른 환경의 성공과 원래 환경의 수락을 구분한다.
+
+## M227 — P6.7 Mac mini 비공개 HTTPS 접속
+
+E246. Tailscale Serve 설정 변경 시 계정과 출처를 검사하고 로컬 Vite와 블로그에만 전달한다. 연결 풀 상한을 유지하고 빈 브라우저에서 편집기 입력, 글 읽기, 관리자 로그인, Secure·HttpOnly 쿠키, 잘못된 출처 거부를 점검한다. 502 재발 시 사용자 프록시 오류 코드와 파일 한도를 대조한다.
+
+## M228 — 배치용 정적 편집기 진입점 확인
+
+E247. pnpm build와 pnpm typecheck:playground를 통과한 뒤 별도 배치용 Vite 설정에서 lexicalMonorepoPlugin의 production 모듈 해석을 source로 지정해 고정 overlay를 포함한다. 실패 시 이전 산출물을 배치하지 않는다. 새 Brave 세션에서 본문 입력과 저장된 이미지 응답 해시를 확인한다.
+
+## M229 — 시간 임계값을 검사하는 테스트의 파일 시각 분리
+
+E248. 오래된 임시 파일은 utimes로 시각을 명시한다. node --test packages/document/test/backup-cleanup.test.mjs로 오래된 파일만 미리보기와 삭제 목록에 들어가는지, 기본 보호 기간 내 파일이 남는지 함께 검사한다. 재발하면 시계와 파일 시각을 함께 수집한다.
+
+## M230 — 모바일 메뉴의 표시와 조작을 함께 검사
+
+E249. Playground CSS 또는 툴바 변경 시 tests/p6-accessibility-browser.mjs에서 각 버튼의 실제 텍스트 표시와 이름, 두 테마의 대비, Enter와 Escape 복귀를 확인한다. 페이지 너비 검사만으로 내부 잘림을 검출할 수 없다. 320px와 375px에서 기본 및 확대 화면을 보고 단어와 화살표가 버튼 안에 들어가는지 확인한다. 정적 빌드는 서브셸에서 실행하고 저장소 루트에서 검사를 시작한다. 확대 시험은 외부 스타일 삽입 없이 루트 글자 크기를 조정하고 사이트의 CSP는 유지한다.
+
+## M231 — 빠른 실행의 선택 범위·명령 결과·표시 상태
+
+E250, M230. 빌드 후 TUFTE_PLAYGROUND_URL과 CHROMIUM_PATH를 지정해 node tests/playground-quick-actions-browser.mjs를 실행한다. 320·375·768·1280px에서 메뉴 글자와 버튼 영역을 검사한다. 서식과 이력은 선택 및 눌림 상태를, 링크는 생성된 앵커의 내용을 검사한다. 노트 명령은 범위 선택 시 비활성 전환을 기다린 뒤 문단 첫 줄의 본문에 커서를 놓고 각 종류가 하나씩 추가되는지 확인한다. 툴바 변경 시 tests/p6-accessibility-browser.mjs도 함께 실행한다.
+
+## M232 — 표시되는 버튼 수와 키보드 순서를 동시에 검증
+
+E251. tests/playground-quick-actions-browser.mjs에서 320·375·768·1280px의 가시 버튼 수 10·10·12·17, 행 수 2·2·1·1, 아이콘 크기와 가로 넘침을 확인한다. Home부터 ArrowRight로 화면 순서대로 활성 버튼을 순회하고 ArrowLeft로 역방향 이동한다. tests/p6-accessibility-browser.mjs에서 단일 진입점·메뉴 포커스·Escape와 두 테마 대비를 확인한다. 다음 래퍼 또는 메뉴 배치 변경 시 M230·M231과 함께 실행한다.
+
+## M233 — 동명 명령과 준비 상태를 검사하는 범위
+
+E252. 명령은 toolbar, dialog, .tufte-menu-group, menuitem으로 나눠 찾는다. 포커스 및 블록명 변경은 실제 도착 상태를 기다린다. test-document-roundtrip과 test-block-operations를 함께 유지한다. test-asset-upload는 업로드를 지원하는 playground/start.sh 서버에서 실행한다. JSON 저장 대기 실패가 재발하면 브라우저 초기화·서버 요청 로그와 병렬 실행 수를 함께 확인한다.
+
+## M234 — 입력과 발행을 같은 서식 정책으로 검사
+
+E253. packages/document/src/tuftePolicy.ts에서 text 플래그·태그를 관리한다. 일반 표시와 코드의 구문 토큰, 링크 기본 밑줄을 구분한다. HTML 입력, 서식 명령, Markdown, 붙여넣기, 최종 발행과 기존 JSON 보존을 따로 확인한다. pnpm check 후 빌드된 편집기에 pnpm test:playground-tufte 및 playground/test-document-roundtrip.mjs를 실행한다. 비표준 서식 진단은 경로·발행 실패·JSON 재저장·저장본 복원까지 확인한다.
+
+## M235 — 선택과 복구 사례를 독립적으로 구성
+
+E254. 테스트 문자열은 컨테이너를 먼저 지정하고 문자 오프셋을 명시한다. New Thought, 주석, 링크의 삽입 허용 위치가 다르다. 복구 테스트는 목록 위치 대신 저장 항목 키로 선택한다. playground/test-floating-toolbar.mjs, tests/text-format-browser.mjs, playground/test-draft-recovery.mjs에서 확인한다.
+
+## M236 — 편집 보조 기능을 실제 명령 완료까지 검증
+
+E255. playground/test-writing-tools.mjs로 320·375·768·1280px에서 목차 이동, 검색 마지막 결과 교체 후 Escape, 단축키 도움말, 집중 모드 복귀, 링크 URL 적용·삭제를 확인한다. 팝업이 뷰포트 안에 들어가고, 정상 입력 시 본문까지 뜻하지 않게 변경되지 않는지 확인한다. 다음 Playground 또는 Floating UI 업데이트 시 M230~M233도 함께 확인한다.
+
+## M237 — 새 파일을 포함해 커밋 대상 검사
+
+E256. 커밋 전 git status --short에서 새 파일을 확인하고 대상 파일을 추가한 뒤 git diff --cached --check를 실행한다. 수정한 파일을 다시 추가한 뒤 같은 검사를 반복한다.

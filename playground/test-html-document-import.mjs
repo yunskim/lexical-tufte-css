@@ -68,8 +68,8 @@ try{
  const edited=JSON.parse(await download('Save JSON'));
  assert.equal(edited.title,initial.title+' HTML import');
  async function editingCommand(name){
-  await page.getByRole('button',{name:'Editing',exact:true}).click();
-  await page.getByRole('button',{name,exact:true}).click();
+  await page.getByRole('button',{name:'More',exact:true}).click();
+  await page.locator('.tufte-menu-group').getByRole('button',{name,exact:true}).click();
  }
  const beforeReject=await editor.innerHTML();
  for(const [source,diagnostic] of [

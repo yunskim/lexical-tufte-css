@@ -33,16 +33,17 @@ try{
    }
    await select(paragraph,5,6);
    await toolbar.waitFor({state:'hidden'});
-   await select(paragraph,0,9);
+   const lead = editor.locator(':scope > section > p').nth(2);
+   await select(lead,0,9);
    await toolbar.waitFor();
-   for(const name of ['Bold','Italic','Underline','Link','Inline Code','Highlight','Sidenote','Margin Note']){
+   for(const name of ['Bold','Italic','Link','Inline Code','New Thought','Sidenote','Margin Note']){
     const button=toolbar.getByRole('button',{name,exact:true});
     assert.equal(await button.locator('svg[aria-hidden=true]').count(),1,name);
    }
    const bounds=await toolbar.boundingBox();
    assert.ok(bounds.x>=0&&bounds.x+bounds.width<=width,JSON.stringify(bounds));
-   await toolbar.getByRole('button',{name:'Highlight',exact:true}).click();
-   await paragraph.locator('mark').first().waitFor();
+   await toolbar.getByRole('button',{name:'New Thought',exact:true}).click();
+   await lead.locator('.newthought').first().waitFor();
 
    await select(paragraph,0,4);
    await toolbar.waitFor();
@@ -68,8 +69,8 @@ try{
    assert.equal(await appended.evaluate(node=>node.previousSibling.textContent),original.slice(0,3));
    async function history(action){
     await page.getByRole('toolbar',{name:'Editor toolbar',exact:true})
-     .getByRole('button',{name:'Editing',exact:true}).click();
-    await page.getByRole('button',{name:action,exact:true}).click();
+     .getByRole('button',{name:'More',exact:true}).click();
+    await page.locator('.tufte-menu-group').getByRole('button',{name:action,exact:true}).click();
    }
    await history('Undo');
    assert.equal(await note.count(),sidenotes);
@@ -108,7 +109,7 @@ try{
    assert.deepEqual(JSON.parse(saved).titleCode,[{start:0,end:5}]);
    const html=await download('Export HTML');
    assert.match(html,/<h1[^>]*><code>Tufte<\/code>/);
-   assert.match(html,/<mark>/);
+   assert.match(html,/class="newthought"/);
    assert.match(html,/href="https:\/\/example.com\/tufte"/);
    const [file]=await Promise.all([page.waitForEvent('filechooser'),fileActions.getByRole('button',{name:'Open JSON',exact:true}).click()]);
    await file.setFiles({name:'floating.json',mimeType:'application/json',buffer:Buffer.from(saved)});

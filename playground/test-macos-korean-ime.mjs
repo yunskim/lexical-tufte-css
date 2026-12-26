@@ -188,8 +188,8 @@ async function checkBlockHistory(page, editor) {
     }
   }
   async function history(name, expected) {
-    await page.getByRole('toolbar', {name: 'Editor toolbar'}).getByRole('button', {name: 'Editing', exact: true}).click();
-    await page.getByRole('button', {name, exact: true}).click();
+    await page.getByRole('toolbar', {name: 'Editor toolbar'}).getByRole('button', {name: 'More', exact: true}).click();
+    await page.locator('.tufte-menu-group').getByRole('button', {name, exact: true}).click();
     assert.deepEqual(await blocks.allInnerTexts(), expected);
   }
   await dragFirstBelowSecond(page, editor);

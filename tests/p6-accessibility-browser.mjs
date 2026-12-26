@@ -93,7 +93,9 @@ try {
   const toolbar = page.getByRole('toolbar', {name: 'Editor toolbar'});
   await toolbar.waitFor();
   const dropdown = page.locator('.dropdown:has(> .tufte-menu-group)');
-  const menu = toolbar.getByRole('button', {name: 'Document Elements', exact: true});
+  const menu = toolbar.locator('button:enabled:visible[tabindex="0"]');
+  await menu.waitFor();
+  assert.equal(await menu.count(), 1);
   const findings = [];
   await captureTabOrder(menu, 40);
   for (const scheme of ['light', 'dark']) {
@@ -107,8 +109,13 @@ try {
     const contrast = contrastColorPair(colors);
     console.log(JSON.stringify({scheme, inlineCodeContrast: contrast.toFixed(2)}));
     assert.ok(contrast >= 4.5, 'Inline code text contrast in ' + scheme);
-    for (const name of ['Document Elements', 'Formatting & Layout', 'Editing']) {
+    const labels = await toolbar.locator('.dropdown-button-text').allTextContents();
+    assert.deepEqual(labels.slice(1), ['Insert', 'More']);
+    for (const name of labels) {
       const trigger = toolbar.getByRole('button', {name, exact: true});
+      const label = trigger.locator('.dropdown-button-text');
+      assert.equal(await label.isVisible(), true, name + ' must have a visible label');
+      assert.equal(await label.textContent(), name);
       await trigger.focus();
       const chevron = await trigger.locator('i.chevron-down').evaluate(node => {
         const style = getComputedStyle(node);
@@ -120,7 +127,7 @@ try {
       await page.keyboard.press('Enter');
       await dropdown.waitFor();
       findings.push(...await scan(name + ' menu ' + scheme, '.dropdown:has(> .tufte-menu-group)'));
-      if (name === 'Document Elements') {
+      if (name === 'Insert') {
         for (const preview of ['subtitle', 'h2', 'h3']) {
           const metrics = await dropdown.locator('[data-tufte-preview="' + preview + '"]').evaluate(node => {
             const style = getComputedStyle(node);

@@ -117,21 +117,18 @@ test('a mixed or non-leading column header row remains in tbody',()=>{
  assert.match(tables[0],/<tbody><tr/);
 });
 
-test('R10 underline, strike and highlight compose without losing text',()=>{
- for(const [flag,tag] of [[4,'s'],[8,'u'],[128,'mark']]){
+test('R10 legacy formatting is readable and unchanged, but cannot be published',()=>{
+ for(const flag of [4,8,32,128,4|8|128,1|32]){
   const d=fixture();
-  const text=note(d).children[0];
-  text.format=flag;
+  note(d).children[0].format=flag;
+  const before=structuredClone(d);
+  assert.equal(validateDocument(d).ok,true);
   const result=renderArticle(d);
-  assert.equal(result.ok,true,JSON.stringify(result.diagnostics));
-  assert.match(result.html,new RegExp('<'+tag+'>'));
-  assert.match(result.html,new RegExp('</'+tag+'>'));
+  assert.equal(result.ok,false);
+  assert.equal(result.html,null);
+  assert.ok(result.diagnostics.some(item=>item.path.endsWith('.format')));
+  assert.deepEqual(d,before);
  }
- const d=fixture();note(d).children[0].format=4|8|128;
- const combined=renderArticle(d);
- assert.equal(combined.ok,true,JSON.stringify(combined.diagnostics));
- assert.match(combined.html,/<mark><u><s>/);
- assert.match(combined.html,/<\/s><\/u><\/mark>/);
 });
 
 test('P2.2 F02-F09 headings, lists, definitions and quotations render semantically',()=>{
@@ -323,14 +320,23 @@ test('F19 ImageQuilt rejects asset source and dimension mismatches before public
  }
 });
 
-test('F17 code block preserves validated direction/alignment classes',()=>{
+test('F17 code block preserves direction and rejects custom alignment',()=>{
  const d=fixture();d.lexicalState.root.children[0].children.push({type:'tufte-code',version:1,width:'fullwidth',language:null,direction:'rtl',format:'right',children:[{type:'text',version:1,text:'  code',format:0}]});
- const r=renderArticle(d);assert.equal(r.ok,true,JSON.stringify(r.diagnostics));assert.match(r.html,/<pre dir="rtl" class="fullwidth tufte-align-right"><code>  code<\/code><\/pre>/);
+ assert.equal(renderArticle(d).ok,false);
+ d.lexicalState.root.children[0].children.at(-1).format='';
+ const r=renderArticle(d);assert.equal(r.ok,true,JSON.stringify(r.diagnostics));assert.match(r.html,/<pre dir="rtl" class="fullwidth"><code>  code<\/code><\/pre>/);
 });
 
 test('R02 complete editor golden publishes preserved highlight metadata',()=>{
  const doc=JSON.parse(readFileSync(new URL('../../lexical/test/golden/lexical-0.52.0-all-nodes.json',import.meta.url),'utf8'));
  assert.equal(validateDocument(doc).ok,true);
+ assert.equal(renderArticle(doc).ok,false);
+ // Simulate explicit removal of the four unsupported runs' formats in this old fixture.
+ function clearLegacy(node){
+  if(node.type==='text'&&[4,8,32,128].includes(node.format))node.format=0;
+  node.children?.forEach(clearLegacy);
+ }
+ clearLegacy(doc.lexicalState.root);
  const result=renderArticle(doc);
  assert.equal(result.ok,true,JSON.stringify(result.diagnostics));
  assert.match(result.html,/data-highlight="keyword">const<\/span>/);
@@ -397,12 +403,12 @@ test('host references render as non-navigable spans with escaped identifiers',()
  assert.doesNotMatch(result.html,/href="note-123"/);
 });
 
-test('host reference retains its identity class when aligned',()=>{
+test('aligned host references are diagnosed before publication',()=>{
  const d=withHostLink(hostLink({namespace:'workspace',kind:'task',id:'task-123'},'Task','center'));
  const result=renderArticle(d);
- assert.equal(result.ok,true,JSON.stringify(result.diagnostics));
- assert.match(result.html,/class="tufte-host-link tufte-align-center" data-host-reference="task-123"/);
- assert.doesNotMatch(result.html,/<a[^>]*data-host-reference=/);
+ assert.equal(result.ok,false);
+ assert.ok(result.diagnostics.some(item=>item.path.endsWith('.format')));
+ assert.equal(result.html,null);
 });
 
 test('host reference attributes and text are HTML-escaped without creating navigation',()=>{

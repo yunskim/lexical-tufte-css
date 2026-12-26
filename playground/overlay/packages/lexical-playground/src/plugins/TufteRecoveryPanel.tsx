@@ -24,7 +24,7 @@ function changedFields(before: TufteDocument, after: TufteDocument): string[] {
 }
 
 export default function TufteRecoveryPanel({
-  drafts,
+  drafts: initialDrafts,
   current,
   dirty,
   restore,
@@ -34,6 +34,7 @@ export default function TufteRecoveryPanel({
   dirty: boolean;
   restore: (draft: RecoveryDraft) => void;
 }) {
+  const [drafts, setDrafts] = useState(initialDrafts);
   const [selected, setSelected] = useState<RecoveryDraft>();
   const [error, setError] = useState('');
   const [showComparison, setShowComparison] = useState(false);
@@ -63,7 +64,7 @@ export default function TufteRecoveryPanel({
             <option value="">Select a recovery copy</option>
             {drafts.map((draft) => (
               <option key={draft.key} value={draft.key}>
-                {draft.document.title} ·{' '}
+                {draft.manual ? 'Version · ' : ''}{draft.document.title} ·{' '}
                 {new Date(draft.updatedAt).toLocaleString()}
               </option>
             ))}
@@ -112,6 +113,17 @@ export default function TufteRecoveryPanel({
           >
             Restore Selected Draft
           </button>
+          {selected.manual && (
+            <button type="button" onClick={() => {
+              if (!window.confirm('Delete this local version?')) return;
+              try {
+                window.localStorage.removeItem(selected.key);
+                setDrafts(drafts.filter(draft => draft.key !== selected.key));
+                setSelected(undefined);
+                setError('');
+              } catch (problem) { setError(String(problem)); }
+            }}>Delete Local Version</button>
+          )}
         </>
       )}
       {error && <p role="alert">{error}</p>}

@@ -25,7 +25,7 @@ export function mountPublicationHarness(input){
    $createEpigraphNode().append($createQuoteNode().append($createParagraphNode().append($createTextNode('검증 인용문')),$createAttributionNode().append($createTextNode('저자 '),$createCiteNode().append($createTextNode('출처'))))),
    $createSectionFooterNode().append($createTextNode('검증 맺음말')),
    $createFullwidthNode().append($createParagraphNode().append($createTextNode('전체 폭 문단'))),
-   $createTufteCodeNode('fullwidth','text').setDirection('rtl').setFormat('right').append($createTextNode('  <code>&'),$createTabNode(),$createLineBreakNode(),$createTextNode('    '),$createTufteCodeHighlightNode('preserved','keyword')),
+   $createTufteCodeNode('fullwidth','text').setDirection('rtl').append($createTextNode('  <code>&'),$createTabNode(),$createLineBreakNode(),$createTextNode('    '),$createTufteCodeHighlightNode('preserved','keyword')),
    $createFigureNode('fullwidth').append($createImageQuiltNode('/fixture.svg','검증 ImageQuilt',undefined,120,48)),
    $createEmbedNode('youtube','https://www.youtube-nocookie.com/embed/abcdefghijk','검증 16:9','figure','body',16/9),
    $createEmbedNode('vimeo','https://player.vimeo.com/video/1234','검증 4:3','div','fullwidth',4/3),

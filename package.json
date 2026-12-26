@@ -70,6 +70,7 @@
     "test:mobile-editor": "pnpm build && node tests/mobile-editor-touch-browser.mjs",
     "test:editor-stress": "pnpm build && node tests/controlled-editor-remount-stress-browser.mjs",
     "test:playground-blocks": "pnpm build && pnpm typecheck:playground && node playground/test-slash-picker.mjs && node playground/test-block-operations.mjs",
+    "test:playground-tufte": "node playground/test-tufte-policy.mjs && node playground/test-writing-tools.mjs && node tests/playground-quick-actions-browser.mjs",
     "test:playground-drafts": "pnpm build && pnpm typecheck:playground && node playground/test-draft-recovery.mjs",
     "test:playground-assets": "pnpm build && pnpm typecheck:playground && node playground/test-asset-upload.mjs",
     "test:playground-mobile-notes": "pnpm build && pnpm typecheck:playground && node playground/test-mobile-note-writing.mjs && node playground/test-published-notes.mjs",

@@ -1,3 +1,4 @@
+import {isTufteTextFormat} from '@lexical-tufte/document';
 import type {Diagnostic,JsonNode,TufteDocument} from '@lexical-tufte/document';
 export const RENDER_PROFILE='p1-v1' as const;
 const supported=new Set(['root','tufte-section','paragraph','heading','horizontalrule','list','listitem','tufte-definition-list','tufte-term','tufte-definition','quote','tufte-epigraph','tufte-attribution','tufte-cite','tufte-section-footer','tufte-fullwidth','tufte-code','tufte-embed','tab','code-highlight','tufte-span','text','linebreak','link','host-link','tufte-sidenote','tufte-marginnote','tufte-inline-image','tufte-imagequilt','tufte-figure','tufte-caption','tufte-table-layout','table','tablerow','tablecell']);
@@ -7,6 +8,10 @@ export function validateRenderProfile(doc:TufteDocument):Diagnostic[]{
  function visit(n:JsonNode,path:string,listDepth=0){
   const add=(key:string,message:string)=>{if(diagnostics.length<100)diagnostics.push({code:'UNSUPPORTED_RENDER_PROPERTY',path:path+(key?'.'+key:''),message});};
   if(!supported.has(n.type)){if(diagnostics.length<100)diagnostics.push({code:'UNSUPPORTED_RENDER_NODE',path:path+'.type',message:`${n.type} has schema but no ${RENDER_PROFILE} renderer`});return;}
+  if('format'in n&&typeof n.format==='number'&&!isTufteTextFormat(n.format))
+   add('format','Tufte CSS does not support this text style. Clear formatting before publication.');
+  if(n.type!=='root'&&'format'in n&&typeof n.format==='string'&&n.format)
+   add('format','Custom alignment is not supported by Tufte CSS.');
   // Root has no dedicated HTML wrapper; do not discard its presentation fields.
   if(n.type==='root')for(const key of ['direction','format'] as const)if(n[key])add(key,'Root presentation is not yet published');
   if('children'in n){

@@ -11,11 +11,19 @@ import {
 const prefix = 'lexical-tufte-css:playground-recovery:1:';
 
 export type RecoveryDraft = {
+  manual: boolean;
   key: string;
   updatedAt: number;
   schemaVersion: 1 | 2;
   document: TufteDocument;
 };
+
+export function saveLocalVersion(document: TufteDocument, schemaVersion: 1 | 2) {
+  // Manual versions are not the autosave slot removed by Save JSON.
+  window.localStorage.setItem(prefix + crypto.randomUUID(), JSON.stringify({
+    manual: true, updatedAt: Date.now(), schemaVersion, document,
+  }));
+}
 
 export function listRecoveryDrafts(): RecoveryDraft[] {
   const drafts: RecoveryDraft[] = [];
@@ -26,7 +34,7 @@ export function listRecoveryDrafts(): RecoveryDraft[] {
     const source = storage.getItem(key);
     if (!source) continue;
     try {
-      const {updatedAt, schemaVersion, document} = JSON.parse(source);
+      const {updatedAt, schemaVersion, document, manual} = JSON.parse(source);
       if (
         !Number.isFinite(updatedAt) ||
         (schemaVersion !== 1 && schemaVersion !== 2)
@@ -34,6 +42,7 @@ export function listRecoveryDrafts(): RecoveryDraft[] {
         continue;
       drafts.push({
         key,
+        manual: manual === true,
         updatedAt,
         schemaVersion,
         document: checkedPlaygroundDocument(document),

@@ -1,16 +1,87 @@
-:root {font:100%/1.5 system-ui,sans-serif;color:#20312c;background:#f6f5ef;}
+:root {
+  color-scheme: light dark;
+  --paper: #fffff8;
+  --canvas: #f6f5ef;
+  --ink: #20312c;
+  --muted: #505c56;
+  --rule: #bcc6bb;
+  --edge: #75877e;
+  --accent: #245345;
+  --on-accent: #fff;
+  --danger: #952d21;
+  --reading: "ET Book", "Lexical Tufte Han Serif", Georgia, serif;
+  font: 100%/1.5 "Lexical Tufte Han Sans", system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--canvas);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #151515;
+    --canvas: #202322;
+    --ink: #eee;
+    --muted: #c4cec6;
+    --rule: #59665f;
+    --edge: #899c92;
+    --accent: #b0dec8;
+    --on-accent: #152820;
+    --danger: #ffb4a8;
+  }
+}
 body {margin:0;}
-main {width:min(100% - 2rem, 76rem);margin:2rem auto;}
-header {border-bottom:1px solid #c9cec5;margin-bottom:1.5rem;}
-header h1 {margin-bottom:.2rem;}
-header a {display:inline-block;margin-bottom:.85rem;}
-.workspace {display:grid;grid-template-columns:minmax(12rem,1fr) minmax(0,3fr);gap:2rem;}
-label {display:block;margin:.6rem 0;}
-input,select,button {font:inherit;}
-input:not([type="file"]),select {display:block;width:min(100%,36rem);padding:.35rem;box-sizing:border-box;}
-button {padding:.38rem .65rem;cursor:pointer;margin:.18rem 0;}
-button:disabled {cursor:default;}
-.actions {display:flex;flex-wrap:wrap;gap:.45rem;margin:1rem 0;}
-.editor-host {background:#fffff8;border:1px solid #bdc7be;padding:1rem;min-height:12rem;}
-iframe {margin-top:1rem;width:100%;min-height:20rem;border:1px solid #bdc7be;}
-@media(max-width:700px) {.workspace {grid-template-columns:minmax(0,1fr);gap:1rem;}}
+.blog-admin {width:min(100% - 2rem, 76rem); margin:2rem auto 5rem; overflow-wrap:anywhere;}
+.blog-admin.login {max-width:30rem; margin-top:clamp(2rem,12vh,9rem);}
+.blog-admin > header {
+  display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap;
+  gap:.5rem 1rem; border-bottom:1px solid var(--rule); padding-bottom:1rem;
+}
+.blog-admin h1,.workspace h2 {font:normal 2.7rem/1.15 var(--reading); margin:0;}
+.workspace h2 {font-size:1.8rem; margin-bottom:1rem;}
+.blog-admin header a {display:inline-flex; align-items:center; min-height:44px; color:var(--accent); text-underline-offset:.24em;}
+.notice {
+  position:sticky; top:0; z-index:5; background:var(--canvas); margin:0;
+  color:var(--accent); padding:.7rem 0; min-height:1.5em;
+}
+.notice[data-error=true], .blog-admin .danger {color:var(--danger);}
+.workspace {display:grid; grid-template-columns:minmax(13rem,1fr) minmax(0,3fr); gap:2rem;}
+.library {display:block; max-width:46rem; margin:auto;}
+.workspace aside ul {list-style:none; margin:0 0 1.5rem; padding:0;}
+.workspace aside li button {
+  text-align:left; width:100%; font:1.25rem/1.45 var(--reading); overflow-wrap:anywhere;
+  border:0; border-bottom:1px solid var(--rule); border-radius:0; background:transparent;
+}
+.workspace aside button[aria-current] {box-shadow:inset 3px 0 var(--accent); background:var(--paper); font-weight:bold;}
+.metadata {display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr)); gap:0 1rem;}
+.blog-admin :where(form,section,details) > label, .metadata label {display:block; margin:0 0 1rem; color:var(--muted);}
+.blog-admin :is(label > input, label > select, iframe) {
+  box-sizing:border-box; display:block; width:100%; min-width:0; max-width:100%; margin-top:.3rem;
+  font:inherit; color:var(--ink); background:var(--paper); border:1px solid var(--edge);
+  border-radius:5px; padding:.6rem .75rem; min-height:44px;
+}
+.blog-admin input[aria-invalid=true] {border-color:var(--danger);}
+.workspace section > label > input {font:1.55rem/1.3 var(--reading);}
+.blog-admin :where(form,aside,.actions,details) button {
+  font:inherit; cursor:pointer; color:var(--accent); background:var(--paper);
+  border:1px solid var(--edge); border-radius:5px; min-height:44px;
+  padding:.55rem .9rem; max-width:100%; overflow-wrap:anywhere;
+}
+.blog-admin button.primary {background:var(--accent); border-color:var(--accent); color:var(--on-accent); font-weight:600;}
+.login button.primary {width:100%;}
+.blog-admin :where(form,aside,.actions,details) button:disabled {color:var(--muted); background:var(--canvas); border-color:var(--rule); cursor:default;}
+.blog-admin :where(form,aside,.actions,details) button:enabled:hover {text-decoration:underline; text-underline-offset:.2em;}
+.blog-admin :focus-visible {outline:3px solid var(--accent); outline-offset:3px;}
+.blog-admin :where(button,input,summary,select,[contenteditable]) {scroll-margin-block:5rem;}
+.actions {display:flex; flex-wrap:wrap; gap:.6rem; margin:1rem 0;}
+.editor-host {background:var(--paper); color:var(--ink); border:1px solid var(--edge); padding:1rem; min-height:12rem;}
+.unsaved {color:var(--muted); margin:1rem 0;}
+.workspace details {border-top:1px solid var(--rule); padding-block:.25rem;}
+.workspace details button {margin:0 .35rem .8rem 0;}
+.workspace summary {cursor:pointer; padding:.75rem 0; color:var(--accent); font-weight:600;}
+.blog-admin iframe {margin-top:1rem; min-height:24rem; padding:0;}
+@media(max-width:760px) {
+  .workspace {grid-template-columns:minmax(0,1fr); gap:1.5rem;}
+  .workspace section {padding-top:1.25rem; border-top:1px solid var(--rule);}
+  .editor-host {padding:.5rem;}
+  .blog-admin h1 {font-size:2.2rem;}
+  .actions button {flex:auto;}
+}
+.blog-admin input:focus { scroll-margin-block: 5rem 30vh; }

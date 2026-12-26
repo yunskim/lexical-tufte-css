@@ -1,15 +1,20 @@
 import type {SVGProps} from 'react';
 
-export type ToolbarIconName = 'bold'|'italic'|'code'|'quote'|'epigraph'|'sidenote'|'marginnote'|'rule'|'undo'|'redo'|'list'|'numbered'|'definition'|'attribution'|'figure'|'underline'|'strike'|'highlight'|'heading'|'paragraph'|'section'|'table'|'link'|'video'|'superscript'|'subscript'|'edit'|'trash'|'split'|'merge'|'up'|'down'|'indent'|'outdent';
+export type ToolbarIconName = 'outline'|'search'|'focus'|'keyboard'|'newthought'|'bold'|'italic'|'code'|'quote'|'epigraph'|'sidenote'|'marginnote'|'rule'|'undo'|'redo'|'list'|'numbered'|'definition'|'attribution'|'figure'|'underline'|'strike'|'highlight'|'heading'|'paragraph'|'section'|'table'|'link'|'video'|'superscript'|'subscript'|'edit'|'trash'|'split'|'merge'|'up'|'down'|'indent'|'outdent';
 
 const paths: Record<ToolbarIconName,string> = {
+ outline:'M8 6h13M8 12h10M8 18h13M3 6h.1M3 12h.1M3 18h.1',
+ search:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6',
+ focus:'M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6M8 12h8',
+ keyboard:'M2 5h20v14H2zM6 9h.1M10 9h.1M14 9h.1M18 9h.1M7 15h10',
+ newthought:'M2 19 7 5l5 14M4 14h6M14 19l3.5-9 3.5 9m-5.7-3.5h4.4',
  bold:'M7 4h6a4 4 0 0 1 0 8H7zm0 8h7a4 4 0 0 1 0 8H7z',
  italic:'M10 4h10M4 20h10M14 4 10 20',
  code:'m8 8-4 4 4 4m8-8 4 4-4 4m-3-12-2 16',
  quote:'M4 11h7v8H4v-8zm0 0V9a5 5 0 0 1 5-5m4 7h7v8h-7v-8zm0 0V9a5 5 0 0 1 5-5',
  epigraph:'M4 5h16M4 10h11M4 15h16M4 20h11',
- sidenote:'M4 5h10M4 10h10M4 15h10m6-8h4v10h-4',
- marginnote:'M4 5h16M4 10h11M4 15h11m5-3h4v8h-4',
+ sidenote:'M2 6h10M2 12h10M2 18h10M16 6l3-2v9m-3 0h6',
+ marginnote:'M2 6h10M2 12h10M2 18h10M15 10h7m-3.5-3.5v7',
  rule:'M3 12h18',
  undo:'M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12',
  redo:'m15 14 5-5-5-5m5 5H10a6 6 0 0 0 0 12',

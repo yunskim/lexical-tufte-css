@@ -1,3 +1,47 @@
+## 2026-12-27 · P2.3.d·P3.1.a·P6.2 Tufte 서식 범위와 집필 도구
+
+- 원본 Tufte 요소에 집중하고 집필 보조 도구는 발행 본문에 추가하지 않는다는 피드백을 [디자인 원칙](../DESIGN.md)에 반영했다. packages/document/src/tuftePolicy.ts와 editor-react 명령·붙여넣기, HTML 변환, packages/render/src 발행 검사에 허용 범위를 적용했다. 밑줄·취소선·아래 첨자·형광 강조·임의 정렬을 제한한다. 일관된 기존 JSON의 미지원 서식은 보존하고 발행 시 진단한다.
+- Playground overlay의 TufteToolbarMenus.tsx, TufteWritingTools.tsx, FloatingLinkEditorPlugin, TuftePlayground.css에 New Thought, 목차 이동, 찾기·바꾸기, 집중 모드, 단축키 안내와 모바일 링크 편집을 반영했다. 글자·단어 수를 표시하고 useTufteDraftRecovery.ts와 TufteRecoveryPanel.tsx에서 브라우저 수동 저장본 비교·복원·삭제를 지원한다.
+- pnpm check, pnpm typecheck:playground, 정적 빌드(E247/M228 우회), pnpm test:playground-tufte 통과. 로컬 Brave에서 공식 예제 9개 섹션·노트 7개 편집/JSON 재열기/발행과 upstream-full-document 시각 검사 통과. 375·759·760·761·1024·1440px에서 iframe 제외 차이 0픽셀. 블록 조작·단축키·노트 붙여넣기·복구·접근성·블로그 회귀 통과.
+- TW 오라클에 기존 파일 백업 후 편집기와 블로그 반영. 서비스 active, 공개 글·CSS HTTPS 200. Brave 320·375·1280px에서 로그인과 초안 열기·편집기 메뉴 확인. 배포 URL에서 playground/test-tufte-policy.mjs로 Markdown·붙여넣기·발행 제한·이전 JSON 보존·저장본 복원, playground/test-writing-tools.mjs로 320·375·768·1280px에서 목차·검색과 교체·집중 모드·도움말·링크 편집 통과.
+- [E253–E255](ERROR_LOG.md)와 [M234–M236](ERROR_PREVENTION.md) 재검토. 다음 서식·도구 변경 시 기존 JSON과 입력 경로, 선택·복구 대상, 검색 포커스와 좁은 화면의 링크 조작을 다시 검사한다. 이번 검증은 Brave이며 iPhone 실기기·Safari·실제 한글 IME·VoiceOver는 포함하지 않았다.
+
+## 2026-12-27 · P3.1.a·P6.2 반응형 상단 툴바 및 TW 오라클 반영
+
+[DESIGN.md](../DESIGN.md)의 새 시안을 독립 편집기에 적용했다. ToolbarPlugin/TufteToolbarMenus.tsx, TufteBlockMenu.tsx, index.tsx, TuftePlayground.css에서 가용 폭별 명령, 현재 블록 선택기, Insert와 More 메뉴, 키보드 이동을 구현했다. 기존 우클릭·선택 메뉴 및 전용 명령을 재사용한다. 이전 7개 제한을 대체한다.
+
+- E247/M228의 정적 빌드 절차와 E249/M230·E250/M231을 검토했다. pnpm typecheck:playground와 정적 빌드 통과. Brave 로컬 및 TW 오라클 10443에서 tests/playground-quick-actions-browser.mjs 통과. 320·375px 터치 에뮬레이션은 10개 두 줄, 768px는 12개 한 줄, 1280px는 17개 한 줄이다. 방향키 이동, H2·H3·문단 변환, 서식·이력·링크·주석, 목록·인용 삽입과 그림·표 대화상자를 확인했다. 755·1024·1050px 경계 보조 검사와 루트 글꼴 두 배 검사에서 가로 넘침이 없었다.
+- 로컬 tests/p6-accessibility-browser.mjs, playground/test-{tufte-shortcuts,block-operations,document-roundtrip,layout-roundtrip,responsive-publication,floating-toolbar,html-media-import,html-document-import,json-migration,json-rejection}.mjs 통과. JSON 재열기 및 HTML 발행 일치, 우클릭·드래그와 단축키를 확인했다. 업로드는 Vite에서 별도 통과했다. E251/M232·E252/M233을 다음 배치 변경 시 재검사한다.
+- TW 오라클의 기존 editor를 /opt/lexical-tufte-ui-prev-5Tr40FZF/editor에 보존하고 정적 편집기만 교체했다. 블로그 데이터와 인증 설정은 유지했다. iPhone 실기기, OS 실제 한글 조합, VoiceOver, 브라우저 자체 200% 확대는 이번 검증에 포함하지 않았다.
+
+## 2026-12-27 · P3.1.a·P6.2 독립 편집기 상단 빠른 실행
+
+E249/M230, E250/M231을 검토했다. ToolbarPlugin/TufteToolbarMenus.tsx와 TufteBlockMenu.tsx, index.tsx, TuftePlayground.css, packages/editor-react/src/toolbar.tsx에서 기존 명령과 아이콘, 노트 삽입 조건을 공유한다. 실행 취소·다시 실행·굵게·기울임·링크·사이드노트·마진노트 7개를 한 번에 실행한다. 선택 서식과 이력 상태, 플랫폼별 단축키를 표시한다. 배치 원칙은 DESIGN.md에 기록했다.
+
+pnpm check, pnpm typecheck:playground, E247/M228 방식의 정적 빌드 및 로컬 Brave tests/p6-accessibility-browser.mjs 통과. 로컬에서 Enter로 굵게 실행 후 선택과 편집 포커스를 확인했다. TW 오라클 10443 정적 편집기를 백업하고 교체했다. tests/playground-quick-actions-browser.mjs를 로컬과 배포 주소에서 320·375px 터치 에뮬레이션, 768·1280px 마우스로 실행해 7개 명령과 메뉴 표시 검사를 통과했다. iPhone 실기기·실제 IME 조합·VoiceOver는 이번 검사에서 제외했다. 다음 툴바 변경 시 M230·M231을 함께 재확인한다.
+
+## 2026-12-27 · P5.8·P3.1.a·P6.2 공통 디자인 원칙 적용
+
+공통 Design Principle/DESIGN.md를 제품 [DESIGN.md](../DESIGN.md)로 구체화했다. packages/blog/src/publicSite.ts와 packages/theme/blog.css에서 목록·날짜·탐색을 정리하고 scripts/build-theme-styles.mjs에서 발행 스타일에 포함했다. examples/blog/src/main.tsx와 style.css에서 로그인 오류와 포커스, 현재 글과 저장 상태를 표시한다. TuftePlayground.css에서 작은 화면과 확대 시 메뉴 이름을 보존한다.
+
+- E247/M228의 임시 소스 해석 설정으로 정적 편집기를 빌드했다. E248/M229, E249/M230을 검토했다. pnpm check, pnpm typecheck:playground, Brave에서 node tests/blog-example-browser.mjs와 node tests/p6-accessibility-browser.mjs 통과. 최초 접근성 재검사 명령의 작업 디렉터리를 저장소 루트로 바로잡았다.
+- 로컬과 TW 오라클 Tailscale HTTPS에서 Brave 320px 어두운 테마, 375px·1280px 밝은 테마로 각각 목록·본문·로그인·글 선택·초안·편집기·메뉴 21개 화면의 가로 넘침과 메뉴 이름 표시를 확인했다. 로그인 실패와 재입력, 320px 루트 글꼴 두 배 검사는 로컬에서 진행했다. 스타일 삽입은 CSP에 차단되어 루트 크기만 변경했다. 확대 후 메뉴가 한 열로 표시된다.
+- 기존 배치 파일을 별도 보존하고 공개 렌더러·CSS·관리 앱·정적 편집기만 교체했다. lexical-tufte-blog 재시작 후 scripts/check-public-host.mjs의 글과 CSS 검사에서 문제가 없었다. 서버의 글과 인증 설정은 유지했다. 다음 메뉴·테마 변경 시 M230을 재검사한다. 브라우저 자체 200% 확대, iPhone Safari 실기기, VoiceOver는 미검증이다.
+
+## 2026-12-27 · P6.7·P7.4 TW 오라클 테스트 서비스 이전
+
+E245/M226, E246/M227, E247/M228을 검토했다. 여유 공간 20GB를 확인하고 TW 오라클의 전용 systemd 서비스 lexical-tufte-blog에 Node 24.24.0과 기존 ARM64 블로그 이미지의 앱, main 85f41a3의 정적 편집기 및 업로드 처리기를 배치했다. 앱은 /opt/lexical-tufte, 상태는 /var/lib/lexical-tufte에 둔다. Tailscale Serve에서 동일 계정으로 한정하여 HTTPS 9443은 블로그, 10443은 편집기로 연결했다.
+
+pnpm build와 pnpm typecheck:playground, 배치용 Vite 빌드, scripts/check-public-host.mjs의 글·CSS 검사를 통과했다. 이전 전후 글 데이터와 업로드 PNG 해시를 대조했다. 서비스 재시작 전후 Brave 390×844에서 글 읽기·관리자 로그인·Secure 및 HttpOnly 쿠키·편집기 한글 입력을 확인했다. 로그인 없는 관리 API는 401, 계정 정보 없는 직접 요청은 403이었다. 맥미니의 두 Serve 경로와 프록시, 블로그를 중단하고 원본 볼륨과 백업을 보존했다. iPhone 실기기와 운영 복구 전체 수락은 대기다.
+
+## 2026-12-26 · Mac mini 테스트 환경의 Tailscale 접속
+
+사용자 LaunchAgent와 Tailscale Serve에서 편집기 8443, 블로그 9443을 같은 계정으로 제한했다. 다른 기기에서 HTTPS 응답을 확인했다. Brave 390×844 터치 에뮬레이션에서 본문 입력·발행 글 읽기·관리 로그인과 쿠키를 확인했고 잘못된 출처와 사용자 식별 없는 프록시 요청은 403이었다. E246/M227을 검토했다. 실제 iPhone Safari 수락은 대기 중이다.
+
+## 2026-12-26 · P6.7·P7.4 테스트 서버를 Mac mini로 전환
+
+원격 시범 배치는 E245/M226을 검토하고 사용자 요청으로 철거했다. Mac mini Colima의 전용 Compose 프로젝트에서 블로그를 127.0.0.1:5192에 기동했다. Brave 관리자 로그인, 한글 글 작성·저장·발행, 비로그인 본문 읽기와 관리자 API 401을 확인했다. 정지 후 볼륨을 백업하고 원본 재시작과 별도 볼륨 복원 후 글 제목을 확인했다. 복원용 프로젝트는 정리했다. 원격 운영 수락은 보류한다.
+
 ## 2026-12-26 · P3.2 기본 IME 조기 확정 재검증
 
 P3.1.g/P6.8 커밋 `e35091b`을 GitHub main에서 확인했다. E169/M150 및 E244/M225를 검토하고 `playground/native-korean-input.swift`의 입력 소스 갱신과 포커스 진단, `playground/test-macos-korean-ime.mjs`의 키 순서와 조합 검사를 보강했다. 강제 ABC 전환 실험에서 수정 전에는 영문 f까지 입력됐고 수정 후에는 KeyM 이후 전송이 중단됐다.

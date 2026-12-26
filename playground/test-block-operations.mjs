@@ -35,8 +35,8 @@ try {
     assert.doesNotMatch(before.toString('utf8'), /contenteditable=|data-tufte-editor=|class="draggable-block/);
   }
   async function history(name) {
-    await toolbar.getByRole('button', {name: 'Editing', exact: true}).click();
-    await page.getByRole('button', {name, exact: true}).click();
+    await toolbar.getByRole('button', {name: 'More', exact: true}).click();
+    await page.locator('.tufte-menu-group').getByRole('button', {name, exact: true}).click();
   }
   const fixture = JSON.parse(
     await readFile(
@@ -197,7 +197,7 @@ try {
   ];
   await openFixture();
   await editor.locator(':scope > h1').click();
-  await toolbar.getByRole('button', {name: 'Document Elements'}).click();
+  await toolbar.getByRole('button', {name: 'Insert', exact: true}).click();
   for (const name of [
     'Paragraph',
     'Bulleted List',
@@ -210,19 +210,17 @@ try {
     'Video Embed',
     'Code Block',
   ]) {
-    const item = page.getByRole('button', {name, exact: true});
+    const item = page.locator('.tufte-menu-group').getByRole('button', {name, exact: true});
     await item.waitFor();
     assert.ok(await item.isDisabled(), name);
   }
   await page.keyboard.press('Escape');
   await block('Alpha block').click();
-  assert.deepEqual(await toolbar.getByRole('button').allTextContents(), [
-    'Document Elements',
-    'Formatting & Layout',
-    'Editing',
-  ]);
+  await toolbar.getByRole('button', {name: 'Paragraph', exact: true}).waitFor();
+  assert.deepEqual(await toolbar.locator('.dropdown-button-text').allTextContents(),
+    ['Paragraph', 'Insert', 'More']);
   await toolbar
-    .getByRole('button', {name: 'Formatting & Layout', exact: true})
+    .getByRole('button', {name: 'More', exact: true})
     .click();
   const readingStyle = await editor.evaluate(node => {
     const style = getComputedStyle(node);
@@ -244,7 +242,7 @@ try {
     await page.getByRole('group', {name, exact: true}).waitFor();
   }
   assert.equal(
-    await page.getByRole('button', {name: 'Table', exact: true}).count(),
+    await page.locator('.tufte-menu-group').getByRole('button', {name: 'Table', exact: true}).count(),
     0,
   );
   await page
@@ -268,7 +266,7 @@ try {
       name,
     );
   }
-  await toolbar.getByRole('button', {name: 'Document Elements'}).click();
+  await toolbar.getByRole('button', {name: 'Insert', exact: true}).click();
   for (const name of [
     'Sidenote',
     'Margin Note',
@@ -296,12 +294,12 @@ try {
     .waitFor({state: 'hidden'});
   assert.equal(
     await toolbar
-      .getByRole('button', {name: 'Document Elements'})
+      .getByRole('button', {name: 'Insert', exact: true})
       .getAttribute('aria-expanded'),
     'false',
   );
 
-  await toolbar.getByRole('button', {name: 'Document Elements'}).click();
+  await toolbar.getByRole('button', {name: 'Insert', exact: true}).click();
   const toolbarH3 = page.getByRole('button', {name: 'Subheading (H3)', exact: true});
   assert.equal(await toolbarH3.getAttribute('title'), 'Subheading (H3)');
   const headingIcon = await toolbarH3.locator('svg[aria-hidden=true] path').getAttribute('d');
@@ -363,7 +361,10 @@ try {
   await structure(baseline);
 
   await block('Alpha block').click();
-  await openContext('Delta block');
+  const keyboardMenu = await openContext('Delta block');
+  // The portal becomes visible before FloatingFocusManager moves focus.
+  await page.waitForFunction(menu => menu.contains(document.activeElement),
+    await keyboardMenu.elementHandle());
   await navigateMenu('Document Elements');
   await page.keyboard.press('ArrowRight');
   await page
@@ -398,8 +399,8 @@ try {
   await history('Undo');
 
   await block('Alpha block').click();
-  await toolbar.getByRole('button', {name: 'Document Elements'}).click();
-  const toolbarNote = page.getByRole('button', {name: 'Sidenote', exact: true});
+  await toolbar.getByRole('button', {name: 'Insert', exact: true}).click();
+  const toolbarNote = page.locator('.tufte-menu-group').getByRole('button', {name: 'Sidenote', exact: true});
   const noteIcon = await toolbarNote.locator('svg[aria-hidden=true] path').getAttribute('d');
   assert.ok(noteIcon);
   await page.keyboard.press('Escape');
@@ -513,10 +514,10 @@ try {
   await structure(moved);
 
   await block('Delta block').click();
-  await toolbar.getByRole('button', {name: 'Document Elements'}).click();
-  await page.getByRole('button', {name: 'Table', exact: true}).click();
+  await toolbar.getByRole('button', {name: 'Insert', exact: true}).click();
+  await page.locator('.tufte-menu-group').getByRole('button', {name: 'Table', exact: true}).click();
   await page.getByRole('combobox', {name: /Layout/}).selectOption('scroll');
-  await page.getByRole('button', {name: 'Insert', exact: true}).click();
+  await page.getByRole('dialog').getByRole('button', {name: 'Insert', exact: true}).click();
   await sections.nth(1).locator('td,th').first().click();
   await page.locator('.table-cell-action-button').click();
   for (const id of [

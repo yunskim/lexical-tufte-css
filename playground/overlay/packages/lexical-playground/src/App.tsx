@@ -136,7 +136,6 @@ const PlaygroundRichTextExtension = defineExtension({
       shouldPreserveNumbering: false,
     }),
     CheckListExtension,
-    PlaygroundMarkdownShortcutsExtension,
     PageBreakExtension,
     PagesReactExtension,
     PollExtension,
@@ -239,6 +238,7 @@ function buildExtensionFromSettings(settings: DynamicSettings) {
       ...(isCollab || !isRichText ? [HashtagExtension, PlaygroundAutoLinkExtension] : []),
       /* @__PURE__ */ configExtension(HistoryExtension, {disabled: isCollab}),
       isRichText ? PlaygroundRichTextExtension : PlainTextExtension,
+      ...(isRichText && isCollab ? [PlaygroundMarkdownShortcutsExtension] : []),
       ...(isRichText ? [configExtension(ShortcutsExtension, {tufteMode: !isCollab})] : []),
       // The Tufte list commands handle indentation without trapping Tab in the editor.
       ...(isRichText && isCollab ? [configExtension(TabIndentationExtension, {maxIndent: 7})] : []),
@@ -309,9 +309,9 @@ function App(): JSX.Element {
             </div>
           )}
           {(!isRichText || isCollab) && <Settings />}
-          {isDevPlayground ? <DocsPlugin /> : null}
-          {isDevPlayground ? <PasteLogPlugin /> : null}
-          {isDevPlayground ? <TestRecorderPlugin /> : null}
+          {isDevPlayground && (!isRichText || isCollab) ? <DocsPlugin /> : null}
+          {isDevPlayground && (!isRichText || isCollab) ? <PasteLogPlugin /> : null}
+          {isDevPlayground && (!isRichText || isCollab) ? <TestRecorderPlugin /> : null}
 
           {measureTypingPerf ? <TypingPerfPlugin /> : null}
         </ToolbarContext>

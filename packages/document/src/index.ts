@@ -20,3 +20,4 @@ export {HOST_REFERENCE_CLASS,HOST_REFERENCE_ATTRIBUTES,hostReferenceAttributes} 
 export const NOTE_TOGGLE_ACCESSIBLE_NAME={sidenote:'Toggle sidenote',marginnote:'Toggle marginnote'} as const;
 
 export {EMBED_FRAME_POLICY} from './embedFramePolicy.js';
+export {TUFTE_MARKS,TUFTE_FORMATS,isTufteTextFormat} from './tuftePolicy.js';

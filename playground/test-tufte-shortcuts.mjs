@@ -34,13 +34,13 @@ try{
    }
 
    const toolbar=page.getByRole('toolbar',{name:'Editor toolbar'});
-   for(const group of ['Document Elements','Formatting & Layout','Editing']){
+   for(const group of ['Paragraph','Insert','More']){
     const control=toolbar.getByRole('button',{name:group,exact:true});
-    assert.equal(await control.locator('svg[aria-hidden=true]').count(),1,group+' menu icon');
+    assert.ok(await control.locator('.dropdown-button-text').isVisible());
    }
-   await toolbar.getByRole('button',{name:'Formatting & Layout',exact:true}).click();
+   await toolbar.getByRole('button',{name:'More',exact:true}).click();
    const textStyle=page.getByRole('group',{name:'Text Style',exact:true});
-   for(const [label,letter] of [['Bold','B'],['Italic','I'],['Underline','U']]){
+   for(const [label,letter] of [['Bold','B'],['Italic','I']]){
     const action=textStyle.getByRole('button',{name:label,exact:true});
     assert.equal(await action.getAttribute('aria-keyshortcuts'),aria+'+'+letter);
     assert.equal(await action.locator('svg[aria-hidden=true]').count(),1);
@@ -51,7 +51,7 @@ try{
     assert.equal(await badge.textContent(),keyLabel);
    }
    const strike = textStyle.getByRole('button',{name:'Strikethrough',exact:true});
-   assert.equal(await strike.getAttribute('aria-keyshortcuts'),aria+'+Shift+X');
+   assert.equal(await strike.count(),0);
    await page.keyboard.press('Escape');
    await paragraph.click();
    await paragraph.evaluate(node=>{
@@ -65,14 +65,14 @@ try{
    assert.equal(await page.evaluate(()=>getSelection().toString().length),5,platform+' native selection');
    await page.keyboard.press(key+'+b');
    await paragraph.locator('strong').first().waitFor();
-   await toolbar.getByRole('button',{name:'Editing',exact:true}).click();
-   assert.equal(await page.getByRole('button',{name:'Undo',exact:true}).getAttribute('aria-keyshortcuts'),aria+'+Z');
+   await toolbar.getByRole('button',{name:'More',exact:true}).click();
+   assert.equal(await page.locator('.tufte-menu-group').getByRole('button',{name:'Undo',exact:true}).getAttribute('aria-keyshortcuts'),aria+'+Z');
    await page.keyboard.press('Escape');
    await paragraph.click();
    await page.keyboard.press(key+'+z');
    assert.equal(await paragraph.innerHTML(),original);
-   await toolbar.getByRole('button',{name:'Editing',exact:true}).click();
-   const redoAction=page.getByRole('button',{name:'Redo',exact:true});
+   await toolbar.getByRole('button',{name:'More',exact:true}).click();
+   const redoAction=page.locator('.tufte-menu-group').getByRole('button',{name:'Redo',exact:true});
    assert.equal(await redoAction.getAttribute('aria-keyshortcuts'),redoAria);
    const redoBadge=redoAction.locator('kbd');
    assert.equal(await redoBadge.textContent(),platform==='MacIntel'?'⌘⇧Z':'Ctrl+Y / Ctrl+Shift+Z');
@@ -97,10 +97,12 @@ try{
    },platform==='MacIntel');
    assert.equal(handledDuringComposition,false);
    await page.keyboard.press(key+'+Shift+x');
-   await paragraph.locator("[class*='textStrikethrough'], [class*='textUnderlineStrikethrough'], s").first().waitFor();
+   await page.keyboard.press(key+'+u');
+   await selectionSettled();
+   assert.equal(await paragraph.locator("[class*='textStrikethrough'], [class*='textUnderline'], s, u").count(),0);
    if(platform==='MacIntel'){
     await page.setViewportSize({width:375,height:820});
-    await toolbar.getByRole('button',{name:'Formatting & Layout',exact:true}).click();
+    await toolbar.getByRole('button',{name:'More',exact:true}).click();
     const mobileBold=textStyle.getByRole('button',{name:'Bold',exact:true});
     await mobileBold.waitFor();
     const bounds=await mobileBold.boundingBox();

@@ -1,4 +1,5 @@
 import {useEffect,useRef} from 'react';
+import {isTufteTextFormat,NODE_SCHEMA} from '@lexical-tufte/document';
 import type {AssetRef} from '@lexical-tufte/document';
 import {useLexicalComposerContext} from '@lexical/react/LexicalComposerContext';
 import {isImeKeyboardEvent} from './imeKeyboard.js';
@@ -12,7 +13,7 @@ import {
  COMMAND_PRIORITY_HIGH,createCommand,type LexicalNode
 } from 'lexical';
 import {
- NoteNode,InlineImageNode,ImageQuiltNode,$insertNotePhrasing,$reidentifyPastedNotes,
+ canonicalBlockType,NoteNode,InlineImageNode,ImageQuiltNode,$insertNotePhrasing,$reidentifyPastedNotes,
  $reidentifyPastedHeadingAnchors,registerNoteStructureCommands,
  registerNoteCompositionGuard,registerNoteEdgeTypingGuard
 } from '@lexical-tufte/lexical';
@@ -133,8 +134,17 @@ export function TufteNoteInteractionPlugin({onNotice,getDocumentAssets}:TufteNot
       const notes:NoteNode[]=[];
       const catalog=assetsRef.current?.();
       const assets=catalog && new Map(catalog.map(asset=>[asset.id,asset]));
-      let incompatibleAsset=false;
+      let incompatibleAsset=false,unsupportedFormat=false;
       function scan(node:LexicalNode){
+        const type=canonicalBlockType(node.getType());
+        if(!Object.hasOwn(NODE_SCHEMA,type))unsupportedFormat=true;
+        if(type==='list'||type==='heading'){
+          const data=node.exportJSON() as {listType?:string; tag?:string};
+          if(type==='list'?!['bullet','number'].includes(data.listType??''):!['h2','h3'].includes(data.tag??''))
+            unsupportedFormat=true;
+        }
+        if($isTextNode(node)&&(!isTufteTextFormat(node.getFormat())||node.getStyle()))unsupportedFormat=true;
+        if($isElementNode(node)&&node.getFormatType())unsupportedFormat=true;
         if(node instanceof NoteNode)notes.push(node);
         if(assets&&(node instanceof InlineImageNode||node instanceof ImageQuiltNode)){
           const image=node.getImageProperties();
@@ -148,6 +158,10 @@ export function TufteNoteInteractionPlugin({onNotice,getDocumentAssets}:TufteNot
         if($isElementNode(node))node.getChildren().forEach(scan);
       }
       nodes.forEach(scan);
+      if(unsupportedFormat){
+        setStatus('지원하지 않는 서식이 있어 붙여넣지 않았습니다. 일반 텍스트로 붙여넣어 주세요.');
+        return true;
+      }
       if(incompatibleAsset){
         setStatus('붙여넣을 이미지의 문서 자산 참조를 확인할 수 없습니다.');
         return true;

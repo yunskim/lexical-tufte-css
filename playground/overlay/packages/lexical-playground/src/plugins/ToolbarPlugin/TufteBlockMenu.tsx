@@ -42,7 +42,7 @@ import {openTufteDetail} from './TufteDetailDialog';
 import {headingPreviewStyle, TufteMenuGroup} from './TufteMenuGroup';
 import {openTufteInsertDialog} from './TufteInsertDialog';
 
-function $sectionBlock(): LexicalNode | null {
+export function $sectionBlock(): LexicalNode | null {
   const selection = $getSelection();
   if (!$isRangeSelection(selection) || !selection.isCollapsed()) return null;
   const anchor = selection.anchor.getNode();
@@ -61,6 +61,42 @@ function $hasImage(node: LexicalNode): boolean {
     node instanceof InlineImageNode ||
     ($isElementNode(node) && node.getChildren().some($hasImage))
   );
+}
+
+export function $canInsertNote(editor: LexicalEditor) {
+  const selection = $getSelection();
+  return $isRangeSelection(selection) && selection.isCollapsed() &&
+    !editor.isComposing() &&
+    $canInsertTufteNoteAt(selection.anchor.getNode(), 'sidenote', selection.anchor.offset);
+}
+
+export function insertHeading(editor: LexicalEditor, kind: DocumentHeadingKind) {
+  editor.update(() => {
+    if (!editor.isEditable() || editor.isComposing()) return;
+    const root = $getRoot();
+    const existing = root
+      .getChildren()
+      .find(
+        node =>
+          node instanceof DocumentHeadingNode && node.getKind() === kind,
+      );
+    if (existing instanceof DocumentHeadingNode) {
+      existing.selectEnd();
+      return;
+    }
+    const heading = $createDocumentHeadingNode(kind);
+    const first = root.getFirstChild();
+    const before =
+      kind === 'subtitle' &&
+      first instanceof DocumentHeadingNode &&
+      first.getKind() === 'title'
+        ? first.getNextSibling()
+        : first;
+    $addUpdateTag(HISTORY_PUSH_TAG);
+    if (before) before.insertBefore(heading);
+    else root.append(heading);
+    heading.selectStart();
+  });
 }
 
 export default function TufteBlockMenu({
@@ -82,35 +118,6 @@ export default function TufteBlockMenu({
       target.insertAfter(block);
       if ($isElementNode(block)) block.selectStart();
       else block.selectNext();
-    });
-  }
-
-  function insertHeading(kind: DocumentHeadingKind) {
-    editor.update(() => {
-      if (!editor.isEditable() || editor.isComposing()) return;
-      const root = $getRoot();
-      const existing = root
-        .getChildren()
-        .find(
-          node =>
-            node instanceof DocumentHeadingNode && node.getKind() === kind,
-        );
-      if (existing instanceof DocumentHeadingNode) {
-        existing.selectEnd();
-        return;
-      }
-      const heading = $createDocumentHeadingNode(kind);
-      const first = root.getFirstChild();
-      const before =
-        kind === 'subtitle' &&
-        first instanceof DocumentHeadingNode &&
-        first.getKind() === 'title'
-          ? first.getNextSibling()
-          : first;
-      $addUpdateTag(HISTORY_PUSH_TAG);
-      if (before) before.insertBefore(heading);
-      else root.append(heading);
-      heading.selectStart();
     });
   }
 
@@ -247,15 +254,7 @@ export default function TufteBlockMenu({
         ?.getChildren()
         .find(node => node instanceof ImageQuiltNode),
       note,
-      canInsertNote:
-        $isRangeSelection(selection) &&
-        selection.isCollapsed() &&
-        !editor.isComposing() &&
-        $canInsertTufteNoteAt(
-          selection.anchor.getNode(),
-          'sidenote',
-          selection.anchor.offset,
-        ),
+      canInsertNote: $canInsertNote(editor),
       noteConversion,
       canConvertNote: !!note && !editor.isComposing() && $canConvertTufteNote(note, noteConversion),
       noteHasImage: !!note && $hasImage(note),
@@ -272,8 +271,8 @@ export default function TufteBlockMenu({
         label="Structure"
         style={headingPreviewStyle(editor)}
         items={[
-          [actions.title, () => insertHeading('title'), undefined],
-          [actions.subtitle, () => insertHeading('subtitle'), undefined],
+          [actions.title, () => insertHeading(editor, 'title'), undefined],
+          [actions.subtitle, () => insertHeading(editor, 'subtitle'), undefined],
           [actions.section, insertSection],
           [actions.paragraph, () => insertBlock($createParagraphNode), sectionHint],
           [

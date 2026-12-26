@@ -1,6 +1,10 @@
 import {DOCUMENT_LIMITS, type TufteDocument} from '@lexical-tufte/document';
 import {parseTufteHTMLDocument} from '@lexical-tufte/document/html-document';
 import {parseTufteMediaFragment} from '@lexical-tufte/document/html-media-fragment';
+import {
+  BOLD_ITALIC_STAR, BOLD_ITALIC_UNDERSCORE, BOLD_STAR, BOLD_UNDERSCORE,
+  ITALIC_STAR, ITALIC_UNDERSCORE, INLINE_CODE, LINK, registerMarkdownShortcuts,
+} from '@lexical/markdown';
 import {useLexicalComposerContext} from '@lexical/react/LexicalComposerContext';
 import {
   TufteDocumentCommandsPlugin,
@@ -14,14 +18,16 @@ import {
   replaceEditorDocumentState,
 } from '@lexical-tufte/lexical';
 import {renderArticle} from '@lexical-tufte/render';
-import {HISTORY_PUSH_TAG, type EditorState} from 'lexical';
+import {COMMAND_PRIORITY_HIGH, HISTORY_PUSH_TAG, type EditorState} from 'lexical';
 import {useEffect, useRef, useState} from 'react';
 
 import '@lexical-tufte/editor-react/styles.css';
 import useModal from '../hooks/useModal';
+import {REPLACE_CURRENT_COMMAND, REPLACE_ALL_COMMAND} from './FindReplaceExtension';
+import {DocumentCount} from './TufteWritingTools';
 import TufteArticlesPreview from './TufteArticlesPreview';
 import TufteRecoveryPanel from './TufteRecoveryPanel';
-import {listRecoveryDrafts, useTufteDraftRecovery} from './useTufteDraftRecovery';
+import {listRecoveryDrafts, saveLocalVersion, useTufteDraftRecovery} from './useTufteDraftRecovery';
 import {
   checkedPlaygroundDocument,
   playgroundStoredDocument,
@@ -47,6 +53,32 @@ function download(content: string, type: string, filename: string) {
 
 export default function TuftePlaygroundPlugin({metadata}: {metadata: {current: TufteDocument}}) {
   const [editor] = useLexicalComposerContext();
+  // Keep Markdown text shortcuts only. Structural changes use Tufte commands.
+  useEffect(() => registerMarkdownShortcuts(editor, [
+    INLINE_CODE, BOLD_ITALIC_STAR, BOLD_ITALIC_UNDERSCORE,
+    BOLD_STAR, BOLD_UNDERSCORE, ITALIC_STAR, ITALIC_UNDERSCORE, LINK,
+  ]), [editor]);
+  // Replacing the final match disables the active button. Keep Escape and
+  // subsequent typing inside the search panel instead of changing the document.
+  useEffect(() => {
+    let frame = 0;
+    const preserveFocus = () => {
+      const panel = document.activeElement?.closest('.find-replace-panel');
+      if (panel) {
+        cancelAnimationFrame(frame);
+        frame = requestAnimationFrame(() => {
+          if (panel.isConnected && (document.activeElement === editor.getRootElement() ||
+            document.activeElement === document.body)) {
+            panel.querySelector<HTMLInputElement>('input')?.focus({preventScroll: true});
+          }
+        });
+      }
+      return false;
+    };
+    const remove = [REPLACE_CURRENT_COMMAND, REPLACE_ALL_COMMAND].map(command =>
+      editor.registerCommand(command, preserveFocus, COMMAND_PRIORITY_HIGH));
+    return () => {cancelAnimationFrame(frame); remove.forEach(dispose => dispose());};
+  }, [editor]);
   const [notice, setNotice] = useState('');
   const [previewModal, showModal] = useModal();
   const fileInput = useRef<HTMLInputElement>(null);
@@ -169,7 +201,10 @@ export default function TuftePlaygroundPlugin({metadata}: {metadata: {current: T
         );
       }
       installDocument(document, state, schemaVersion);
-      setNotice('JSON document opened.');
+      const preview = renderArticle(document);
+      setNotice(preview.ok ? 'JSON document opened.' :
+        'JSON opened. Publication blocked at ' + preview.diagnostics[0].path + ' · ' +
+        preview.diagnostics[0].message);
     } catch (error) {
       if (request === openRequest.current) report(error);
     }
@@ -330,9 +365,16 @@ export default function TuftePlaygroundPlugin({metadata}: {metadata: {current: T
         <button type="button" onClick={previewArticles}>
           Preview Articles
         </button>
+        <button type="button" onClick={() => {
+          try {
+            saveLocalVersion(recovery.currentDocument(), storedSchemaVersion.current);
+            setNotice('Version saved in this browser. Compare or restore it in Local Draft Recovery.');
+          } catch (error) { report(error); }
+        }}>Save Local Version</button>
         <button type="button" onClick={openRecovery}>
           Local Draft Recovery
         </button>
+        <DocumentCount editor={editor} />
         <span aria-live="polite" className="tufte-recovery-status">{recovery.status}</span>
         <span role="status">{notice}</span>
       </div>

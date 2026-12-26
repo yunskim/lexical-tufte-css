@@ -27,7 +27,7 @@ import {createPortal} from 'react-dom';
 
 import {actionShortcut, tufteActions as actions} from '../tufteActions';
 
-const formats = ['bold', 'italic', 'underline', 'inlineCode', 'highlight'] as const;
+const formats = ['bold', 'italic', 'inlineCode', 'newthought'] as const;
 const noteKinds = ['sidenote', 'marginnote'] as const;
 const textBlocks = new Set([
   'document-heading', 'heading', 'paragraph', 'listitem', 'quote',
@@ -283,7 +283,7 @@ export default function TufteSelectionToolbar({
         const action = actions[id];
         const shortcut = actionShortcut(action);
         const format = id === 'inlineCode' ? 'code' :
-          id === 'link' || id === 'sidenote' || id === 'marginnote' ? null : id;
+          id === 'newthought' || id === 'link' || id === 'sidenote' || id === 'marginnote' ? null : id;
         return (
           <button
             key={id}
