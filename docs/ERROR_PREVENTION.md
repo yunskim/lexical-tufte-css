@@ -195,6 +195,7 @@ AGENTS, E103/E104·M095/M096 및 기존 active-editor/fixture/타입 좁히기/�
 ## M097 — workspace 패키지 추가는 설치와 독립 소비까지 검증
 
 - E105: package manifest, lockfile importer/link, 패킹 대상 및 소비 환경의 workspace 의존성을 함께 확인한다. 새 package에도 LICENSE/notices/prepack을 적용한다. workspace 내부 실행 성공을 tarball 소비 성공으로 대신하지 않는다.
+- E105 개발 서버 점검은 기존 dist가 없는 폴더에서 `pnpm install --frozen-lockfile` 직후 `pnpm dev:editor`를 실행한다. 먼저 전체 빌드를 하면 의존 패키지의 빌드 누락을 놓칠 수 있다. Vite가 표시한 주소에서 HTML과 `/src/main.tsx`의 HTTP 200 응답 및 편집 영역 표시를 확인한다. 다음 workspace 의존성 또는 진입 명령 변경 때 반복한다.
 
 ## M098 — 최신 노드 상태와 동기 트랜잭션 경계
 

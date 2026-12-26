@@ -1,3 +1,9 @@
+## 2026-12-26 · P3.1.e 개발 서버 초기 빌드 재검증
+
+기존 로컬 main의 변경 6개를 `56a782d`와 대조했다. AGENTS.md의 리뷰 절차, pnpm-lock.yaml의 editor-ports 선언 두 곳, package.json의 editor-react 의존성 빌드, InlineImageNode.exportJSON의 단일 조회와 복제는 최신 main에서 확인했다. 두 오류 문서의 초기 실행 증거를 E105/M097과 E106/M098에 연결했다.
+
+빈 폴더에 git archive를 풀어 고정 설치와 dev:editor를 검증했다. 5173 사용 중이라 Vite가 선택한 5174에서 Brave로 편집기를 확인했다. `node --test packages/lexical/test/{document-asset-commands,note}.test.mjs` 26건 통과.
+
 ## P7.2·P8 후속 — 다운로드 테스트용 ZIP
 
 2026-12-26 · [demo.sh](../demo.sh)와 [시작 안내](../README.md)를 추가했다. E240/M221·E242/M223을 검토하고 저장소 파일만 git archive로 묶어 빈 폴더에 풀었다. macOS Node 26에서 기존 node_modules·빌드·Playground 캐시 없이 bash demo.sh로 5191과 5192를 함께 시작했다. pnpm 전역 저장소는 재사용했다. Brave에서 실제 5192 관리자 로그인과 초안 작성, 5191에서 playground/test-document-roundtrip.mjs의 편집·JSON 재열기·발행 HTML 동일성·잘못된 입력 보존을 확인했다. tests/blog-example-browser.mjs는 격리 서버에서 이미지·발행·정적 내보내기·백업 복원을 통과했다. pnpm check 통과 및 SIGINT 뒤 두 포트 해제를 확인했다. 다음 배포 때도 로컬 미추적 파일에 의존하지 않는지 ZIP에서 확인한다. Linux·WSL과 운영 수락은 미검증이다.

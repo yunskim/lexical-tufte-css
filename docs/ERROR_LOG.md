@@ -228,12 +228,14 @@ E127/E128의 명시된 지원·거부 경계에서 수정 검증 완료. 최종 
 - 최초 frozen install이 editor-ports의 TypeScript specifier 누락으로 실패했다. 설치 정합성 보정 후 lockfile diff는 editor-ports importer와 lexical→editor-ports workspace link 추가뿐임을 확인하고 frozen 재실행 통과했다.
 - package consumer는 lexical이 import하는 editor-ports를 임시 소비 환경에 설치하지 않아 ERR_MODULE_NOT_FOUND로 실패했다. pack/check 대상에 editor-ports를 포함하고 LICENSE/notices/OFL 및 prepack 정책을 동일 적용했다.
 - 상태: frozen install 및 실제 5개 tarball JS/선언/SQL/왕복 소비 검사 통과. M097.
+- 2026-12-26 · 새 체크아웃에서의 개발 서버 시작도 확인했다. `56a782d`의 빈 폴더에서 pnpm 11.25.0 고정 설치 후 별도 빌드 없이 `pnpm dev:editor`를 실행했다. document·editor-ports → lexical → editor-react 빌드 후 Brave에서 HTML과 /src/main.tsx가 모두 HTTP 200이고 편집 영역이 표시됐다. M097.
 
 ## E106 — HostAsset 타입 좁히기와 async publication state 사용 오류
 
 - 빌드에서 InlineImageNode.exportJSON의 반복 getLatest 호출 때문에 hostAsset 필수 필드가 optional로 추론됐다. 한 번 얻은 최신 node로 분기·복제하여 타입과 detached JSON을 유지했다.
 - SqlitePublicationAdapter.commitPublication이 Promise인 readState를 Result처럼 읽었다. 잠금 안의 조회를 기존 동기 private head로 통일해 await 없는 CAS 트랜잭션 경계를 유지했다.
 - 상태: 전체 build/typecheck, 관련 host-link/image·publication unit 회귀 및 pnpm check 통과. M098.
+- 2026-12-26 · 이미지 직렬화의 기존 TS2322 증상을 재점검했다. E105의 초기 빌드와 `packages/lexical/test/note.test.mjs`의 hostAsset 복제본 변경 후 원본 보존 검사를 통과했다. M098.
 
 ## E107 — 실행 테스트의 오래된 API·불명확한 fixture 입력
 
