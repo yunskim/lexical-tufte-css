@@ -1,0 +1,1 @@
+import{i as o}from"./rolldown-runtime-Bpd4S2KM.js";import{n as r}from"./jsx-runtime-C1Gb8Huf.js";import{Xi as t}from"./LexicalComposerContext-BVJRHmip.js";var s=o(r(),1),e=t?s.useLayoutEffect:s.useEffect;export{e as t};

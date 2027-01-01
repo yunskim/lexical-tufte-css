@@ -1,0 +1,1 @@
+import{t}from"./jsx-runtime-C1Gb8Huf.js";import{F as r}from"./src-Brp6xOHA.js";import{a as o}from"./ContentEditable-DY4Qk7G5.js";var i=t();function n({initialEditor:t,children:n}){const{Component:s}=r(t,o).output;return(0,i.jsx)(s,{children:n})}export{n as t};
