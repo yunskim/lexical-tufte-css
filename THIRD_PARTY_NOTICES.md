@@ -1,6 +1,6 @@
 # Third-party material
 
-The project's own source follows the existing GPL-3.0 LICENSE. Upstream works retain their licenses.
+The project's own source follows the MIT License. Upstream works retain their licenses.
 
 | Material | License | Source / local notice |
 | --- | --- | --- |
@@ -12,7 +12,7 @@ The project's own source follows the existing GPL-3.0 LICENSE. Upstream works re
 | Source Han Serif Korean / 본명조 (R13 proof and production Korean subsets) | SIL OFL 1.1 | https://github.com/adobe-fonts/source-han-serif/blob/release/LICENSE.txt ; licenses/source-han-serif-OFL.txt |
 | Source Han Sans Korean / 본고딕 (R13 proof and production Korean subsets) | SIL OFL 1.1 | https://github.com/adobe-fonts/source-han-sans/blob/release/LICENSE.txt ; licenses/source-han-sans-OFL.txt |
 
-Repository-only sample WOFF2 proof subsets (not part of npm package tarballs) are under fixtures/fonts/proof with full OFL notices, FONTLOG and pinned source hashes/commits. The renderer ships the renamed, regular-weight Korean webfont subsets in packages/render/fonts, with source hashes, FONTLOG and SIL OFL notices. The Playground uses the pinned ET Book assets for Latin text. Package prepack copies the root GPL and complete third-party notices/licenses into local tarballs. OFL reserved font naming requirements apply to modified fonts. Do not sell fonts by themselves. Source Han fonts retain OFL rather than being relicensed under the project GPL.
+Repository-only sample WOFF2 proof subsets (not part of npm package tarballs) are under fixtures/fonts/proof with full OFL notices, FONTLOG and pinned source hashes/commits. The renderer ships the renamed, regular-weight Korean webfont subsets in packages/render/fonts, with source hashes, FONTLOG and SIL OFL notices. The Playground uses the pinned ET Book assets for Latin text. Package prepack copies the root MIT and complete third-party notices/licenses into local tarballs. OFL reserved font naming requirements apply to modified fonts. Do not sell fonts by themselves. Source Han fonts remain under OFL.
 
 Upstream demonstration images are not redistributed. Use original or separately licensed fixtures and record their provenance before adding them.
 
