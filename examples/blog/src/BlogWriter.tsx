@@ -1,16 +1,19 @@
+import type {ReferenceProvider} from '@lexical-tufte/editor-ports';
 import {useEffect,useRef,type MutableRefObject} from 'react';
 import type {TufteDocument} from '@lexical-tufte/document';
 import articleStyles from './writer-article.css?inline';
 import type {Asset,Credit,Quilt} from './AssetLibrary';
 
 export type Writer={
+  references:(provider:ReferenceProvider)=>void;
   open:(doc:TufteDocument,change:(doc?:TufteDocument,error?:string)=>void)=>void;
   lock:(locked:boolean)=>void;
   link:(url:string,label:string)=>void;
   insert:(asset:Asset,alt:string,credit?:Credit,quilt?:Quilt,caption?:string)=>void;
 };
 
-export function BlogWriter({value,handle,change,locked,selectTitle}:{
+export function BlogWriter({value,handle,change,locked,selectTitle,request}:{
+  request:<T>(url:string,input:unknown,signal?:AbortSignal)=>Promise<T>;
   selectTitle:boolean;value:TufteDocument;handle:MutableRefObject<Writer|null>;
   change:(doc?:TufteDocument,error?:string)=>void;locked:boolean;
 }){
@@ -32,6 +35,11 @@ export function BlogWriter({value,handle,change,locked,selectTitle}:{
         win.document.head.append(style);
         writer.open(current.current.value,(doc,error)=>{
           if(active&&writer===handle.current)current.current.change(doc&&structuredClone(doc),error);
+        });
+        writer.references({
+          search:(query,signal)=>request('/admin/api',{action:'references',id:current.current.value.id,query},signal),
+          resolve:(target,signal)=>request('/admin/api',{action:'references',id:current.current.value.id,target},signal),
+          backlinks:async()=>({items:[],nextCursor:null}),
         });
         handle.current=writer;
         writer.lock(current.current.locked);

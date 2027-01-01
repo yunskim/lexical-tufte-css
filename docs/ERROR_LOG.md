@@ -1596,3 +1596,7 @@ P3 · M254. A white item background and article-scale title previews broke the p
 ## E274 — Stale packaging and browser checks
 
 P6 · M255. The consumer expected six inline actions after the registry changed to four. Alignment is retained by native HTML but deliberately rejected in publication. List and quotation keyboard checks could run before the selected text was reconciled. Check exact action IDs, explicit profile diagnostics and settled caret positions. All eight package checks and targeted browser cases passed locally.
+
+## E275 — Completion moved the caret past the following sentence
+
+P3 / P5 · M256. The host completion browser fixture inserted four references at the start of a Korean heading. Typing after the first link appended text after the existing heading. Lexical selects the end of a following text sibling by default. Selecting offset zero explicitly keeps the suffix after the caret. The host test now checks the original suffix and each typed separator. The library test waits for the initial catalog load before testing Escape because closing is disabled during that request.

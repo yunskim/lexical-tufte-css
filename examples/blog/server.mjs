@@ -231,8 +231,11 @@ export async function startBlog({dataDirectory, adminToken, port=0, host='127.0.
       return repository.insert(makeDraft({locale,title:locale==='en-US'?'Untitled':'제목 없음',slug:'page-'+day+'-'+randomBytes(6).toString('hex')},stamp));
     }
     if (action==='create') return repository.insert(makeDraft(input,stamp));
-    if(action==='post-links'){
-      const published=await publication.listPublic();
+    if(action==='post-links'||action==='references'){
+      const inline=action==='references';
+      const kinds=inline?(input.target?[input.target.kind]:input.query?.kinds??['document','asset']):['document'];
+      if(!Array.isArray(kinds))return failure('INVALID_QUERY','Invalid reference types.');
+      const published=kinds.includes('document')?await publication.listPublic():success([]);
       if(!published.ok)return published;
       const text=String(input.query?.text??'').slice(0,200);
       const results=published.value.flatMap(({slug,publication:{snapshot:{post}}})=>{
@@ -242,7 +245,18 @@ export async function startBlog({dataDirectory, adminToken, port=0, host='127.0.
         const score=referenceScore(text,title,[slug,...post.metadata.tags,post.metadata.summary].join(' '));
         return [{namespace:'blog',kind:'document',id:postId,title,url,description:slug,score}];
       });
-      if(input.target)return success(results.find(item=>item.id===input.target)??null);
+      if(inline&&kinds.includes('asset')){
+        const assets=await listAssets(false);
+        if(!assets.ok)return assets;
+        for(const asset of assets.value){
+          const title=asset.title||asset.alt||asset.src.split('/').pop().slice(0,12);
+          const score=referenceScore(text,title,[asset.collection,asset.alt,asset.mimeType].join(' '));
+          results.push({namespace:'blog',kind:'asset',id:asset.id,title,url:asset.src,description:asset.collection,score});
+        }
+      }
+      if(input.target)return success(results.find(item=>inline?
+        item.id===input.target.id&&item.kind===input.target.kind&&item.namespace===input.target.namespace:
+        item.id===input.target)??null);
       const matches=results.filter(item=>Number.isFinite(item.score)).sort((a,b)=>a.score-b.score);
       const offset=Math.max(0,Number(input.query?.cursor)||0);
       return success({items:matches.slice(offset,offset+20),nextCursor:offset+20<matches.length?String(offset+20):null});

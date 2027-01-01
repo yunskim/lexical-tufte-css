@@ -1307,3 +1307,7 @@ E273. Run tests/toolbar-menus-browser.mjs at narrow and wide widths in both them
 ## M255 — Verify consumer contracts and browser selection
 
 E274. Run pnpm package:check after changing the action registry or notices. Compare the native and publication contracts independently. Place the caret explicitly and let selection changes settle before keyboard actions.
+
+## M256 — Check the entire reference edit
+
+E275. Run tests/host-completion-browser.mjs and pass the built portable package directory to tests/reference-completion-browser.mjs. Verify text before and after the insertion, the four target kinds, stale and denied resolutions, multiword search, composition events and library focus after loading. Test both keyboard and touch selection.

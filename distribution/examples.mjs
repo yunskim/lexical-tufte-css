@@ -33,7 +33,7 @@ export async function initialize(root){
       ['connections','How one page leads to another','Follow a link and look for the way back.',[
         paragraph(text('On Thursday the rain gauge filled three times as fast as it had on Wednesday. You can see the difference in '),link('/posts/figures/','the five-day chart'),text('.')),
         paragraph(text('Follow the link. Under the chart, Linked from lists this page. That list follows published links and updates when you unpublish a source.')),
-        paragraph(text('To add a connection, place the cursor in a paragraph. Open Posts, choose Link to post and type part of a published title or tag. Use the arrow keys and Enter to choose a result.')),
+        paragraph(text('Type two opening square brackets followed by a title or tag, such as “Five mornings”. Use the arrow keys and Tab to insert a link. Try the asset prefix to link to a file.')),
       ]],
       ['figures','Five mornings of rain','A figure puts the evidence next to the claim.',[
         paragraph(text('A weekly total of 25 mm hides the shape of the week. Thursday alone accounted for 9 mm.')),

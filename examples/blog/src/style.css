@@ -44,12 +44,12 @@ body {margin:0;}
 .notice[data-error=true], .blog-admin .danger {color:var(--danger);}
 .workspace {display:block;}
 .library {display:block; max-width:46rem; margin:auto;}
-.workspace aside ul {list-style:none; margin:0 0 1.5rem; padding:0;}
-.workspace aside li button {
+.workspace aside > ul {list-style:none; margin:0 0 1.5rem; padding:0;}
+.workspace aside > ul li button {
   text-align:left; width:100%; font:1.25rem/1.45 var(--reading); overflow-wrap:anywhere;
   border:0; border-bottom:1px solid var(--rule); border-radius:0; background:transparent;
 }
-.workspace aside button[aria-current] {box-shadow:inset 3px 0 var(--accent); background:var(--paper); font-weight:bold;}
+.workspace aside > ul button[aria-current] {box-shadow:inset 3px 0 var(--accent); background:var(--paper); font-weight:bold;}
 .metadata {display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr)); gap:0 1rem;}
 .blog-admin :where(form,section,details) > label, .metadata label {display:block; margin:0 0 1rem; color:var(--muted);}
 .blog-admin :is(label > input, label > select, iframe) {
@@ -124,6 +124,10 @@ html:has(.blog-admin dialog[open]) {overflow:hidden;}
 }
 .post-navigation {margin-top:0; align-items:center; justify-content:space-between;}
 .post-navigation h2 {margin:0;}
+.library .post-navigation > h2 {margin-right:auto;}
+@media(max-width: 30rem) {
+  .library .post-navigation > h2 {flex-basis:100%;}
+}
 .metadata.page-address {display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:end;}
 .page-address button {margin-bottom:1rem;}
 

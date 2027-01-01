@@ -2281,3 +2281,7 @@ P5 · E272 · M253. Portable Node.js server, three starter articles, media publi
 ## Changes after v0.1.0-rc.1
 
 P3 / P5 / P6 · E273, E274 · M254, M255. Authenticated readers can open a post in the editor and return to its public version. The playground opens the upstream example. Grouped menus share toolbar typography and the selection toolbar offers named Tufte styles. Original code now uses MIT. Existing release archives are unchanged. Physical device, screen reader and production acceptance remain tracked in #7 and #8.
+
+## Inline references and library navigation
+
+P3 / P5 · E275 · M256. The editor accepts multiword page, asset, task and thread triggers through a host provider. The blog exposes publications and uploaded media. The playground uses local examples. Asset library sits next to New page on the post list. Local checks passed for all eight packages, the host harness, the library and the portable blog at 375 and 1280 pixels in Brave and WebKit. Physical keyboards with a Korean IME, screen readers, physical touch devices and a live workspace provider remain unverified.

@@ -5,7 +5,7 @@ export function publicationAssetSources(document: TufteDocument): string[] {
  const sources=new Set(document.assets.map(asset=>asset.src));
  function visit(node:JsonNode){
   if(node.type==='tufte-inline-image'||node.type==='tufte-imagequilt')sources.add(node.src);
-  if(node.type==='link'&&/^\/assets\/[a-f0-9]{64}\.(pdf|webm|mp4)$/.test(node.url))sources.add(node.url);
+  if(node.type==='link'&&/^\/assets\/[a-f0-9]{64}\.(png|jpg|gif|webp|pdf|webm|mp4)$/.test(node.url))sources.add(node.url);
   if('children' in node)node.children.forEach(visit);
  }
  visit(document.lexicalState.root);

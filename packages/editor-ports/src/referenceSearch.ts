@@ -22,3 +22,17 @@ export function referenceScore(query:string,title:string,keywords=''):number{
  }
  return Infinity;
 }
+
+const scopes={page:'document',asset:'asset',task:'task',thread:'thread'} as const;
+
+/** Parse only the current text run before the caret. Keep spaces in the replacement range. */
+export function parseReferenceTrigger(before:string){
+ const start=before.lastIndexOf('[[');
+ if(start<0||before[start-1]==='\\'||before.length-start>202)return null;
+ const raw=before.slice(start+2);
+ if(/[\[\]\r\n\t]/.test(raw))return null;
+ const prefix=/^\s*(page|asset|task|thread)\s*:/i.exec(raw);
+ const kind=prefix?scopes[prefix[1].toLowerCase() as keyof typeof scopes]:undefined;
+ const text=raw.slice(prefix?.[0].length??0).normalize('NFC').trim().replace(/\s+/gu,' ');
+ return {start,text,kind};
+}

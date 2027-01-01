@@ -5,7 +5,7 @@ export type DiscoveryOptions={
  context?:Pick<Reference,'namespace'|'kind'|'id'>;
 };
 export type DiscoveryMatch={score?:number;reason?:string;method?:DiscoveryOptions['mode']};
-export type Reference=DiscoveryMatch&{namespace:string;id:string;kind:ReferenceKind;title:string;description?:string};
+export type Reference=DiscoveryMatch&{namespace:string;id:string;kind:ReferenceKind;title:string;description?:string;url?:string};
 export type SearchPage<T>={items:T[];nextCursor:string|null};
 export type ReferenceQuery=DiscoveryOptions&{text:string;kinds?:ReferenceKind[];limit?:number;cursor?:string};
 export interface ReferenceProvider{
@@ -42,4 +42,4 @@ export {
 } from './imageUpload.js';
 
 export {defaultAssetCaption,parseAssetPage} from './assetCatalog.js';
-export {referenceScore} from './referenceSearch.js';
+export {referenceScore,parseReferenceTrigger} from './referenceSearch.js';

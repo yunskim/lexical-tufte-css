@@ -43,3 +43,11 @@ test('Only active incoming links appear, once per referring post, including alia
  assert.doesNotMatch(site.get('/posts/first/'),/Linked from/);
  assert.doesNotMatch(buildPublicSite([b],options).get('/posts/second/'),/Linked from/);
 });
+
+test('only directly linked local media enter the publication manifest',async()=>{
+ const {publicationAssetSources}=await import('../dist/index.js');
+ const stem='/assets/'+'a'.repeat(64);
+ const files=['gif','jpg','mp4','pdf','png','webm','webp'].map(ext=>stem+'.'+ext);
+ const children=[...files,stem+'.exe','https://example.org'+stem+'.png'].map(url=>({type:'link',url,children:[]}));
+ assert.deepEqual(publicationAssetSources({assets:[],lexicalState:{root:{children}}}),files);
+});

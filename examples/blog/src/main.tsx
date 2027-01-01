@@ -372,6 +372,7 @@ function BlogEditor() {
         setLinking(!linking);
         requestAnimationFrame(()=>postDialog.current?.querySelector('input')?.focus());
       }}>{linking?'Browse posts':'Link to post'}</button>}
+      {!entry&&<AssetLibrary api={api} upload={uploadAsset} disabled={busy}/>}
       {entry?<button onClick={()=>postDialog.current?.close()}>Close</button>:
         <button className="primary" disabled={busy} onClick={create}>New page</button>}
     </div>
@@ -388,7 +389,7 @@ function BlogEditor() {
   return <main className={entry?'blog-admin writing':signedIn?'blog-admin':'blog-admin login'}>
     <link rel="stylesheet" href="/theme/editor.css"/>
     <header><h1 className={entry?'sr-only':undefined}>Blog editor</h1>
-      {signedIn&&<div className="actions">
+      {signedIn&&entry&&<div className="actions">
         {entry&&<button disabled={busy} aria-haspopup="dialog" onClick={()=>postDialog.current?.showModal()}>Posts</button>}
         <AssetLibrary api={api} upload={uploadAsset} disabled={busy} insert={draft&&!blocked?insertAsset:undefined}/>
         {entry&&<button className="primary" disabled={busy} onClick={create}>New page</button>}
@@ -416,7 +417,7 @@ function BlogEditor() {
           {useWriter?<>
             {!writerReady&&!writerError&&<p>Loading editor…</p>}
             {writerError&&<p role="alert" className="danger">{writerError}</p>}
-            <BlogWriter key={writerKey} selectTitle={newPage===draft.document.id&&entry.draft.metadata.revision===1} value={draft.document} handle={writer} locked={locked}
+            <BlogWriter request={request} key={writerKey} selectTitle={newPage===draft.document.id&&entry.draft.metadata.revision===1} value={draft.document} handle={writer} locked={locked}
               change={(doc,error)=>{
                 setWriterReady(true);setWriterError(error||'');
                 if(doc)setDraft(current=>current&&current.document.id===doc.id?{...current,document:doc}:current);

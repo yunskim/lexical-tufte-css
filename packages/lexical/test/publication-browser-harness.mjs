@@ -35,6 +35,7 @@ export function mountPublicationHarness(input){
  },{discrete:true});
  const base=input??{schemaVersion:1,id:'publication-check',locale:'ko-KR',title:'신규 노드 검증',assets:[],lexicalState:editor.getEditorState().toJSON()};
  return {
+  editor,
   snapshot(){const result=exportEditorToDocument(editor,base);if(!result.ok)throw Error(JSON.stringify(result.diagnostics));return {document:JSON.parse(JSON.stringify(result.value)),html:editor.read(()=>$generateHtmlFromNodes(editor))};},
   dispose(){unregister();editor.setRootElement(null);host.remove();},
  };

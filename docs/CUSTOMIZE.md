@@ -86,3 +86,35 @@ Choose fresh output directories. The public playground expects the URL prefix `/
 ## Embedding the editor
 
 You can embed the MIT-licensed editor in an open-source or proprietary application. Include the [copyright and license notice](../LICENSE) with copies or substantial portions of the code. Ship the [third-party notices](../THIRD_PARTY_NOTICES.md) and applicable files from [licenses](../licenses/) with your bundle, including Lexical, Tufte CSS and the fonts you distribute. Keep media attribution with the article. For the MIT version, build from this revision or a later MIT release. The original v0.1.0-rc.1 archive carries GPL-3.0-only.
+
+## Inline reference completion
+
+Type `[[` and a search phrase in the body. Spaces stay in the query. Use the arrow keys and press Tab or Enter to insert a result, tap a row on mobile, or press Escape to keep your text. A closing bracket ends the search. The picker only opens in an eligible text run outside links and code.
+
+| Example | Scope |
+| --- | --- |
+| `[[five mornings` | All available types |
+| `[[page:five mornings` | Pages (document references) |
+| `[[asset:rain chart` | Assets |
+| `[[task:verify editor` | Tasks |
+| `[[thread:full page` | Threads |
+
+The standalone playground searches a local example catalog. The blog searches other published posts and uploaded assets. An asset link makes the file accessible when the post is published. Use Asset library for figures, captions and media management.
+
+For an embedded workspace, register the completion controller once per editor and call the returned cleanup function when the editor unmounts. Include HostLinkNode in the editor node registry and load the editor-react stylesheet.
+
+```ts
+import {registerReferenceCompletion} from '@lexical-tufte/lexical';
+import type {ReferenceProvider} from '@lexical-tufte/editor-ports';
+import type {LexicalEditor} from 'lexical';
+import '@lexical-tufte/editor-react/styles.css';
+
+export function connectReferences(editor: LexicalEditor, provider: ReferenceProvider) {
+  return registerReferenceCompletion(editor, {
+    provider,
+    query: {kinds: ['document', 'asset', 'task', 'thread']},
+  });
+}
+```
+
+Implement search and resolve against the authenticated workspace API. Honor AbortSignal, filter both calls by permission, and return null for missing or revoked targets. The default output stores namespace, kind and ID plus the visible title. The host controls navigation. For portable links, set output to `'link'`, register Lexical LinkNode and return a safe public URL in the resolved reference. Keep signed download URLs and session credentials out of stored documents.

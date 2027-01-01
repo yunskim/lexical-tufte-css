@@ -1,3 +1,5 @@
+import {referenceScore,type Reference,type ReferenceProvider} from '@lexical-tufte/editor-ports';
+import {registerReferenceCompletion} from '@lexical-tufte/lexical';
 import {FigureCaptionSlots} from './FigureCaptionSlots';
 import {$createLinkNode} from '@lexical/link';
 import type {AssetRef,TufteDocument} from '@lexical-tufte/document';
@@ -8,7 +10,29 @@ import {playgroundEditorState} from './tufteSampleState';
 
 export const staticDemo=location.pathname.startsWith('/lexical-tufte-css/');
 export const embeddedBlog = location.pathname==='/admin/writer/' && window.parent!==window;
+// Static examples point to real public pages. No queries leave the playground.
+const project='https://github.com/yunskim/lexical-tufte-css';
+const samples:Reference[]=[
+ {kind:'document',title:'Tufte CSS',url:'https://edwardtufte.github.io/tufte-css/'},
+ {kind:'document',title:'Installation guide',url:project+'/blob/main/docs/INSTALL.md'},
+ {kind:'document',title:'Editor customization',url:project+'/blob/main/docs/CUSTOMIZE.md'},
+ {kind:'asset',title:'Editor icon',url:'https://yunskim.github.io/lexical-tufte-css/lexical-tufte-css.svg'},
+ {kind:'task',title:'Verify editor accessibility',url:project+'/issues/7'},
+ {kind:'thread',title:'Full page baseline discussion',url:project+'/pull/11'},
+].map((item,i)=>({...item,kind:item.kind as Reference['kind'],namespace:'example',id:String(i)}));
+const demoProvider:ReferenceProvider={
+ async search({text,kinds}){
+  const items=samples.filter(item=>!kinds||kinds.includes(item.kind))
+    .map(item=>({...item,score:referenceScore(text,item.title)}))
+    .filter(item=>Number.isFinite(item.score)).sort((a,b)=>a.score-b.score);
+  return {items,nextCursor:null};
+ },
+ async resolve(ref){return samples.find(item=>item.id===ref.id&&item.kind===ref.kind&&item.namespace===ref.namespace)??null;},
+ async backlinks(){return {items:[],nextCursor:null};},
+};
+
 type Writer = {
+  references:(provider:ReferenceProvider)=>void;
   open:(value:TufteDocument,changed:(value?:TufteDocument,error?:string)=>void)=>void;
   link:(url:string,label:string)=>void;
   insert:(asset:AssetRef,alt:string,credit?:{title:string;author:string;source:string;license:string;licenseUrl:string},quilt?:{width:number;height:number},description?:string)=>void;
@@ -16,7 +40,8 @@ type Writer = {
 };
 
 export function connectBlog(editor:LexicalEditor,metadata:{current:TufteDocument}){
-  if(!embeddedBlog)return;
+  if(!embeddedBlog)return registerReferenceCompletion(editor,{provider:demoProvider,output:'link'});
+  let removeReferences:(()=>void)|undefined;
   const host=window as Window & {blogWriter?:Writer};
   let notify:Parameters<Writer['open']>[1]|undefined;
   let slots=new FigureCaptionSlots();
@@ -42,6 +67,10 @@ export function connectBlog(editor:LexicalEditor,metadata:{current:TufteDocument
     catch(error){notify(undefined,String(error));}
   });
   host.blogWriter={
+    references(provider){
+      removeReferences?.();
+      removeReferences=registerReferenceCompletion(editor,{provider,output:'link',query:{kinds:['document','asset']}});
+    },
     open(value,changed){
       const doc=structuredClone(value);
       const next=new FigureCaptionSlots();
@@ -126,5 +155,5 @@ export function connectBlog(editor:LexicalEditor,metadata:{current:TufteDocument
     },
   };
   window.dispatchEvent(new Event('blog-ready'));
-  return ()=>{remove();delete host.blogWriter;};
+  return ()=>{removeReferences?.();remove();delete host.blogWriter;};
 }

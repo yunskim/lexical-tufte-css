@@ -104,3 +104,31 @@ dialog.host-asset-dialog::backdrop{background:#0009;}
 dialog.host-asset-dialog .host-asset-fields fieldset{flex-shrink:0;}
 dialog.host-asset-dialog .host-asset-fields select{max-width:100%;}
 @media(pointer:coarse){dialog.host-asset-dialog button{min-height:44px;}}
+
+.tufte-reference-completion {
+ position:fixed;
+ z-index:100;
+ width:min(22rem, calc(100vw - 16px));
+ overflow:auto;
+ overscroll-behavior:contain;
+ background:var(--tufte-paper,#fffff8);
+ color:var(--tufte-ink,#111);
+ font:1rem/1.35 var(--tufte-sans,system-ui);
+ border-radius:8px;
+ box-shadow:0 12px 28px #0003, 0 2px 4px #0002;
+}
+.tufte-reference-completion [role=option] {
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:8px;
+ min-height:44px;
+ box-sizing:border-box;
+ padding:6px 12px;
+ cursor:pointer;
+ overflow-wrap:anywhere;
+}
+.tufte-reference-completion [role=option]:hover,
+.tufte-reference-completion [aria-selected=true] {background:var(--tufte-hover,#eee);}
+.tufte-reference-completion [aria-selected=true] {box-shadow:inset 3px 0 currentColor;font-weight:700;}
+.tufte-reference-completion .reference-status {padding:8px 12px;font-size:.9rem;}
