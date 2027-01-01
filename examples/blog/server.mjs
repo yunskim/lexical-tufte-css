@@ -33,6 +33,9 @@ function send(response,status,type,content,headers={}) {
 }
 
 function sendAsset(request,response,{bytes,mimeType}){
+  if(mimeType==='application/pdf')return send(response,200,mimeType,bytes,{
+    'Content-Security-Policy':"default-src 'none'; frame-ancestors 'self'; base-uri 'none'",
+  });
   if(!mimeType.startsWith('video/'))return send(response,200,mimeType,bytes);
   const headers={'Accept-Ranges':'bytes','Content-Length':bytes.length};
   const range=request.headers.range;
@@ -251,7 +254,7 @@ export async function startBlog({dataDirectory, adminToken, port=0, host='127.0.
         for(const asset of assets.value){
           const title=asset.title||asset.alt||asset.src.split('/').pop().slice(0,12);
           const score=referenceScore(text,title,[asset.collection,asset.alt,asset.mimeType].join(' '));
-          results.push({namespace:'blog',kind:'asset',id:asset.id,title,url:asset.src,description:asset.collection,score});
+          results.push({namespace:'blog',kind:'asset',id:asset.id,title,url:asset.src,description:asset.collection,score,...(input.target?{asset}:{})});
         }
       }
       if(input.target)return success(results.find(item=>inline?
@@ -405,7 +408,10 @@ export async function startBlog({dataDirectory, adminToken, port=0, host='127.0.
       }
       const output=buildPublicSite(posts.value,{...siteOptions(),editorLinks:!!admin}).get(path);
       if(output===undefined) return send(response,404,'text/plain','Not found');
-      send(response,200,(contentTypes[path.split('.').at(-1)]??'text/html')+'; charset=utf-8',output);
+      const headers=slugPath&&output.includes('<iframe src="/assets/')?{
+        'Content-Security-Policy':secured['Content-Security-Policy'].replace('frame-src ',"frame-src 'self' "),
+      }:{};
+      send(response,200,(contentTypes[path.split('.').at(-1)]??'text/html')+'; charset=utf-8',output,headers);
     } catch (error) {
       if (!response.headersSent) json(response,failure('REQUEST_FAILED','Request could not be completed'),error.status??500);
       else response.destroy();

@@ -65,9 +65,9 @@
       <p>Explore the <a href="sample/">three sample posts</a> included with the blog. Follow a link from <a href="sample/posts/connections/">How one page leads to another</a> to the rainfall chart. At the end, <em>Linked from</em> shows which articles lead back to it.</p>
       <h2>Writing and publishing</h2>
       <p>Start with a title and write directly on the page. The blog saves your draft as you go. Add a summary and tags below the article when you’re ready. Preview it before publishing.</p>
-      <h3 id="links">Link a page or an asset</h3>
-      <p>Type <code>[[</code> and a few words. Here the article and its chart share a title. Choose <em>Page</em> to link to the article or <em>Asset</em> to link directly to the image.</p>
-      <p id="link-help">Try it with ↑ and ↓, then press Tab or Enter. You can also click or tap a result. Esc cancels.</p>
+      <h3 id="links">Link a page or insert a chart</h3>
+      <p>Type <code>[[</code> and a few words. Here the article and its chart share a title. Choose <em>Page</em> to link to the article or <em>Asset</em> to insert the chart with its caption.</p>
+      <p id="link-help">Try it with ↑ and ↓, then press Tab or Enter. Click or tap a result to insert it. Shift+Enter inserts just the link. Esc cancels.</p>
       <div class="link-demo">
         <div class="link-controls" hidden>
           <button type="button">Play demo</button>
@@ -77,11 +77,15 @@
           <div>Page · <a href="sample/posts/figures/">Five mornings of rain</a></div>
           <div>Asset · <a href="sample/assets/622684ba83150542d4f5c6182e90a02b3aab6fa5e5421de3b304173949665d0d.png">Five mornings of rain</a></div>
         </div>
+        <figure class="link-figure" hidden>
+          <img src="sample/assets/622684ba83150542d4f5c6182e90a02b3aab6fa5e5421de3b304173949665d0d.png" loading="lazy" alt="Rainfall over five mornings in millimeters: 2, 5, 3, 9 and 6.">
+          <figcaption>Five mornings of rain</figcaption>
+        </figure>
         <div class="link-motion" hidden>
           <div class="link-typing" aria-hidden="true"></div>
           <div class="link-menu" hidden>
             <div role="listbox" aria-label="Link suggestions" id="link-options"></div>
-            <footer aria-hidden="true">↑ <strong>↓</strong> Choose · <strong>Tab</strong> Insert · Esc&nbsp;Cancel</footer>
+            <footer aria-hidden="true">↑ <strong>↓</strong> Choose · <strong>Tab</strong> Insert · Shift+Enter Link only</footer>
           </div>
         </div>
       </div>

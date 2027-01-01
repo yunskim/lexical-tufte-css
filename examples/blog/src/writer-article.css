@@ -36,3 +36,11 @@ html body .editor-shell {max-width:none;}
 html[data-tufte-embed] body { padding:0; background:var(--tufte-paper); }
 html[data-tufte-embed] .editor-shell { margin:0 auto; width:100%; box-shadow:none; }
 html[data-tufte-embed] .tufte-document .ContentEditable__root { min-height:55vh; box-sizing:border-box; }
+
+.tufte-document .blog-media,
+.tufte-document .blog-media :is(iframe,video) {
+  display: block;
+  width: 100%;
+  border: 0;
+}
+.tufte-document .blog-media iframe { height: 30rem; }

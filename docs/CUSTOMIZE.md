@@ -99,7 +99,7 @@ Choose **Insert → Reference** at the caret, or type `[[` and a search phrase i
 | `[[task:verify editor` | Tasks |
 | `[[thread:full page` | Threads |
 
-The standalone playground searches a local example catalog. The blog searches other published posts and uploaded assets. An asset link makes the file accessible when the post is published. Use Assets for figures, captions and media management.
+The standalone playground searches a local example catalog. The blog searches other published posts and uploaded assets. An asset link makes the file accessible when the post is published. Tab, Enter and pointer selection insert a figure, video or PDF for supported blog assets. Shift+Enter keeps a plain link. In the playground, try `[[five mornings` and select Asset to insert the sample chart.
 
 For an embedded workspace, register the completion controller once per editor and call the returned cleanup function when the editor unmounts. Include HostLinkNode in the editor node registry and load the editor-react stylesheet.
 

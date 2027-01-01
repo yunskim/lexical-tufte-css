@@ -10,6 +10,8 @@ import {$createHostLinkNode,HostLinkNode} from './HostLinkNode.js';
 
 export type ReferenceCompletionOptions={
  provider:ReferenceProvider;
+ /** Return true after replacing the query with a block in the current update. */
+ $insertAsset?:(reference:Reference,selection:RangeSelection)=>boolean;
  /** Portable documents use a validated public URL. Workspace documents store stable host IDs. */
  output?:'host-link'|'link';
  query?:Pick<ReferenceQuery,'context'|'mode'|'kinds'>;
@@ -40,7 +42,7 @@ function $trigger(output:'link'|'host-link'){
 }
 
 /** One controller per editor. The caller owns the permission-filtered provider. */
-export function registerReferenceCompletion(editor:LexicalEditor,{provider,output='host-link',query={}}:ReferenceCompletionOptions){
+export function registerReferenceCompletion(editor:LexicalEditor,{provider,output='host-link',query={},$insertAsset}:ReferenceCompletionOptions){
  if(output==='host-link'&&!editor.hasNodes([HostLinkNode]))throw Error('Register HostLinkNode before enabling references.');
  const picker=new ReferenceSelection(provider);
  return editor.registerRootListener(root=>{
@@ -117,7 +119,7 @@ export function registerReferenceCompletion(editor:LexicalEditor,{provider,outpu
    items=[];list.replaceChildren();control().removeAttribute('aria-activedescendant');
    status.textContent=text;menu.hidden=false;position();
   }
-  async function accept(item:Reference){
+  async function accept(item:Reference,linkOnly=false){
    if(resolving||!focused()||!items.includes(item))return;
    const saved=token;
    resolving=true;
@@ -143,9 +145,12 @@ export function registerReferenceCompletion(editor:LexicalEditor,{provider,outpu
       if(!match||match.token!==saved||!focused())return;
       insertion=match.node.select(match.start,match.end);
      }
-     const link=output==='link'?$createLinkNode(url!):$createHostLinkNode({namespace,kind,id});
-     link.append($createTextNode(title));
      $addUpdateTag(HISTORY_PUSH_TAG);
+     if(kind==='asset'&&!linkOnly&&$insertAsset?.(ref,insertion))return;
+     // A standalone local media link with a new-window target stays a link on publication.
+     const separate=kind==='asset'&&linkOnly&&/\.(pdf|mp4|webm)$/.test(url??'');
+     const link=output==='link'?$createLinkNode(url!,separate?{target:'_blank',rel:'noopener noreferrer'}:{}):$createHostLinkNode({namespace,kind,id});
+     link.append($createTextNode(title));
      insertion.insertNodes([link]);
      // A default text selection would put the caret after the entire trailing sentence.
      link.selectNext(0,0);
@@ -171,7 +176,8 @@ export function registerReferenceCompletion(editor:LexicalEditor,{provider,outpu
      row.onclick=()=>void accept(item);
      list.append(row);
     }
-    status.textContent='↑ ↓ Choose · Tab Insert · Esc Cancel';
+    status.textContent='↑ ↓ Choose · Tab / Enter Insert'+
+      ($insertAsset&&items.some(item=>item.kind==='asset')?' · Shift+Enter Link only':'')+' · Esc Cancel';
     menu.hidden=false;position();select(0);
    }catch{if(saved===token)message('Search unavailable. Edit the search or press Esc.');}
   }
@@ -222,12 +228,12 @@ export function registerReferenceCompletion(editor:LexicalEditor,{provider,outpu
   cancel.onclick=dismiss;
   dialog.oncancel=e=>{e.preventDefault();dismiss();};
   function handleKey(event:KeyboardEvent){
-   if(!token||event.isComposing||event.keyCode===229||!focused()||event.altKey||event.metaKey||event.ctrlKey||event.shiftKey)return false;
+   if(!token||event.isComposing||event.keyCode===229||!focused()||event.altKey||event.metaKey||event.ctrlKey||(event.shiftKey&&(event.key!=='Enter'||!$insertAsset||items[index]?.kind!=='asset')))return false;
    if(event.key==='Escape'){dismiss();}
    else if(resolving&&(event.key==='Tab'||event.key==='Enter')){event.preventDefault();return true;}
    else if(!items.length)return false;
    else if(event.key==='ArrowDown'||event.key==='ArrowUp')select(index+(event.key==='ArrowDown'?1:-1));
-   else if(event.key==='Tab'||event.key==='Enter')void accept(items[index]);
+   else if(event.key==='Tab'||event.key==='Enter')void accept(items[index],event.shiftKey);
    else return false;
    event.preventDefault();return true;
   }

@@ -29,7 +29,7 @@ Use a client component. Pass a version 1 TufteDocument, including its id, locale
 
 ## Host integrations
 
-Pass a stable references provider with search(query, signal), resolve(identity, signal) and backlinks. Search returns {items, nextCursor}. Each result needs namespace, kind, id, title and url. Use document, asset, task or thread. The host must enforce permissions on both search and resolve, returning null for unavailable references. Insert → Reference and inline `[[` completion create regular links to the resolved URLs.
+Pass a stable references provider with search(query, signal), resolve(identity, signal) and backlinks. Search returns {items, nextCursor}. Each result needs namespace, kind, id, title and url. Use document, asset, task or thread. The host must enforce permissions on both search and resolve, returning null for unavailable references. Insert → Reference and inline `[[` completion use the resolved URL. To insert an image figure, return an additional `asset` object on resolve with `id`, `src` matching the URL, `mimeType`, `alt` and optional `caption` and `credit`. Shift+Enter inserts a link only. References without asset metadata remain links.
 
 Use a React ref to call `ref.current.insertAsset(asset, alt, {caption})` after opening. Supply a trusted asset with id, src and mimeType from your own picker. Images become figures with editable captions. PDF and video insert as links. Serve files at stable root-relative or HTTPS URLs. No upload service is included.
 

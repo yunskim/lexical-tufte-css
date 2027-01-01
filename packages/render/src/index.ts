@@ -49,9 +49,16 @@ export function renderArticle(input:unknown,options:{idPrefix?:string;scopeHeadi
    case 'paragraph':{
     const output:RenderChild[]=[];
     const media=n.children[0];
-    if(n.children.length===1&&media?.type==='link'&&/^\/assets\/[a-f0-9]{64}\.(mp4|webm)$/.test(media.url)){
+    if(n.children.length===1&&media?.type==='link'&&media.target!=='_blank'&&/^\/assets\/[a-f0-9]{64}\.(mp4|webm)$/.test(media.url)){
      const label=media.children.map(child=>child.type==='text'?child.text:'').join('');
      output.push(element('video',{src:media.url,controls:'',playsinline:'',preload:'metadata','aria-label':label||'Video'}));
+    }
+    if(n.children.length===1&&media?.type==='link'&&media.target!=='_blank'&&/^\/assets\/[a-f0-9]{64}\.pdf$/.test(media.url)){
+     const label=media.children.map(child=>child.type==='text'?child.text:'').join('')||'PDF';
+     return [element('p',attrs(n),[
+      element('iframe',{src:media.url,title:label,width:'100%',height:'480',loading:'lazy'}),
+      ...render(media),' · ',element('a',{href:media.url,download:''},['Download PDF']),
+     ])];
     }
     for(let i=0;i<n.children.length;i++){
      const child=n.children[i]!;

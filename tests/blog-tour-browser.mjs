@@ -66,12 +66,22 @@ try {
     await demo.getByText('Replay demo').waitFor();
     const result=demo.getByRole('link');
     const verify=async kind=>{
+      const chart=demo.locator('figure');
+      if(kind==='Figure'){
+        await chart.locator('img').evaluate(img=>img.decode());
+        assert.ok(await chart.isVisible());
+        assert.equal(await chart.locator('figcaption').innerText(),'Five mornings of rain');
+        assert.equal(await result.count(),0);
+        await fits();
+        return;
+      }
+      assert.ok(await chart.isHidden());
       assert.equal(await result.count(),1);
       const response=await p.request.get(await result.evaluate(el=>el.href));
       assert.ok(response.ok(),response.url());
       assert.ok(response.headers()['content-type'].includes(kind==='Asset'?'image/png':'text/html'));
     };
-    await verify('Asset');
+    await verify('Figure');
     await control.focus();
     await p.keyboard.press('Enter');
     await demo.getByText('Pause demo').waitFor();
@@ -81,7 +91,7 @@ try {
     await p.keyboard.press('ArrowDown');
     assert.equal(await options.nth(1).getAttribute('aria-selected'),'true');
     await p.keyboard.press('Tab');
-    await verify('Asset');
+    await verify('Figure');
     await picker.click();
     await p.keyboard.press('ArrowDown');
     await p.keyboard.press('ArrowUp');
@@ -90,6 +100,10 @@ try {
     await picker.click();
     if(width<500)await options.nth(1).tap();
     else await options.nth(1).click();
+    await verify('Figure');
+    await picker.click();
+    await p.keyboard.press('ArrowDown');
+    await p.keyboard.press('Shift+Enter');
     await verify('Asset');
     await picker.click();
     await p.keyboard.press('Escape');

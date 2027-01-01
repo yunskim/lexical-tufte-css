@@ -5,7 +5,12 @@ export type DiscoveryOptions={
  context?:Pick<Reference,'namespace'|'kind'|'id'>;
 };
 export type DiscoveryMatch={score?:number;reason?:string;method?:DiscoveryOptions['mode']};
-export type Reference=DiscoveryMatch&{namespace:string;id:string;kind:ReferenceKind;title:string;description?:string;url?:string};
+/** Optional metadata returned on resolve for a portable asset. */
+export type ReferenceAsset={
+ id:string;src:string;mimeType:string;sha256?:string;byteLength?:number;alt?:string;caption?:string;
+ credit?:{title:string;author:string;source:string;license:string;licenseUrl:string};
+};
+export type Reference=DiscoveryMatch&{asset?:ReferenceAsset;namespace:string;id:string;kind:ReferenceKind;title:string;description?:string;url?:string};
 export type SearchPage<T>={items:T[];nextCursor:string|null};
 export type ReferenceQuery=DiscoveryOptions&{text:string;kinds?:ReferenceKind[];limit?:number;cursor?:string};
 export interface ReferenceProvider{

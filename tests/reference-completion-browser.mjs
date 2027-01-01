@@ -92,18 +92,18 @@ try{
    assert.equal(await link.innerText(),'Five mornings of rain');
    await type(' and [[asset:five mornings');
    await choice.waitFor();
-   if(width<500)await choice.tap();else await page.keyboard.press('Enter');
+   await page.keyboard.press('Shift+Enter');
    await paragraph.locator('a[href^="/assets/"]').waitFor();
    assert.equal(await link.innerText(),'Five mornings of rain');
    // The sample page and the image share a title. Check the actual destination.
    const options=menu.getByRole('option');
-   for(const action of ['Tab','Enter','pointer']){
+   for(const action of ['Tab','Enter','pointer','asset-enter']){
     await type(' [[five mornings');
     await options.nth(1).waitFor();
     assert.deepEqual(await options.locator('small').allTextContents(),['Page','Asset']);
     const target=action==='Enter'?0:1;
     const kind=await options.nth(target).locator('small').innerText();
-    const destination=paragraph.locator(kind==='Page'?'a[href="/posts/figures/"]':'a[href^="/assets/"]');
+    const destination=kind==='Page'?link:frame.locator('.tufte-document figure img[src^="/assets/"]');
     const count=await destination.count();
     if(action==='pointer'){
      if(width<500)await options.nth(target).tap();
@@ -111,11 +111,20 @@ try{
     }else{
      await page.keyboard.press('ArrowDown');
      if(!target)await page.keyboard.press('ArrowUp');
-     await page.keyboard.press(action);
+     await page.keyboard.press(action==='asset-enter'?'Enter':action);
     }
     await destination.nth(count).waitFor();
     await menu.waitFor({state:'hidden'});
-    assert.ok((await paragraph.textContent()).endsWith('Five mornings of rain'));
+    assert.ok(!(await paragraph.textContent()).includes('[['));
+    if(kind==='Asset'){
+     const caption=frame.locator('.tufte-document figure figcaption').first();
+     assert.equal(await caption.innerText(),'Five mornings of rain');
+     assert.equal(await paragraph.locator('a[href^="/assets/"]').count(),1);
+    }
+    await paragraph.click({position:{x:8,y:10}});
+    await paragraph.evaluate(el=>{
+     if(!el.contains(getSelection().anchorNode))throw Error('Expected the caret in the body');
+    });
    }
    await type(' [[five mornings');
    await menu.getByRole('option').nth(1).waitFor();
@@ -123,7 +132,7 @@ try{
    assert.equal(await menu.getByRole('option').nth(1).getAttribute('aria-selected'),'true');
    await page.keyboard.press('Escape');
    await menu.waitFor({state:'hidden'});
-   assert.ok((await paragraph.textContent()).endsWith('[[five mornings'));
+   assert.ok((await paragraph.textContent()).includes('[[five mornings'));
    await type('noresultszz');
    await frame.getByText(/No matches/).waitFor();
    await page.keyboard.press('Escape');

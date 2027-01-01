@@ -72,12 +72,22 @@ try{
     const src=await dialog.locator(pdf?'a':'video').getAttribute(pdf?'href':'src');
     sources.push(src);
     assert.equal((await fetch(app.origin+src)).status,404);
-    await b('Insert into draft').click();
-    await fields.scope.locator('[contenteditable=true] a[href="'+src+'"]').waitFor();
+    if(process.env.MEDIA_COMPLETION){
+      await p.keyboard.press('Escape');
+      await fields.body.evaluate(el=>{el.closest('[contenteditable=true]').focus();getSelection().collapse(el,0);});
+      await p.keyboard.insertText(' [[asset:'+file.name);
+      await fields.scope.getByRole('option',{name:new RegExp(file.name)}).waitFor();
+      await p.keyboard.press('Enter');
+    }else await b('Insert into draft').click();
+    await fields.scope.locator('[contenteditable=true] a:not([download])[href="'+src+'"]').waitFor();
+    await fields.scope.locator('.blog-media '+(pdf?'iframe':'video')+'[src="'+src+'"]').waitFor();
     await p.locator('.post-state').filter({hasText:'Draft saved'}).waitFor();
   }
   await login();await b('Media test').click();
-  await (await blogFields(p)).scope.getByText('영상.webm').waitFor();
+  const reopened=(await blogFields(p)).scope;
+  await reopened.getByText('영상.webm').waitFor();
+  assert.equal(await reopened.locator('.blog-media video').count(),2);
+  assert.equal(await reopened.locator('.blog-media a[download]').getAttribute('href'),sources[0]);
   await b('Preview').click();
   await p.frameLocator('iframe[title="Publication preview"]').locator('video').first().waitFor();
   await b('Publish saved draft').click();
@@ -85,6 +95,14 @@ try{
   const publicPage=await browser.newPage();
   await publicPage.goto(app.origin+'/posts/'+slug+'/');
   assert.equal(await publicPage.locator('video').count(),2);
+  const pdfFrame=publicPage.locator('iframe[src$=".pdf"]');
+  assert.equal(await pdfFrame.getAttribute('src'),sources[0]);
+  assert.equal(await publicPage.locator('a[download]').getAttribute('href'),sources[0]);
+  if(process.env.EVIDENCE){
+    await pdfFrame.scrollIntoViewIfNeeded();
+    await publicPage.waitForTimeout(1000);
+    await pdfFrame.screenshot({path:join(process.env.EVIDENCE,'pdf.png')});
+  }
   assert.equal(await publicPage.getByText('가이드.pdf').getAttribute('href'),sources[0]);
   for(const src of sources){
     const reply=await fetch(app.origin+src);
