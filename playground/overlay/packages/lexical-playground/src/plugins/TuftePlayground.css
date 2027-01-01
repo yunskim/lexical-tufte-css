@@ -1,5 +1,6 @@
 :root {
   --tufte-paper: #fffff8;
+  --tufte-hover: color-mix(in srgb, var(--tufte-ink) 10%, var(--tufte-paper));
   --tufte-ink: #111;
   --tufte-serif: "ET Book", "Lexical Tufte Han Serif", "Source Han Serif K", "Source Han Serif KR", Palatino, Georgia, serif;
   --tufte-sans: "Lexical Tufte Han Sans", "Source Han Sans K", "Source Han Sans KR", "Gill Sans", Calibri, sans-serif;
@@ -217,8 +218,22 @@
 }
 
 .dropdown:has(> .tufte-menu-group) {
-  max-height: min(68vh, 580px);
+  max-height: min(68vh, 580px, calc(100dvh - var(--dropdown-top, 0px) - 8px));
   overflow-y: auto;
+}
+
+.dropdown:has(> .tufte-menu-group) .item {
+  background: var(--tufte-paper);
+  color: var(--tufte-ink);
+}
+
+.dropdown:has(> .tufte-menu-group) .item:is(:enabled:hover, :focus-visible, .dropdown-item-active) {
+  background: var(--tufte-hover);
+}
+
+.dropdown:has(> .tufte-menu-group) .item:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -3px;
 }
 
 .tufte-menu-group + .tufte-menu-group {
@@ -266,31 +281,35 @@
 [data-tufte-preview="subscript"] { vertical-align: sub; }
 [data-tufte-preview="highlight"] { background: #ffef87; }
 
-.tufte-menu-group .item .text[data-tufte-preview="title"],
-.draggable-block-component-picker .item:has(> [data-tufte-heading-preview="title"]) .text {
-  font-size: var(--tufte-menu-title-size, var(--tufte-title-size));
-  font-weight: 400;
-  line-height: 1;
-}
-.tufte-menu-group .item .text[data-tufte-preview="subtitle"],
-.draggable-block-component-picker .item:has(> [data-tufte-heading-preview="subtitle"]) .text {
-  font-size: var(--tufte-subtitle-size);
-  font-style: italic;
-  line-height: 1.15;
-}
-.tufte-menu-group .item .text[data-tufte-preview="h2"],
-.draggable-block-component-picker .item:has(> [data-tufte-heading-preview="h2"]) .text {
-  font-size: var(--tufte-h2-size);
-  font-style: italic;
-  line-height: 1.15;
-}
-.tufte-menu-group .item .text[data-tufte-preview="h3"],
-.draggable-block-component-picker .item:has(> [data-tufte-heading-preview="h3"]) .text {
-  font-size: var(--tufte-h3-size);
-  font-style: italic;
-  line-height: 1.15;
+.dropdown:has(> .tufte-menu-group) {
+  max-width: calc(100vw - 16px);
+  font: 1rem/1.35 var(--tufte-sans);
 }
 
+.dropdown .tufte-menu-group .item.wide {
+  width: min(260px, calc(100vw - 32px));
+  min-height: 44px;
+  box-sizing: border-box;
+}
+
+.dropdown .tufte-menu-group .item.wide .text {
+  line-height: inherit;
+  overflow-wrap: anywhere;
+}
+
+.dropdown .tufte-menu-group-label {
+  font: italic var(--tufte-note-size)/1.35 var(--tufte-serif);
+}
+
+.tufte-menu-group .item .text[data-tufte-preview="title"],
+.draggable-block-component-picker .item:has(> [data-tufte-heading-preview="title"]) .text {
+  font-weight: 700;
+}
+
+.tufte-menu-group .item .text:is([data-tufte-preview="subtitle"], [data-tufte-preview="h2"], [data-tufte-preview="h3"]),
+.draggable-block-component-picker .item:has(> [data-tufte-heading-preview]:not([data-tufte-heading-preview="title"])) .text {
+  font-style: italic;
+}
 
 .tufte-document [data-tufte-editor="section"] > div.fullwidth,
 .tufte-document [data-tufte-editor="table-layout"][data-layout="fullwidth"] {
@@ -340,12 +359,7 @@
     color: var(--tufte-ink);
   }
 
-  .dropdown:has(> .tufte-menu-group) .item {
-    background: var(--tufte-paper);
-  }
-
   .tufte-toolbar :is(.toolbar-item.active, .toolbar-item:hover:not(:disabled)),
-  .dropdown:has(> .tufte-menu-group) .item:hover,
   .tufte-context-menu button:hover {
     background: var(--tufte-hover);
   }
@@ -421,7 +435,7 @@
 }
 
 .tufte-selection-toolbar {
-  z-index: 15;
+  z-index: 25;
   display: flex;
   flex-wrap: wrap;
   gap: 2px;
@@ -784,3 +798,35 @@ body:has(.tufte-document) :is(.link-editor, .find-replace-panel) :focus-visible 
 .tufte-structure-suggestion:focus-visible {outline:2px solid currentColor;}
 .tufte-structure-suggestion span {margin-inline-start:.5rem;}
 @media (pointer:coarse) {.tufte-structure-suggestion span {display:none;}}
+
+/* A selected link uses the same formatting controls as ordinary text.
+   A caret in the link still exposes the URL and edit controls. */
+body:has(> .tufte-selection-toolbar) .link-editor:has(.link-view) {
+  visibility: hidden;
+}
+
+.tufte-selection-toolbar {
+  width: min(332px, calc(100vw - 16px));
+  justify-content: center;
+}
+.tufte-selection-toolbar:not(:has(.tufte-selection-styles)) {
+  width: max-content;
+}
+.tufte-selection-toolbar > button {
+  width: min(44px, calc((100vw - 40px) / 7));
+  height: 44px;
+  box-sizing: border-box;
+}
+.tufte-selection-styles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  width: 100%;
+  border-top: 1px solid color-mix(in srgb, currentColor 20%, transparent);
+  padding-top: 2px;
+}
+.tufte-selection-styles button {
+  width: 100%;
+  height: auto;
+  min-height: 44px;
+  font: 1rem/1.35 var(--tufte-sans);
+}

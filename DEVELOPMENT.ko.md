@@ -33,7 +33,7 @@ Ctrl+C로 두 서버를 종료합니다. 블로그 글과 이미지는 압축을
 
 저장소: https://github.com/yunskim/lexical-tufte-css
 
-라이선스는 저장소의 GPL-3.0 LICENSE를 따릅니다. `@lexical-tufte/*` 패키지는 현재 workspace와 로컬 tarball에서 사용할 수 있습니다.
+라이선스는 저장소의 MIT LICENSE를 따릅니다. `@lexical-tufte/*` 패키지는 현재 workspace와 로컬 tarball에서 사용할 수 있습니다.
 
 ## 로컬 검증
 

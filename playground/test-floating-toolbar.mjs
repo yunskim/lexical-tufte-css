@@ -36,14 +36,26 @@ try{
    const lead = editor.locator(':scope > section > p').nth(2);
    await select(lead,0,9);
    await toolbar.waitFor();
-   for(const name of ['Bold','Italic','Link','Inline Code','New Thought','Sidenote','Margin Note']){
+   for(const name of ['Bold','Italic','Link','Inline Code','Superscript','Sidenote','Margin Note']){
     const button=toolbar.getByRole('button',{name,exact:true});
     assert.equal(await button.locator('svg[aria-hidden=true]').count(),1,name);
+   }
+   for(const name of ['Sans Serif','New Thought','Old-style Numerals','Danger']){
+    assert.equal(await toolbar.getByRole('button',{name,exact:true}).innerText(),name);
    }
    const bounds=await toolbar.boundingBox();
    assert.ok(bounds.x>=0&&bounds.x+bounds.width<=width,JSON.stringify(bounds));
    await toolbar.getByRole('button',{name:'New Thought',exact:true}).click();
    await lead.locator('.newthought').first().waitFor();
+   const before=await lead.textContent();
+   await select(lead.locator('.newthought').first(),1,5,true);
+   const danger=toolbar.getByRole('button',{name:'Danger',exact:true});
+   await danger.click();
+   assert.equal(await lead.locator('.danger').first().textContent(),before.slice(1,5));
+   await toolbar.locator('button[aria-pressed=true]').filter({hasText:'Danger'}).click();
+   assert.equal(await lead.locator('.danger').count(),0);
+   assert.equal(await lead.textContent(),before);
+   assert.equal(await lead.locator('.newthought').first().textContent(),before.slice(0,1));
 
    await select(paragraph,0,4);
    await toolbar.waitFor();
@@ -86,7 +98,7 @@ try{
    assert.equal(await marginNote.count(),marginnoteCount+1);
 
    const linkParagraph=editor.locator(':scope > section > p').nth(2);
-   await select(linkParagraph,0,5);
+   await select(linkParagraph.locator('[data-lexical-text=true]').filter({hasText: /.{10}/}).first(),0,5);
    await toolbar.getByRole('button',{name:'Link',exact:true}).click();
    const linkInput=page.locator('.link-editor .link-input');
    await linkInput.waitFor();
@@ -94,6 +106,22 @@ try{
    await linkInput.fill('https://example.com/tufte');
    await linkInput.press('Enter');
    await linkParagraph.locator('a[href="https://example.com/tufte"]').waitFor();
+
+   const linked=linkParagraph.locator('a[href="https://example.com/tufte"]').first();
+   await select(linked,0,3);
+   await toolbar.waitFor();
+   assert.equal(await toolbar.getByRole('button',{name:'Link',exact:true}).count(),0);
+   assert.equal(await page.locator('.link-editor .link-view').isVisible(),false);
+   await toolbar.getByRole('button',{name:'Edit Link',exact:true}).click();
+   await linkInput.waitFor();
+   assert.equal(await linkInput.inputValue(),'https://example.com/tufte');
+   await linkInput.press('Escape');
+   await select(linked,0,3);
+   await toolbar.getByRole('button',{name:'Sans Serif',exact:true}).click();
+   await linked.locator('.sans').waitFor();
+   assert.equal(await linked.locator('a').count(),0);
+   await select(linked,1,1);
+   await page.locator('.link-editor .link-view').waitFor();
 
    const code=editor.locator('[data-tufte-editor-code], pre').first();
    await select(code,0,3);

@@ -1,1 +1,1 @@
-{"name":"lexical-tufte-portable","version":"0.1.0-rc.1","private":true,"type":"module","engines":{"node":">=24"},"dependencies":{"tar":"8.2.4"}}
+{"name":"lexical-tufte-portable","version":"0.1.0-rc.2","license":"MIT","private":true,"type":"module","engines":{"node":">=24"},"dependencies":{"tar":"8.2.4"}}

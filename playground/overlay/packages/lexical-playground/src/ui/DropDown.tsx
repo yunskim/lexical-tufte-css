@@ -200,16 +200,24 @@ export default function DropDown({
 
   useEffect(() => {
     const button = buttonRef.current;
-    const dropDown = dropDownRef.current;
-    const zoom = calculateZoomLevel(dropDown, true);
-    if (showDropDown && button !== null && dropDown !== null) {
-      const {top, left} = button.getBoundingClientRect();
-      dropDown.style.top = `${top / zoom + button.offsetHeight + dropDownPadding}px`;
-      dropDown.style.left = `${
-        Math.min(left, window.innerWidth - dropDown.offsetWidth - 20) / zoom
-      }px`;
-    }
-  }, [dropDownRef, buttonRef, showDropDown]);
+    const menu = dropDownRef.current;
+    if (!showDropDown || !button || !menu) return;
+    const position = () => {
+      const zoom = calculateZoomLevel(menu, true);
+      const {bottom, left} = button.getBoundingClientRect();
+      const top = bottom / zoom + dropDownPadding;
+      menu.style.top = `${top}px`;
+      menu.style.left = `${Math.max(0, Math.min(left / zoom, window.innerWidth / zoom - menu.offsetWidth - 20))}px`;
+      menu.style.setProperty('--dropdown-top', `${top}px`);
+    };
+    position();
+    const removeScroll = registerEventListener(button.ownerDocument, 'scroll', position);
+    window.addEventListener('resize', position);
+    return () => {
+      removeScroll();
+      window.removeEventListener('resize', position);
+    };
+  }, [showDropDown]);
 
   useEffect(() => {
     const button = buttonRef.current;
@@ -256,32 +264,6 @@ export default function DropDown({
       };
     }
   }, [dropDownRef, buttonRef, showDropDown, stopCloseOnClickSelf]);
-
-  useEffect(() => {
-    const button = buttonRef.current;
-    if (button === null) {
-      return;
-    }
-
-    const handleButtonPositionUpdate = () => {
-      if (showDropDown) {
-        const dropDown = dropDownRef.current;
-        if (dropDown !== null) {
-          const {top} = button.getBoundingClientRect();
-          const newPosition = top + button.offsetHeight + dropDownPadding;
-          if (newPosition !== dropDown.getBoundingClientRect().top) {
-            dropDown.style.top = `${newPosition}px`;
-          }
-        }
-      }
-    };
-
-    return registerEventListener(
-      button.ownerDocument,
-      'scroll',
-      handleButtonPositionUpdate,
-    );
-  }, [buttonRef, dropDownRef, showDropDown]);
 
   const handleOnClick = (e: React.MouseEvent) => {
     setShowDropDown(!showDropDown);

@@ -62,3 +62,12 @@
   .blog-site { --blog-rule: #59665f; --blog-accent: #b0dec8; --blog-muted: #c4cec6; }
 }
 .blog-site > article.tufte-article > h1 { word-break: keep-all; overflow-wrap: anywhere; text-wrap: balance; }
+.blog-site .post-mode {
+  display:inline-flex; align-items:center; gap:.75rem;
+  border-inline-start:1px solid var(--blog-rule); padding-inline-start:1rem;
+}
+.blog-site .post-mode [aria-current] {font-weight:600; color:var(--blog-accent);}
+.blog-site .post-mode a {min-width:44px; text-align:center;}
+@media (max-width:760px) {
+  .blog-site .post-mode {margin-inline-start:auto; border-inline-start:0; padding-inline-start:0;}
+}

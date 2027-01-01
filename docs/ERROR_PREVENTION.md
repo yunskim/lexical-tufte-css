@@ -1299,3 +1299,11 @@ E258. tests/p74-hosted-blog-browser.mjs에서 두 발행본을 만든 뒤 combob
 ## M253 — Verify the packaged runtime
 
 E272. Run the writer build after library or picker changes. Exercise the native file chooser only when enabled. Compare backup filenames before and after capture. Use node --test distribution/test.mjs for corruption, active writes, secret exclusion and overwrite refusal. Install the packed artifact offline and check the extracted ZIP in an isolated data directory.
+
+## M254 — Check every toolbar menu and selection state
+
+E273. Run tests/toolbar-menus-browser.mjs at narrow and wide widths in both themes and playground/test-floating-toolbar.mjs for partial, backward and linked text. Verify touch, keyboard, Escape, undo and export. Compare search and select dimensions in the asset dialog.
+
+## M255 — Verify consumer contracts and browser selection
+
+E274. Run pnpm package:check after changing the action registry or notices. Compare the native and publication contracts independently. Place the caret explicitly and let selection changes settle before keyboard actions.

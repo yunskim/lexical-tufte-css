@@ -39,7 +39,7 @@ import {
   type DocumentHeadingKind,
 } from '../../nodes/DocumentHeadingNode';
 import {openTufteDetail} from './TufteDetailDialog';
-import {headingPreviewStyle, TufteMenuGroup} from './TufteMenuGroup';
+import {TufteMenuGroup} from './TufteMenuGroup';
 import {openTufteInsertDialog} from './TufteInsertDialog';
 
 export function $sectionBlock(): LexicalNode | null {
@@ -269,7 +269,6 @@ export default function TufteBlockMenu({
     <>
       <TufteMenuGroup
         label="Structure"
-        style={headingPreviewStyle(editor)}
         items={[
           [actions.title, () => insertHeading(editor, 'title'), undefined],
           [actions.subtitle, () => insertHeading(editor, 'subtitle'), undefined],

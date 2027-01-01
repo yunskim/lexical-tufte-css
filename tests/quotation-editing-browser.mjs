@@ -1,3 +1,4 @@
+import {placeCaret,settleCaret} from './editor-caret.mjs';
 import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
 import {spawn} from 'node:child_process';
@@ -8,7 +9,7 @@ const server=spawn(process.execPath,['node_modules/vite/bin/vite.js','--host','1
 let browser;
 try{
  for(let i=0;i<100;i++){try{if((await fetch(url)).ok)break;}catch{}if(i===99)throw Error('Editor not ready');await setTimeout(100);}
- browser=await chromium.launch({headless:true,args:['--no-sandbox']});
+ browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),args:['--no-sandbox']});
  for(const width of [1440,375]){
   const page=await browser.newPage({viewport:{width,height:1000}});page.setDefaultTimeout(8000);
   const errors=[];page.on('pageerror',e=>errors.push(e.message));await page.goto(url,{waitUntil:'domcontentloaded'});
@@ -95,11 +96,11 @@ try{
   await lastSection().locator('.epigraph blockquote').click();await keyboardAction('Epigraph 항목 추가');
   assert.equal(await lastSection().locator('.epigraph > blockquote').count(),2);
   await page.keyboard.insertText(' Second');const appended=await snapshot();
-  await lastSection().locator('.epigraph > blockquote').last().click();await keyboardAction('Epigraph 항목 위로');
+  await placeCaret(lastSection().locator('.epigraph > blockquote').last());await keyboardAction('Epigraph 항목 위로');
   assert.match(await lastSection().locator('.epigraph > blockquote').first().innerText(),/Second/);const moved=await snapshot();
   await page.getByRole('button',{name:'실행 취소',exact:true}).click();assert.deepEqual(await snapshot(),appended);
   await page.getByRole('button',{name:'다시 실행',exact:true}).click();assert.deepEqual(await snapshot(),moved);
-  await lastSection().locator('.epigraph > blockquote').first().click();await keyboardAction('Epigraph 항목 아래로');assert.deepEqual(await snapshot(),appended);
+  await placeCaret(lastSection().locator('.epigraph > blockquote').first());await keyboardAction('Epigraph 항목 아래로');assert.deepEqual(await snapshot(),appended);
   // Reopen actual DOM-produced canonical JSON, then compare semantic order in both HTML exporters.
   const input={schemaVersion:1,id:'quotation-roundtrip',locale:'ko-KR',title:'Quotation',assets:[],lexicalState:appended};
   const harnessPath='/@fs'+new URL('../packages/lexical/test/publication-browser-harness.mjs',import.meta.url).pathname;
@@ -118,7 +119,7 @@ try{
   assert.equal((await semantic(pure.html)).length,2);
   assert.match((await semantic(pure.html))[1].text,/Second/);
   // Keyboard activation must return focus to the editor with the moved quote selected.
-  await lastSection().locator('.epigraph > blockquote').last().click();
+  await placeCaret(lastSection().locator('.epigraph > blockquote').last());
   await keyboardAction('Epigraph 항목 위로','Space');
   assert.match(await lastSection().locator('.epigraph > blockquote').first().innerText(),/Second/);
   const focusMoved=await snapshot();
@@ -126,7 +127,7 @@ try{
   assert.deepEqual(await snapshot(),appended);
   await page.getByRole('button',{name:'다시 실행',exact:true}).click();
   assert.deepEqual(await snapshot(),focusMoved);
-  await lastSection().locator('.epigraph > blockquote').first().click();
+  await placeCaret(lastSection().locator('.epigraph > blockquote').first());
   await keyboardAction('Epigraph 항목 아래로','Enter');
   // Type before opening the JSON inspector: snapshot() moves DOM focus to its button.
   await page.keyboard.insertText(' Focus retained');
@@ -135,22 +136,23 @@ try{
   assert.match(JSON.stringify(focusEdited),/Focus retained/);
   assert.equal(focusEdited.root.children[0].type,appended.root.children[0].type);
   // Boundary actions must not mutate the canonical document.
-  await lastSection().locator('.epigraph > blockquote').first().click();
+  await placeCaret(lastSection().locator('.epigraph > blockquote').first());
   const boundaryBefore=await snapshot();
   await keyboardAction('Epigraph 항목 위로','Enter',false);
   await assertDocumentUnchanged(boundaryBefore,'first epigraph item moving up');
-  await lastSection().locator('.epigraph > blockquote').last().click();
+  await placeCaret(lastSection().locator('.epigraph > blockquote').last());
+  await settleCaret(page);
   await keyboardAction('Epigraph 항목 아래로','Enter',false);
   await assertDocumentUnchanged(boundaryBefore,'last epigraph item moving down');
   // Delete one of two items, undo it, and verify that both order and content return.
-  await lastSection().locator('.epigraph > blockquote').last().click();
+  await placeCaret(lastSection().locator('.epigraph > blockquote').last());
   await keyboardAction('인용문 삭제');
   assert.equal(await lastSection().locator('.epigraph > blockquote').count(),1);
   const oneItem=await snapshot();
   await assertUndoRedo(boundaryBefore,oneItem,'epigraph item deletion');
   await page.getByRole('button',{name:'실행 취소',exact:true}).click();
   assert.deepEqual(await snapshot(),boundaryBefore);
-  await lastSection().locator('.epigraph > blockquote').last().click();await keyboardAction('인용문 삭제');
+  await placeCaret(lastSection().locator('.epigraph > blockquote').last());await keyboardAction('인용문 삭제');
   await lastSection().locator('.epigraph blockquote').click();await keyboardAction('인용문 삭제');assert.equal(await lastSection().locator('.epigraph').count(),0);
   await lastSection().locator('p').click();await keyboardAction('섹션 출처 삽입');
   await lastSection().locator(':scope > footer').click();await page.keyboard.press('End');await page.keyboard.insertText(' Footer edit');assert.match(await lastSection().locator(':scope > footer').innerText(),/Footer edit/);await keyboardAction('섹션 문헌 추가');

@@ -361,7 +361,7 @@ export async function startBlog({dataDirectory, adminToken, port=0, host='127.0.
         return sendStatic(request,response,writerDist,name,type);
       }
       if (path==='/admin/') {
-        return send(response,200,'text/html; charset=utf-8',(await readFile(new URL('index.html',dist),'utf8')).replace('<html ',useWriter?'<html data-writer ' : '<html '),
+        return send(response,200,'text/html; charset=utf-8',(await readFile(new URL('index.html',dist),'utf8')).replace('<html ','<html '+(useWriter?'data-writer ':'')+(admin?'data-session ':'')),
           {'Content-Security-Policy':adminCSP.replace("img-src 'self' blob:", "img-src 'self' blob: https://thumb.wikimedia.org https://upload.wikimedia.org")});
       }
       const managed=/^\/admin\/assets\/([A-Za-z0-9_-]+\.(?:js|css))$/.exec(path);
@@ -389,7 +389,7 @@ export async function startBlog({dataDirectory, adminToken, port=0, host='127.0.
         if(resolved.ok && path!=='/posts/'+encodeURIComponent(resolved.value.slug)+'/')
           return send(response,308,'text/plain','Post moved',{'Location':'/posts/'+encodeURIComponent(resolved.value.slug)+'/'});
       }
-      const output=buildPublicSite(posts.value,siteOptions()).get(path);
+      const output=buildPublicSite(posts.value,{...siteOptions(),editorLinks:!!admin}).get(path);
       if(output===undefined) return send(response,404,'text/plain','Not found');
       send(response,200,(contentTypes[path.split('.').at(-1)]??'text/html')+'; charset=utf-8',output);
     } catch (error) {

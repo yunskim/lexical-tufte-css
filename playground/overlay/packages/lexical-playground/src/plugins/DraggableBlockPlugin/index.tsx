@@ -58,7 +58,6 @@ import {Fragment} from 'react';
 
 import {tufteActions as actions, type TufteAction} from '../tufteActions';
 import {openTufteInsertDialog} from '../ToolbarPlugin/TufteInsertDialog';
-import {headingPreviewStyle} from '../ToolbarPlugin/TufteMenuGroup';
 import useModal from '../../hooks/useModal';
 import {$createDocumentHeadingNode} from '../../nodes/DocumentHeadingNode';
 import {
@@ -653,7 +652,6 @@ export default function DraggableBlockPlugin({
               className="typeahead-popover component-picker-menu draggable-block-component-picker"
               ref={pickerRef}
               style={{
-                ...(tufteMode ? headingPreviewStyle(editor) : undefined),
                 left: pickerPosition.left,
                 position: 'absolute',
                 top: pickerPosition.top,

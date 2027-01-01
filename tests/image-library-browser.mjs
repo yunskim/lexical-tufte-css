@@ -58,6 +58,11 @@ try{
     await p.setViewportSize({width,height:760});
     await p.emulateMedia({colorScheme:width===320?'dark':'light'});
     assert.ok(await dialog.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+    const searchBox=await field('Search assets').boundingBox();
+    const collectionBox=await p.getByRole('combobox',{name:'Collection',exact:true}).boundingBox();
+    assert.ok(searchBox.height>=44);
+    assert.equal(searchBox.height,collectionBox.height);
+    if(width>=768)assert.equal(searchBox.y,collectionBox.y);
     await button('겨울 바다').waitFor();
   }
   await p.keyboard.press('Escape');assert.equal(await field('Search assets').inputValue(),'');await p.keyboard.press('Escape');await dialog.waitFor({state:'hidden'});

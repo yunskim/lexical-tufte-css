@@ -82,3 +82,7 @@ node dist/portable/start.mjs
 ```
 
 Choose fresh output directories. The public playground expects the URL prefix `/lexical-tufte-css/`. It runs in the browser and has no publishing server. Use Save JSON to keep a copy. The portable edition includes the server and the same editor. See [Installation](INSTALL.md) for runtime settings.
+
+## Embedding the editor
+
+You can embed the MIT-licensed editor in an open-source or proprietary application. Include the [copyright and license notice](../LICENSE) with copies or substantial portions of the code. Ship the [third-party notices](../THIRD_PARTY_NOTICES.md) and applicable files from [licenses](../licenses/) with your bundle, including Lexical, Tufte CSS and the fonts you distribute. Keep media attribution with the article. For the MIT version, build from this revision or a later MIT release. The original v0.1.0-rc.1 archive carries GPL-3.0-only.

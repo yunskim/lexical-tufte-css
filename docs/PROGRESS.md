@@ -2277,3 +2277,7 @@ P1.2 브라우저 범위: rich copy/paste의 ID·링크·이미지, note 전체 
 ## 0.1.0-rc.1
 
 P5 · E272 · M253. Portable Node.js server, three starter articles, media publication, published-post search and incoming links. Verified a clean install, isolated restore and the public playground with desktop and phone viewport sizes in Chromium. Physical phones, Windows and cross-browser playback remain unverified. Vector search and recommendations are optional provider contracts.
+
+## Changes after v0.1.0-rc.1
+
+P3 / P5 / P6 · E273, E274 · M254, M255. Authenticated readers can open a post in the editor and return to its public version. The playground opens the upstream example. Grouped menus share toolbar typography and the selection toolbar offers named Tufte styles. Original code now uses MIT. Existing release archives are unchanged. Physical device, screen reader and production acceptance remain tracked in #7 and #8.

@@ -10,7 +10,7 @@ try{
  for(const name of ['document','editor-ports','editor-react','lexical','render','blog','theme','adapter-fs']){
   const version=JSON.parse(readFileSync(join(root,'packages',name,'package.json'),'utf8')).version;
   const tarball=join(directory,`lexical-tufte-${name}-${version}.tgz`),list=execFileSync('tar',['-tzf',tarball],{encoding:'utf8'});
-  for(const required of ['LICENSE','THIRD_PARTY_NOTICES.md','licenses/source-han-serif-OFL.txt','licenses/source-han-sans-OFL.txt'])assert.ok(list.includes('package/'+required),name+': '+required);
+  for(const required of ['LICENSE','THIRD_PARTY_NOTICES.md','licenses/lexical-MIT.txt','licenses/tufte-css-MIT.txt','licenses/source-han-serif-OFL.txt','licenses/source-han-sans-OFL.txt'])assert.ok(list.includes('package/'+required),name+': '+required);
   if(name==='theme'){
    for(const asset of ['full-page.css','embedded.css','editor.css','editor-et-book.css','et-book.css','publication.css','upstream.css',
     'fonts/fonts.css','fonts/serif-hangul.woff2','fonts/sans-hangul.woff2',
@@ -24,7 +24,7 @@ try{
   const target=join(scope,name);mkdirSync(target);execFileSync('tar',['-xzf',tarball,'--strip-components=1','-C',target]);
   assert.equal(readFileSync(join(target,'LICENSE'),'utf8'),readFileSync(join(root,'LICENSE'),'utf8'));
   const packedManifest = JSON.parse(readFileSync(join(target,'package.json'),'utf8'));
-  assert.equal(packedManifest.license,'GPL-3.0-only');
+  assert.equal(packedManifest.license,'MIT');
   assert.equal(packedManifest.version,version);
   for (const [dependency, range] of Object.entries(packedManifest.dependencies ?? {})) {
     assert.ok(!range.startsWith('workspace:'), name + ' packed dependency ' + dependency);
@@ -65,7 +65,7 @@ try{
  assert.deepEqual(renderArticle({...legacy,schemaVersion:1}),renderArticle(doc));
  assert.equal(loadMigratedDocumentIntoEditor(editor,{...storedV2,editorFormat:{...editorFormat,formatVersion:999}}).ok,false);
  assert.deepEqual(JSON.parse(JSON.stringify(exportEditorToDocumentV2(editor,storedV2).value)),storedV2,'A rejected version leaves the live editor document intact');
- assert.equal([ToolbarIcon,SelectionToolbar,BlockContextMenu,NoteImagePanel,TufteNoteImageEditorPlugin,TufteDocumentAssetCommandsPlugin,TufteDocumentCommandsPlugin,TufteComposer,TufteEditingSurface,TufteEditor,useTufteAssetContext,HostAssetPicker,HostAssetRefresh,ToolbarButton,TufteNoteInteractionPlugin,TufteNoteStructurePlugin].every(value=>typeof value==='function'),true);assert.equal(typeof OPEN_TUFTE_NOTE_IMAGE_EDITOR_COMMAND,'object');assert.equal(typeof REFRESH_TUFTE_HOST_ASSETS_COMMAND,'object');assert.equal(typeof CONNECT_TUFTE_DOCUMENT_ASSET_COMMAND,'object');assert.equal(typeof registerDocumentAssetCommands,'function');assert.equal(INLINE_ACTIONS.length,6);assert.equal(typeof ENTER_TUFTE_NOTE_COMMAND,'object');assert.equal(typeof LEAVE_TUFTE_NOTE_COMMAND,'object');assert.equal(typeof registerNoteStructureCommands,'function');for(const command of [INSERT_TUFTE_NOTE_COMMAND,SPLIT_TUFTE_NOTE_COMMAND,MERGE_TUFTE_NOTE_COMMAND,MOVE_TUFTE_NOTE_COMMAND])assert.equal(typeof command,'object');assert.equal(Number.isFinite(nextImageRefreshAt(undefined)),false);assert.equal(typeof isUsableResolvedImage,'function');assert.equal(typeof connectHostImage,'function');assert.equal(typeof searchHostImages,'function');assert.equal(typeof listHostImageRevisions,'function');assert.equal(HOST_IMAGE_MEDIA_TYPES.length,4);assert.equal(imageRefreshRetryDelay(1),5000);
+ assert.equal([ToolbarIcon,SelectionToolbar,BlockContextMenu,NoteImagePanel,TufteNoteImageEditorPlugin,TufteDocumentAssetCommandsPlugin,TufteDocumentCommandsPlugin,TufteComposer,TufteEditingSurface,TufteEditor,useTufteAssetContext,HostAssetPicker,HostAssetRefresh,ToolbarButton,TufteNoteInteractionPlugin,TufteNoteStructurePlugin].every(value=>typeof value==='function'),true);assert.equal(typeof OPEN_TUFTE_NOTE_IMAGE_EDITOR_COMMAND,'object');assert.equal(typeof REFRESH_TUFTE_HOST_ASSETS_COMMAND,'object');assert.equal(typeof CONNECT_TUFTE_DOCUMENT_ASSET_COMMAND,'object');assert.equal(typeof registerDocumentAssetCommands,'function');assert.deepEqual(INLINE_ACTIONS.map(action=>action.id),['bold','italic','code','superscript']);assert.equal(typeof ENTER_TUFTE_NOTE_COMMAND,'object');assert.equal(typeof LEAVE_TUFTE_NOTE_COMMAND,'object');assert.equal(typeof registerNoteStructureCommands,'function');for(const command of [INSERT_TUFTE_NOTE_COMMAND,SPLIT_TUFTE_NOTE_COMMAND,MERGE_TUFTE_NOTE_COMMAND,MOVE_TUFTE_NOTE_COMMAND])assert.equal(typeof command,'object');assert.equal(Number.isFinite(nextImageRefreshAt(undefined)),false);assert.equal(typeof isUsableResolvedImage,'function');assert.equal(typeof connectHostImage,'function');assert.equal(typeof searchHostImages,'function');assert.equal(typeof listHostImageRevisions,'function');assert.equal(HOST_IMAGE_MEDIA_TYPES.length,4);assert.equal(imageRefreshRetryDelay(1),5000);
  const stylesheet=path=>readFileSync(new URL(import.meta.resolve('@lexical-tufte/theme/'+path)),'utf8');
  import {createElement} from 'react';
  import {renderToStaticMarkup} from 'react-dom/server';

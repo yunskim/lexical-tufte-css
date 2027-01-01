@@ -1,3 +1,4 @@
+import {styleAction} from './tufteInlineStyle';
 import type {ToolbarIconName} from '@lexical-tufte/editor-react';
 import {
   APPEND_TUFTE_ATTRIBUTION_COMMAND,
@@ -14,8 +15,6 @@ import {
   SET_TUFTE_BLOCK_COMMAND,
   SET_TUFTE_LIST_KIND_COMMAND,
   SET_TUFTE_NOTE_KIND_COMMAND,
-  UNWRAP_TUFTE_SPAN_COMMAND,
-  WRAP_TUFTE_SPAN_COMMAND,
 } from '@lexical-tufte/lexical';
 import {
   FORMAT_TEXT_COMMAND,
@@ -98,11 +97,11 @@ export const tufteActions = {
   toNumbered: command(SET_TUFTE_LIST_KIND_COMMAND, 'number', {title: 'To Numbered List', icon: 'numbered'}),
   anchor: {title: 'Edit Heading Anchor', icon: 'link'},
   clearFormatting: {title: 'Clear Text Formatting', icon: 'paragraph', shortcut: 'clear'},
-  sans: command(WRAP_TUFTE_SPAN_COMMAND, 'sans', {title: 'Sans Serif', icon: 'paragraph', preview: 'sans'}),
-  newthought: command(WRAP_TUFTE_SPAN_COMMAND, 'newthought', {title: 'New Thought', icon: 'newthought', preview: 'newthought'}),
-  numeral: command(WRAP_TUFTE_SPAN_COMMAND, 'numeral', {title: 'Old-style Numerals', icon: 'numbered', preview: 'numeral'}),
-  danger: command(WRAP_TUFTE_SPAN_COMMAND, 'danger', {title: 'Danger', icon: 'highlight', preview: 'danger'}),
-  removeStyle: command(UNWRAP_TUFTE_SPAN_COMMAND, undefined, {title: 'Remove Tufte Style', icon: 'paragraph'}),
+  sans: styleAction('sans', {title: 'Sans Serif', icon: 'paragraph', preview: 'sans'}),
+  newthought: styleAction('newthought', {title: 'New Thought', icon: 'newthought', preview: 'newthought'}),
+  numeral: styleAction('numeral', {title: 'Old-style Numerals', icon: 'numbered', preview: 'numeral'}),
+  danger: styleAction('danger', {title: 'Danger', icon: 'highlight', preview: 'danger'}),
+  removeStyle: styleAction(null, {title: 'Remove Tufte Style', icon: 'paragraph'}),
   bodyWidth: {title: 'Body Width', icon: 'section'},
   fullWidth: {title: 'Full Width', icon: 'section'},
   scroll: {title: 'Horizontal Scroll', icon: 'table'},

@@ -1,30 +1,14 @@
 import {ToolbarIcon} from '@lexical-tufte/editor-react';
-import type {LexicalEditor} from 'lexical';
-import {type CSSProperties, useId} from 'react';
+import {useId} from 'react';
 
 import {DropDownItem} from '../../ui/DropDown';
 import {actionShortcut, type TufteAction} from '../tufteActions';
 
-export function headingPreviewStyle(
-  editor: LexicalEditor,
-): CSSProperties | undefined {
-  const title = editor
-    .getRootElement()
-    ?.querySelector(':scope > .tufte-document-title');
-  const size =
-    title?.ownerDocument.defaultView?.getComputedStyle(title).fontSize;
-  return size
-    ? ({'--tufte-menu-title-size': size} as CSSProperties)
-    : undefined;
-}
-
 export function TufteMenuGroup({
   label,
   items,
-  style,
 }: {
   label: string;
-  style?: CSSProperties;
   items: readonly (readonly [
     action: TufteAction,
     run: () => void,
@@ -36,8 +20,7 @@ export function TufteMenuGroup({
     <div
       role="group"
       aria-labelledby={id}
-      className="tufte-menu-group"
-      style={style}>
+      className="tufte-menu-group">
       <div id={id} className="tufte-menu-group-label">
         {label}
       </div>

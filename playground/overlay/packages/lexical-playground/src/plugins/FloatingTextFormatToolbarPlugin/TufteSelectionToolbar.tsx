@@ -1,3 +1,4 @@
+import {$styleTarget, inlineStyles} from '../tufteInlineStyle';
 import {autoUpdate, flip, offset, shift, useFloating} from '@floating-ui/react';
 import {ToolbarIcon} from '@lexical-tufte/editor-react';
 import {
@@ -27,7 +28,7 @@ import {createPortal} from 'react-dom';
 
 import {actionShortcut, tufteActions as actions} from '../tufteActions';
 
-const formats = ['bold', 'italic', 'inlineCode', 'newthought'] as const;
+const formats = ['bold', 'italic', 'inlineCode', 'superscript'] as const;
 const noteKinds = ['sidenote', 'marginnote'] as const;
 const textBlocks = new Set([
   'document-heading', 'heading', 'paragraph', 'listitem', 'quote',
@@ -59,19 +60,21 @@ function $selectionOptions(selection: RangeSelection) {
 
   const heading = block.getType() === 'document-heading';
   const end = selection.isBackward() ? selection.anchor : selection.focus;
-  // The existing link editor owns selections in a link. Avoid wrapping a
-  // second link around a normal or host reference when selecting across it.
+  const firstLink = first.getParents().find($isLinkNode);
+  let inLink = false;
   let inHostLink = false;
   for (const node of nodes) {
     for (let current: LexicalNode | null = node; current; current = current.getParent()) {
-      if ($isLinkNode(current)) return null;
+      if ($isLinkNode(current)) inLink = true;
       if (current.getType() === 'host-link') inHostLink = true;
       if (current.is(block)) break;
     }
   }
   return {
     formats: heading ? (['inlineCode'] as const) : formats,
-    link: !heading && !inHostLink,
+    link: !heading && !inHostLink && !inLink,
+    editLink: firstLink && last.getParents().some(node => node.is(firstLink)),
+    style: heading ? null : $styleTarget(selection),
     notes: heading ? [] : noteKinds.filter(kind =>
       $canInsertTufteNoteAt(end.getNode(), kind, end.offset),
     ),
@@ -105,7 +108,14 @@ export default function TufteSelectionToolbar({
     open: selection !== null && editable,
     placement: 'top',
     strategy: 'fixed',
-    middleware: [offset(8), flip({padding: 8}), shift({padding: 8})],
+    middleware: [
+      offset(8),
+      flip(() => {
+        const toolbar = anchorElem.ownerDocument.querySelector('.toolbar.tufte-toolbar');
+        return {padding: {top: Math.max(8, (toolbar?.getBoundingClientRect().bottom ?? 0) + 8), bottom: 8}};
+      }),
+      shift({padding: 8, crossAxis: true}),
+    ],
     whileElementsMounted: autoUpdate,
   });
 
@@ -228,7 +238,7 @@ export default function TufteSelectionToolbar({
   if (!editable || !selection || !options) return null;
   const current = selection;
 
-  function run(action: (typeof formats)[number] | (typeof noteKinds)[number] | 'link') {
+  function run(action: (typeof formats)[number] | (typeof noteKinds)[number] | 'link' | (typeof inlineStyles)[number] | 'removeStyle') {
     editor.update(() => {
       if (!editor.isEditable() || editor.isComposing() || composing.current || dragging.current) return;
       if (!$pointIsValid(current.anchor) || !$pointIsValid(current.focus)) return;
@@ -247,7 +257,8 @@ export default function TufteSelectionToolbar({
         $setSelection(current.clone());
         setIsLinkEditMode(true);
         editor.dispatchCommand(TOGGLE_LINK_COMMAND, 'https://');
-      } else if (available.formats.some(format => format === action)) {
+      } else if (available.formats.some(format => format === action) ||
+          (available.style && (action === 'removeStyle' || inlineStyles.some(id => id === action)))) {
         $setSelection(current.clone());
         actions[action].run(editor);
       }
@@ -283,7 +294,7 @@ export default function TufteSelectionToolbar({
         const action = actions[id];
         const shortcut = actionShortcut(action);
         const format = id === 'inlineCode' ? 'code' :
-          id === 'newthought' || id === 'link' || id === 'sidenote' || id === 'marginnote' ? null : id;
+          id === 'link' || id === 'sidenote' || id === 'marginnote' ? null : id;
         return (
           <button
             key={id}
@@ -297,7 +308,23 @@ export default function TufteSelectionToolbar({
           </button>
         );
       })}
+      {options.editLink && (
+        <button type="button" aria-label="Edit Link" title="Edit Link"
+          onClick={() => setIsLinkEditMode(true)}>
+          <ToolbarIcon name="edit" />
+        </button>
+      )}
+      {options.style && (
+        <div role="group" aria-label="Tufte Styles" className="tufte-selection-styles">
+          {inlineStyles.map(id => (
+            <button key={id} type="button" aria-pressed={options.style?.kind === id}
+              onClick={() => run(options.style?.kind === id ? 'removeStyle' : id)}>
+              {actions[id].title}
+            </button>
+          ))}
+        </div>
+      )}
     </div>,
-    anchorElem,
+    anchorElem.ownerDocument.body,
   );
 }

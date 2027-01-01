@@ -81,8 +81,11 @@ export default defineConfig(
     plugins: [
       {name:'public-playground-example',enforce:'pre',
        load(id){
-         if(process.env.TUFTE_BLOG_WRITER==='1'&&id.endsWith('/plugins/tufte-sample.json'))
-           return readFileSync(tufte('distribution/playground.json'),'utf8');
+         if(process.env.TUFTE_BLOG_WRITER==='1'&&id.endsWith('/plugins/tufte-sample.json')){
+           const source=JSON.parse(readFileSync(tufte('fixtures/tufte/upstream/assets-manifest.json'),'utf8'));
+           const base='https://raw.githubusercontent.com/'+source.sourceRepository+'/'+source.pinnedCommit+'/img/';
+           return readFileSync(id,'utf8').replaceAll('/tufte-sample/img/',base);
+         }
        }},
       ...(process.env.TUFTE_BLOG_WRITER==='1'
         ? [{name:'blog-writer-source',config:()=>({

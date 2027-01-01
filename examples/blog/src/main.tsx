@@ -7,6 +7,8 @@ import {AssetLibrary,type Asset,type Quilt} from './AssetLibrary';
 import {PostLinks} from './PostLinks';
 import {BlogWriter,type Writer} from './BlogWriter';
 import './style.css';
+const requestedPost=new URLSearchParams(location.search).get('edit');
+const resume=!!requestedPost&&document.documentElement.hasAttribute('data-session');
 const useWriter=document.documentElement.hasAttribute('data-writer');
 
 const TufteEditor = lazy(async () => {
@@ -74,7 +76,7 @@ function BlogEditor() {
   function resetWriter(){
     setWriterReady(false);setWriterError('');setWriterKey(key=>key+1);
   }
-  const [signedIn,setSignedIn]=useState(false);
+  const [signedIn,setSignedIn]=useState(resume);
   const [token,setToken]=useState('');
   const [posts,setPosts]=useState<PostRecordV2[]>([]);
   const [entry,setEntry]=useState<Entry>();
@@ -139,14 +141,24 @@ function BlogEditor() {
     setPreview('');
   }
   const reload=async()=>setPosts(await api<PostRecordV2[]>('list'));
+  async function openRequested(){
+    const list=await api<PostRecordV2[]>('list');
+    setPosts(list);
+    if(!requestedPost)return 'Signed in.';
+    history.replaceState(null,'','/admin/');
+    const post=list.find(item=>item.metadata.slug===requestedPost);
+    if(!post)throw Error('This post has moved or is no longer available.');
+    await load(post.document.id);
+    return 'Draft loaded.';
+  }
+  useEffect(()=>{if(resume)void perform(openRequested);},[]);
   function login(event:FormEvent) {
     event.preventDefault();
     void perform(async()=>{
       await request('/admin/login',{token});
-      await reload();
       setToken('');
       setSignedIn(true);
-      return 'Signed in.';
+      return openRequested();
     });
   }
   function create() {
@@ -317,6 +329,20 @@ function BlogEditor() {
     window.addEventListener('beforeunload',protect);
     return()=>window.removeEventListener('beforeunload',protect);
   },[dirty,saving,addressChanged]);
+  const [reading,setReading]=useState(false);
+  useEffect(()=>{
+    if(!reading||!entry||busy)return;
+    if(dirty||failed){setReading(false);return;}
+    location.assign('/posts/'+encodeURIComponent(entry.draft.metadata.slug)+'/');
+  },[reading,entry,busy,dirty,failed]);
+  function readPublished(){
+    if(addressChanged||!canLeave())return;
+    void perform(async()=>{
+      await flush();
+      setReading(true);
+      return 'Opening published post…';
+    });
+  }
   function choosePost(id:string){
     if(entry?.draft.document.id===id){postDialog.current?.close();return;}
     if(!canLeave())return;
@@ -368,7 +394,10 @@ function BlogEditor() {
         {entry&&<button className="primary" disabled={busy} onClick={create}>New page</button>}
       </div>}
       {entry&&<span className="post-state" aria-live="polite">{state}</span>}
-      <a href="/">View public site</a>
+      {entry?.head.snapshotId?<nav className="post-mode" aria-label="Post mode">
+        <button type="button" disabled={busy||blocked||addressChanged||reading||conflict} onClick={readPublished}>Read</button>
+        <span aria-current="page">Edit</span>
+      </nav>:<a href="/">View public site</a>}
     </header>
     <p className={quiet?"sr-only":"notice"} id="notice" role="status" data-error={failed}>{failed?'Error: ':''}{notice}</p>
     {entry&&dirty&&saveError&&<p className="notice" role="alert" data-error="true">{saveError}</p>}

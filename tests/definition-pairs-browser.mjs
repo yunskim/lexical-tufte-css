@@ -12,7 +12,7 @@ try{
   try{if((await fetch(url)).ok)break;}catch{}
   if(i===99)throw Error('Editor server not ready');await setTimeout(100);
  }
- browser=await chromium.launch({headless:true,args:['--no-sandbox']});
+ browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),args:['--no-sandbox']});
  const page=await browser.newPage({viewport:{width:Number(process.env.DEFINITION_VIEWPORT_WIDTH||1440),height:1000}});page.setDefaultTimeout(6000);
  const errors=[];page.on('pageerror',error=>errors.push(error.message));
  await page.goto(url);

@@ -2,11 +2,11 @@
 
 ## 배포·재사용 정책
 
-사용자가 생성한 저장소의 기존 GPL-3.0-only 설정을 유지한다(PLAN의 저장소 기준). 라이선스를 변경하거나 linking 예외·이중 라이선스를 추가하지 않는다. 자체 코드의 SPDX/루트 LICENSE/각 패키지 메타데이터를 일치시킨다.
+Original project code uses MIT from this revision forward. The published v0.1.0-rc.1 artifacts retain their original GPL-3.0-only license.
 
-기여자는 저작권을 유지하고 GPL-3.0-only로 기여한다. 별도 CLA/저작권 양도는 요구하지 않으며, 새로운 외부 기여에 DCO 1.1 sign-off를 권장한다. 과거 커밋을 소급 수정하지 않는다. [CONTRIBUTING](../CONTRIBUTING.md)에 정책을 공개했다.
+기여자는 저작권을 유지하고 MIT로 기여한다. 별도 CLA/저작권 양도는 요구하지 않으며, 새로운 외부 기여에 DCO 1.1 sign-off를 권장한다. 과거 커밋을 소급 수정하지 않는다. [CONTRIBUTING](../CONTRIBUTING.md)에 정책을 공개했다.
 
-사용자 글·사진과 라이브러리 코드는 구분한다. 생성물이 프로그램 코드를 포함하거나 CSS/폰트를 재배포한다면 해당 자료의 고지를 보존한다. 모든 상용 결합이 가능하다거나 모든 출력물이 GPL이라고 단정하지 않는다. 정책 근거는 [GNU GPLv3](https://www.gnu.org/licenses/gpl-3.0.html), [GNU output FAQ](https://www.gnu.org/licenses/gpl-faq.html#GPLOutput), [DCO](https://developercertificate.org/)다.
+Authors retain rights to their content. Preserve applicable notices for redistributed code, CSS and fonts.
 
 `prepack`은 자체 LICENSE와 THIRD_PARTY_NOTICES 및 licenses/를 복사한다. `pnpm package:check`는 document/lexical/render/blog 4개 로컬 tarball을 만들고 고지·JS import·fresh declaration·정본 왕복·renderer/blog API·SQL export를 검사한다. npm 발행은 하지 않았고 private 상태를 유지한다. 패키지 P7 품질 완료를 뜻하지 않는다.
 
@@ -14,7 +14,7 @@
 
 한국어 원본은 본명조 Source Han Serif KR Regular 2.003과 본고딕 Source Han Sans KR Regular 2.005다. Adobe 공식 저장소의 고정 commit과 SHA-256은 [manifest](../fixtures/fonts/proof/manifest.json)에 있다. 원본 약 7.67MB/4.63MB는 재생성 입력이며 저장소에 추가하지 않았다.
 
-두 원본의 OFL-1.1은 'Source'를 Reserved Font Name으로 지정한다. 검증용 수정본은 primary family/PostScript 이름을 **Lexical Tufte Han Serif Proof / Lexical Tufte Han Sans Proof**로 바꾼다. 디자인 출처가 본명조/본고딕인 점과 원본 저작권·OFL을 보존한다. 폰트를 프로젝트 GPL로 재라이선스하지 않는다. [OFL 명명 기준](https://openfontlicense.org/ofl-reserved-font-names), [webfont 기준](https://openfontlicense.org/webfonts-and-reserved-font-names), 각 원본 고지를 따른다.
+두 원본의 OFL-1.1은 'Source'를 Reserved Font Name으로 지정한다. 검증용 수정본은 primary family/PostScript 이름을 **Lexical Tufte Han Serif Proof / Lexical Tufte Han Sans Proof**로 바꾼다. 디자인 출처가 본명조/본고딕인 점과 원본 저작권·OFL을 보존한다. 폰트를 프로젝트 MIT로 재라이선스하지 않는다. [OFL 명명 기준](https://openfontlicense.org/ofl-reserved-font-names), [webfont 기준](https://openfontlicense.org/webfonts-and-reserved-font-names), 각 원본 고지를 따른다.
 
 ## 서브셋 전략 및 실제 결과
 
@@ -36,7 +36,7 @@
 
 ## 완료 범위
 
-- [x] 기존 GPL-3.0-only 유지 및 콘텐츠/외부 재사용 정책 공개
+- [x] Document the MIT license and third-party reuse requirements.
 - [x] 기여자 저작권·DCO/CLA 방침 명시
 - [x] 현재 4개 패키지 SPDX/고지 및 실제 tarball 소비 검사
 - [x] 공식 폰트 고지·수정본 이름·고정 원본 해시 확인

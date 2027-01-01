@@ -1588,3 +1588,11 @@ Brave의 tests/playground-quick-actions-browser.mjs 초안에서 Link 실행 후
 ## E272 — Portable release regression checks
 
 P5 · M253. The library rename left an old type import in BlogWriter. The reference picker inferred Element instead of HTMLButtonElement. Both failed compilation and were fixed before browser checks. The file control test raced the initial catalog load. It now waits for an actionable input. The backup compatibility test chose the first filename when two snapshots shared a timestamp. It now checks the newly created archive. Rechecked with pnpm check, the writer build, media and image browser tests, and five legacy backup tests.
+
+## E273 — Inconsistent menu surfaces and selection actions
+
+P3 · M254. A white item background and article-scale title previews broke the paper menu. A short viewport clipped Insert. Link selections hid text formatting and an existing span could not be restyled in part. Use toolbar sizing, viewport-aware menus and a range toolbar that preserves the link and neighboring text. The asset collection select also needed the same sizing as search.
+
+## E274 — Stale packaging and browser checks
+
+P6 · M255. The consumer expected six inline actions after the registry changed to four. Alignment is retained by native HTML but deliberately rejected in publication. List and quotation keyboard checks could run before the selected text was reconciled. Check exact action IDs, explicit profile diagnostics and settled caret positions. All eight package checks and targeted browser cases passed locally.

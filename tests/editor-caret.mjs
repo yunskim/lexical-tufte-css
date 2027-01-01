@@ -13,3 +13,8 @@ export async function placeCaret(locator,{atEnd=false}={}){
   window.getSelection().collapse(text,end?text.length:0);
  },atEnd);
 }
+
+// Allow the browser's selectionchange and Lexical's pending reconciliation to finish.
+export async function settleCaret(page){
+ await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
+}

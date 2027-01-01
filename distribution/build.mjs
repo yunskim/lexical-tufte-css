@@ -25,7 +25,7 @@ for(const file of ['README.md','docs/INSTALL.md','docs/CUSTOMIZE.md'])copy(file,
 const manifest=JSON.parse(readFileSync('distribution/package.json'));
 manifest.name='@yunskim/lexical-tufte-css';
 delete manifest.private;
-Object.assign(manifest,{license:'GPL-3.0-only',repository:'github:yunskim/lexical-tufte-css',description:'Write and publish Tufte CSS articles with Lexical.',bin:{'lexical-tufte-css':'start.mjs'},bundleDependencies:true});
+Object.assign(manifest,{license:'MIT',repository:'github:yunskim/lexical-tufte-css',description:'Write and publish Tufte CSS articles with Lexical.',bin:{'lexical-tufte-css':'start.mjs'},bundleDependencies:true});
 const parse=realpathSync('packages/document/node_modules/parse5');
 for(const [name,path] of Object.entries({tar:'distribution/node_modules/tar',parse5:parse,entities:resolve(parse,'../entities'),
   ...Object.fromEntries(['adapter-fs','blog','document','editor-ports','render','theme'].map(n=>['@lexical-tufte/'+n,'packages/'+n]))})){

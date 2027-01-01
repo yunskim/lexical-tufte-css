@@ -18,6 +18,7 @@ type Props={
 const titleOf=(image:AssetRecord)=>image.title||image.src.split('/').pop()!.slice(0,12);
 
 export function AssetLibrary({api,upload,insert,disabled}:Props){
+  const trigger=useRef<HTMLButtonElement>(null);
   const panel=useRef<HTMLDialogElement>(null);
   const search=useRef<HTMLInputElement>(null);
   const [busy,setBusy]=useState(false);
@@ -111,8 +112,8 @@ export function AssetLibrary({api,upload,insert,disabled}:Props){
     return count+' of '+files.length+' processed. Identical files share one entry.';
   }
   return <>
-    <button type="button" disabled={disabled} onClick={()=>{
-      panel.current!.showModal();search.current?.focus();refresh();
+    <button ref={trigger} type="button" disabled={disabled} onClick={()=>{
+      trigger.current?.focus();panel.current!.showModal();search.current?.focus();refresh();
     }}>Asset library</button>
     <dialog ref={panel} className="image-library" aria-labelledby="library-heading"
       onCancel={event=>{if(busy||!discard())event.preventDefault();}}

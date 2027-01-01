@@ -1,3 +1,4 @@
+import {inlineStyles} from '../tufteInlineStyle';
 import {ToolbarIcon} from '@lexical-tufte/editor-react';
 import {
   $createTufteParagraphNode,
@@ -37,14 +38,14 @@ import {openCodeLanguage, openTableDimensions} from './LayoutPropertiesDialog';
 import {DocumentHeadingNode} from '../../nodes/DocumentHeadingNode';
 import {openEditVideo, openTufteInsertDialog} from './TufteInsertDialog';
 import TufteBlockMenu, {$canInsertNote, $sectionBlock, insertHeading} from './TufteBlockMenu';
-import {headingPreviewStyle, TufteMenuGroup} from './TufteMenuGroup';
+import {TufteMenuGroup} from './TufteMenuGroup';
 import {clearFormatting} from './utils';
 
 const textFormats = [
   actions.bold, actions.italic, actions.superscript,
 ];
 
-const tufteFormats = [actions.sans, actions.newthought, actions.numeral, actions.danger];
+const tufteFormats = inlineStyles.map(id => actions[id]);
 
 function $findAtSelection<N extends LexicalNode>(
   matches: (node: LexicalNode) => node is N,
@@ -246,7 +247,6 @@ export default function TufteToolbarMenus({
         buttonLabel={blockLabel}>
         <TufteMenuGroup
           label="Document"
-          style={headingPreviewStyle(editor)}
           items={[
             [actions.title, () => insertHeading(editor, 'title')],
             [actions.subtitle, () => insertHeading(editor, 'subtitle')],

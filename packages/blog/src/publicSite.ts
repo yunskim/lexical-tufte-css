@@ -3,7 +3,7 @@ import {escapeHTML} from '@lexical-tufte/render';
 import type {PublishedSnapshot} from './publication.js';
 
 export type SitePost = {slug:string; aliases?:readonly string[]; publication:PublishedSnapshot};
-export type SiteOptions = {baseURL:string; title:string; timeZone?:string; pageSize?:number};
+export type SiteOptions = {baseURL:string; title:string; timeZone?:string; pageSize?:number; editorLinks?:boolean};
 
 const escape = escapeHTML;
 const slugPath = (slug:string)=>'/posts/'+encodeURIComponent(slug)+'/';
@@ -14,11 +14,14 @@ function page(title:string, pathname:string, body:string, options:SiteOptions, d
  const meta = (name:string,content:string)=>'<meta name="'+name+'" content="'+escape(content)+'">';
  const property = (name:string,content:string)=>'<meta property="'+name+'" content="'+escape(content)+'">';
  const home = pathname === '/';
+ const mode=options.editorLinks&&article&&pathname.startsWith('/posts/')
+  ?'<span class="post-mode" role="group" aria-label="Post mode"><span aria-current="page">Read</span>'+
+   '<a href="/admin/?edit='+escape(pathname.split('/')[2]!)+'">Edit</a></span>':'';
  const navigation = '<nav class="blog-nav" aria-label="Blog">' +
    (home ? '' : '<a href="/">'+escape(options.title)+'</a>') +
    '<a href="/archive/"'+(pathname==='/archive/'?' aria-current="page"':'')+'>Archive</a>' +
    '<a href="/tags/"'+(pathname==='/tags/'?' aria-current="page"':'')+'>Tags</a>' +
-   '<a href="/atom.xml">Atom feed</a></nav>';
+   '<a href="/atom.xml">Atom feed</a>'+mode+'</nav>';
  return '<!doctype html><html lang="'+escape(lang)+'"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'+
   '<title>'+escape(title)+'</title><link rel="canonical" href="'+escape(canonical)+'">'+
   '<link rel="alternate" type="application/atom+xml" href="/atom.xml"><link rel="stylesheet" href="/theme/full-page.css">'+

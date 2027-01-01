@@ -88,13 +88,29 @@ try{
   await page.getByRole('button',{name:'Publish saved draft'}).click();
   await status.filter({hasText:'Post published.'}).waitFor();
 
+  const reader=await browser.newPage({storageState:await page.context().storageState()});
+  await reader.goto(endpoint('/posts/'+initialSlug+'/'));
+  await reader.getByRole('link',{name:'Edit',exact:true}).click();
+  const summary=reader.getByLabel('Summary',{exact:true});
+  await summary.waitFor();
+  const read=reader.getByRole('button',{name:'Read',exact:true});
+  await read.click();
+  await reader.waitForURL(endpoint('/posts/'+initialSlug+'/'));
+  await reader.getByRole('link',{name:'Edit',exact:true}).click();
+  await summary.fill('Do not lose this draft');
+  await reader.route('**/admin/api',route=>route.fulfill({json:{ok:false,diagnostics:[{message:'Save unavailable'}]}}));
+  await read.click();
+  await reader.getByText('Error: Save unavailable',{exact:true}).waitFor();
+  assert.equal(await summary.inputValue(),'Do not lose this draft');
+  await reader.close();
+
   const publicPage=await browser.newPage({javaScriptEnabled:false});
   await publicPage.goto(endpoint('/posts/'+initialSlug+'/'));
   await publicPage.getByRole('heading',{name:'A & B'}).waitFor();
   assert.equal(await publicPage.locator('script,[contenteditable]').count(),0);
   const publicBody=await (await fetch(endpoint('/posts/'+initialSlug+'/'))).text();
   assert.match(publicBody,/A &amp; B/);
-  assert.doesNotMatch(publicBody,/admin\/assets|tufte_blog_session/);
+  assert.doesNotMatch(publicBody,/post-mode|admin\/assets|tufte_blog_session/);
   assert.ok(publicBody.includes(endpoint('/posts/'+initialSlug+'/')));
   const publicImage=await fetch(endpoint(assetPath));
   assert.equal(publicImage.headers.get('content-type'),'image/png');
@@ -168,6 +184,7 @@ try{
 
   const publishedPath=join(root,'public-output');
   await exportSite({dataDirectory:root,output:publishedPath,baseURL:'https://blog.example/'});
+  assert.doesNotMatch(await readFile(join(publishedPath,'posts','second-post','index.html'),'utf8'),/post-mode/);
   assert.match(await readFile(join(publishedPath,'posts','second-post','index.html'),'utf8'),/Second edition/);
   assert.match(await readFile(join(publishedPath,'posts',initialSlug,'index.html'),'utf8'),/https:\/\/blog.example\/posts\/second-post\//);
   assert.doesNotMatch(await readFile(join(publishedPath,'index.html'),'utf8'),/keep private|admin\/assets/);

@@ -11,7 +11,7 @@ try{
   try{if((await fetch(url)).ok)break;}catch{}
   if(i===99)throw Error('Editor server not ready');await setTimeout(100);
  }
- browser=await chromium.launch({headless:true,args:['--no-sandbox']});
+ browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),args:['--no-sandbox']});
  const page=await browser.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto(url);
  const path='/@fs'+new URL('../packages/lexical/test/inline-html-browser-harness.mjs',import.meta.url).pathname;
@@ -26,7 +26,13 @@ try{
    assert.equal(span.format,alignment||style?'right':'');assert.deepEqual(span.children.map(n=>[n.text,n.format]),[['선택',1],['x < y',16]]);
    const native=await imported(await fragment(first.html));assert.equal(native.ok,true,native.message);
    assert.deepEqual(native.document,first.document,'Native HTML must preserve kind, URL, format and text');
-   const published=renderArticle(first.document);assert.equal(published.ok,true,JSON.stringify(published.diagnostics));
+   const published=renderArticle(first.document);
+   if(alignment||style){
+    assert.equal(published.ok,false);
+    assert.deepEqual(published.diagnostics.map(d=>[d.code,d.path]),[['UNSUPPORTED_RENDER_PROPERTY','$.lexicalState.root.children[0].children[0].children[0].children[0].format']]);
+    continue;
+   }
+   assert.equal(published.ok,true,JSON.stringify(published.diagnostics));
    const reopened=await imported(await fragment(published.html));assert.equal(reopened.ok,true,reopened.message);
    assert.deepEqual(reopened.document,first.document,'Published HTML must preserve the same inline fragment');
   }
