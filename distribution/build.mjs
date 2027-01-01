@@ -61,3 +61,11 @@ writeFileSync(join(site,'.nojekyll'),'');
 // Generate only the bundled examples, never articles from the operator's store.
 const {buildTour}=await import('./build-tour.mjs');
 await buildTour(out,site,base);
+
+// Add the counter only to GitHub Pages, after building both installable packages.
+copy('distribution/pages-analytics.js',join(site,'pages-analytics.js'));
+for(const file of ['index.html','tour/index.html']){
+  const path=join(site,file);
+  const tag='<script defer src="'+base+'pages-analytics.js"></script>';
+  writeFileSync(path,readFileSync(path,'utf8').replace('</head>',tag+'</head>'));
+}

@@ -126,3 +126,9 @@ When you insert a Commons image, the description stays in an editable figcaption
 ## React without the blog
 
 See the [standalone editor](https://github.com/yunskim/lexical-tufte-css/tree/v0.1.0-rc.4/distribution/editor) for installation, JSON state, reference providers and asset insertion.
+
+## Hosted demo analytics
+
+Only the project's GitHub Pages playground and blog tour report page views to a self-hosted Umami instance. The script sends the page path, a fixed title, the hostname, a site ID and the origin of an external referrer when available. It omits editor content, query strings and fragments. Session recording is disabled. The collector receives the browser's user agent and network address.
+
+The counter respects Global Privacy Control and Do Not Track. [Opt out in this browser](https://yunskim.github.io/lexical-tufte-css/?analytics=off) or [undo that preference](https://yunskim.github.io/lexical-tufte-css/?analytics=on). The preference is stored locally when available. Neither the installable blog nor the React editor includes this counter.
