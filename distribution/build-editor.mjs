@@ -1,0 +1,38 @@
+import {cpSync,mkdirSync,readFileSync,writeFileSync,readdirSync} from 'node:fs';
+import {resolve,join} from 'node:path';
+import {fileURLToPath} from 'node:url';
+
+const out=resolve(process.argv[2]);
+process.chdir(fileURLToPath(new URL('..',import.meta.url)));
+mkdirSync(out);
+const copy=(src,dest=src)=>cpSync(src,join(out,dest),{recursive:true,dereference:true,
+  filter:file=>!file.endsWith('.br')&&!file.endsWith('.DS_Store')});
+copy('distribution/editor','.');
+for(const name of ['LICENSE','THIRD_PARTY_NOTICES.md','licenses'])copy(name);
+const upstream='playground/.cache/sources/lexical-0.52.0/';
+for(const [name,path] of Object.entries({lexical:upstream,react:'examples/blog/node_modules/react/',
+  reactDOM:'examples/blog/node_modules/react-dom/',katex:upstream+'packages/lexical-playground/node_modules/katex/'}))
+  copy(path+'LICENSE','licenses/'+name+'.txt');
+copy('packages/document/dist/types.d.ts','types/document.d.ts');
+for(const f of readdirSync('packages/editor-ports/dist'))if(f.endsWith('.d.ts'))
+  copy('packages/editor-ports/dist/'+f,'types/ports/'+f);
+
+const writer='examples/blog/writer/dist/';
+const base='/tufte-editor/';
+for(const name of ['lexical-tufte-css.svg','tufte-sample/et-book','tufte-sample/fonts','tufte-sample/editor.css','tufte-sample/editor-et-book.css'])
+  copy(writer+name,'static/'+name);
+copy('examples/blog/src/writer-article.css','static/article.css');
+mkdirSync(join(out,'static/assets'));
+for(const file of ['index.html',...readdirSync(writer+'assets').map(name=>'assets/'+name)]){
+  if(!/\.(js|css|html)$/.test(file)){
+    if(/\.(woff2?|ttf|svg|png|gif|jpg)$/.test(file))copy(writer+file,'static/'+file);
+    continue;
+  }
+  let text=readFileSync(writer+file,'utf8')
+    .replaceAll('/admin/writer/',base)
+    .replaceAll('/tufte-sample/',base+'tufte-sample/')
+    .replaceAll(base+'tufte-editor/',base);
+  if(file==='index.html')text=text.replace('<html ','<html data-tufte-embed ')
+    .replace('</head>','<link rel="stylesheet" href="./article.css"></head>');
+  writeFileSync(join(out,'static',file),text);
+}

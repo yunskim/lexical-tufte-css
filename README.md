@@ -15,3 +15,5 @@ node start.mjs
 Open [the blog](http://127.0.0.1:5192/) or [the editor](http://127.0.0.1:5192/admin/). Run `node start.mjs token` in a second terminal to get your local sign-in token.
 
 [Installation guide](docs/INSTALL.md) · [Customization](docs/CUSTOMIZE.md)
+
+[Use the standalone React editor](https://github.com/yunskim/lexical-tufte-css/tree/v0.1.0-rc.3/distribution/editor)

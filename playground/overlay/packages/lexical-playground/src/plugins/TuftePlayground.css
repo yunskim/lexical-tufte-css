@@ -142,7 +142,12 @@
   height: auto;
 }
 .tufte-document figure[data-width="fullwidth"] > img { width: 100%; }
-.tufte-document figcaption {
+.tufte-document figure > figcaption {
+  float: none;
+  clear: none;
+  max-width: none;
+  margin: .5em 0 0;
+  overflow-wrap: anywhere;
   font-size: 0.85em;
   line-height: 1.35;
 }

@@ -3,13 +3,14 @@ import {registerReferenceCompletion} from '@lexical-tufte/lexical';
 import {FigureCaptionSlots} from './FigureCaptionSlots';
 import {$createLinkNode} from '@lexical/link';
 import type {AssetRef,TufteDocument} from '@lexical-tufte/document';
-import {$createFigureNode,$createImageQuiltNode,$createInlineImageNode,replaceEditorDocumentState,SectionNode} from '@lexical-tufte/lexical';
+import {$createMarginnoteNode,$createFigureNode,$createImageQuiltNode,$createInlineImageNode,replaceEditorDocumentState,SectionNode} from '@lexical-tufte/lexical';
 import {$createParagraphNode,$createTextNode,$getNodeByKey,$getRoot,$getSelection,$isRangeSelection,HISTORY_PUSH_TAG,type LexicalEditor} from 'lexical';
 import {sameDocument,snapshotPlaygroundDocument} from './tufteDocumentIO';
 import {playgroundEditorState} from './tufteSampleState';
 
 export const staticDemo=location.pathname.startsWith('/lexical-tufte-css/');
-export const embeddedBlog = location.pathname==='/admin/writer/' && window.parent!==window;
+const standalone=document.documentElement.hasAttribute('data-tufte-embed');
+export const embeddedBlog = (standalone||location.pathname==='/admin/writer/') && window.parent!==window;
 // Static examples point to real public pages. No queries leave the playground.
 const project='https://github.com/yunskim/lexical-tufte-css';
 const samples:Reference[]=[
@@ -65,7 +66,7 @@ export function connectBlog(editor:LexicalEditor,metadata:{current:TufteDocument
   host.blogWriter={
     references(provider){
       removeReferences?.();
-      removeReferences=registerReferenceCompletion(editor,{provider,output:'link',query:{kinds:['document','asset']}});
+      removeReferences=registerReferenceCompletion(editor,{provider,output:'link',query:standalone?{}:{kinds:['document','asset']}});
     },
     open(value,changed){
       const doc=structuredClone(value);
@@ -108,8 +109,9 @@ export function connectBlog(editor:LexicalEditor,metadata:{current:TufteDocument
         const caption=slots.$add(figure);
         if(credit){
           const link=(url:string,text:string)=>$createLinkNode(url).append($createTextNode(text));
-          slots.$beforeCredit(caption);
-          caption.append(
+          const note=$createMarginnoteNode('credit-'+crypto.randomUUID());
+          figure.splice(0,0,[note]);
+          note.append(
             $createTextNode(credit.author+' · '),link(credit.source,credit.title+' (Wikimedia Commons)'),
             $createTextNode(' · '),link(credit.licenseUrl,credit.license),
           );

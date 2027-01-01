@@ -118,3 +118,11 @@ export function connectReferences(editor: LexicalEditor, provider: ReferenceProv
 ```
 
 Implement search and resolve against the authenticated workspace API. Honor AbortSignal, filter both calls by permission, and return null for missing or revoked targets. The default output stores namespace, kind and ID plus the visible title. The host controls navigation. For portable links, set output to `'link'`, register Lexical LinkNode and return a safe public URL in the resolved reference. Keep signed download URLs and session credentials out of stored documents.
+
+## Figure credits
+
+When you insert a Commons image, the description stays in an editable figcaption under the picture. The author, source and license use a Tufte margin note. On narrow public pages, select ⊕ to read the credit. The editor keeps the note available for editing. Existing captions are preserved on upgrade. Reinsert an older image from Assets to use the new arrangement, retaining any custom description.
+
+## React without the blog
+
+See the [standalone editor](https://github.com/yunskim/lexical-tufte-css/tree/v0.1.0-rc.3/distribution/editor) for installation, JSON state, reference providers and asset insertion.

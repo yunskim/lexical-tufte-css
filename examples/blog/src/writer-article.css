@@ -31,3 +31,8 @@ html body .editor-shell {max-width:none;}
   pointer-events:none;
   padding-inline-start:.25em;
 }
+
+/* The standalone frame has no blog server to supply the page chrome. */
+html[data-tufte-embed] body { padding:0; background:var(--tufte-paper); }
+html[data-tufte-embed] .editor-shell { margin:0 auto; width:100%; box-shadow:none; }
+html[data-tufte-embed] .tufte-document .ContentEditable__root { min-height:55vh; box-sizing:border-box; }

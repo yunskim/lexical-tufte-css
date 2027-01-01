@@ -79,16 +79,18 @@ try{
   await p.getByText(/Image added/).waitFor();
   const caption=scope.locator('figcaption').first();
   await caption.waitFor();
-  assert.match(await caption.innerText(),/작가/);
-  assert.equal(await caption.locator('a').count(),2);
+  const note=scope.locator('figure [data-kind="marginnote"]').first();
+  assert.match(await note.innerText(),/작가/);
+  assert.equal(await caption.locator('a').count(),0);
+  assert.equal(await note.locator('a').count(),2);
   if(writer){
     await p.locator('.post-state').filter({hasText:'Draft saved'}).waitFor();
     const [post]=(await api({action:'list'})).value;
     const figure=post.document.lexicalState.root.children[0].children.find(n=>n.type==='tufte-figure');
-    assert.match(figure.children[1].children[0].text,/바다/);
-    assert.equal(figure.children[1].children[2].text,'작가 · ');
+    assert.match(figure.children[2].children[0].text,/바다/);
+    assert.equal(figure.children[0].children[0].text,'작가 · ');
     await p.keyboard.insertText('공개 사진 설명');
-    assert.match(await caption.innerText(),/^공개 사진 설명\n작가/);
+    assert.match(await caption.innerText(),/^공개 사진 설명$/);
   }
   const [img]=(await api({action:'images'})).value;
   assert.equal((await fetch(app.origin+img.src)).status,404);
@@ -102,11 +104,37 @@ try{
   assert.match(html,/class="imagequilt"/);
   if(writer)assert.match(html,/공개 사진 설명/);
   for(const part of ['<figcaption','작가',img.credit.source,img.credit.licenseUrl,'CC BY-SA 4.0'])assert.ok(html.includes(part),part);
+  const reader=await browser.newPage();
+  await reader.goto(app.origin+'/posts/'+slug+'/');
+  for(const width of [1280,375]){
+    for(const [page,label] of [[reader,reader.locator('figcaption').first()],[p,caption]]){
+      await page.setViewportSize({width,height:850});
+      const alignment=await label.evaluate(el=>{
+        const image=el.closest('figure').querySelector('img').getBoundingClientRect();
+        const box=el.getBoundingClientRect();
+        return {offset:Math.round(box.left-image.left),below:box.top>=image.bottom-1,
+          fits:el.scrollWidth<=el.clientWidth+1};
+      });
+      assert.deepEqual(alignment,{offset:0,below:true,fits:true});
+    }
+    const credit=reader.locator('figure .marginnote').first();
+    assert.equal(await credit.isVisible(),width>760);
+    if(width<=760){
+      await reader.locator('figure label.margin-toggle').first().click();
+      await credit.waitFor();
+    }else{
+      const photo=await reader.locator('figure img').first().boundingBox();
+      assert.ok((await credit.boundingBox()).x>=photo.x+photo.width);
+    }
+    assert.equal(await credit.locator('a').count(),2);
+  }
+  await reader.close();
+  await p.setViewportSize({width:1280,height:720});
   const before=(await api({action:'list'})).value;
   await p.reload();await field('Admin token').fill(adminToken);await button('Sign in').click();
   await button('그림').click();
   await caption.waitFor();
-  assert.equal(await caption.locator('a').count(),2);
+  assert.equal(await note.locator('a').count(),2);
   if(writer)assert.match(await caption.innerText(),/^공개 사진 설명/);
   await p.waitForTimeout(1200);
   assert.deepEqual((await api({action:'list'})).value,before);

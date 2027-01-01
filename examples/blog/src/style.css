@@ -174,3 +174,10 @@ html:has(.blog-admin dialog[open]) {overflow:hidden;}
 .writing .post-mode button {min-width:44px;}
 
 .post-search {display:block; color:var(--muted); margin-bottom:1rem;}
+
+.editor-host figure > [data-kind="marginnote"] {
+  display:block;
+  font-size:var(--tufte-note-size, 1rem);
+  overflow-wrap:anywhere;
+}
+.editor-host figure img { max-width:100%; height:auto; }

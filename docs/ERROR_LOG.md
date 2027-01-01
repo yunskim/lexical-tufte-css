@@ -1604,3 +1604,11 @@ P3 / P5 · M256. The host completion browser fixture inserted four references at
 ## E276 — Post navigation and media focus
 
 At phone width the dialog inherited a full-width close action. Scope the mobile rule to the dialog and use the editor focus color. Media checks also matched the link inspector, so they now inspect editable content. Verified at 375 and 1280 pixels and reran media publishing. See M257.
+
+## E277 — Figure credit alignment
+
+The original caption float displaced a 1280px reader fixture by 370px. The simple editor also left the credit inline. New credits use figure margin notes and captions stay in flow. Both variants passed tests/commons-browser.mjs at 375 and 1280px including publication and reopening. See M258.
+
+## E278 — Delayed controlled input
+
+The standalone WebKit typing test sometimes saved only the first two letters of Hello world. Reopening an older React echo can overwrite subsequent input. Track emitted snapshots until acknowledged and test reload without slowing down keystrokes. Two WebKit passes and a Chromium pass succeeded. See M259.

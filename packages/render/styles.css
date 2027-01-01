@@ -105,3 +105,12 @@
 }
 
 .tufte-article p > video { display: block; width: 100%; height: auto; }
+
+/* Keep captions and credits in the same flow as their image. */
+.tufte-article figure > figcaption {
+  float: none;
+  clear: none;
+  max-width: none;
+  margin: .5em 0 0;
+  overflow-wrap: anywhere;
+}

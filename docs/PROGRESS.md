@@ -2289,3 +2289,7 @@ P3 / P5 · E275 · M256. The editor accepts multiword page, asset, task and thre
 ## 0.1.0-rc.2
 
 Posts searches and opens articles. Assets manages files. Insert → Reference and inline completion share the host search provider. Tested the packaged browser flows in Chromium and WebKit at phone and desktop widths. Physical devices and native IME input remain unverified.
+
+## 0.1.0-rc.3
+
+The standalone React package ships the full same-origin editor frame and exposes JSON change, reference provider and asset insertion APIs. See distribution/editor and tests/standalone. New Commons credits use margin notes in both blog editors. Legacy captions remain intact. Browser checks cover 375 and 1280px, with simulated touch. Native mobile hardware and IME behavior remain unverified.

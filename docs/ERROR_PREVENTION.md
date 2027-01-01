@@ -1315,3 +1315,11 @@ E275. Run tests/host-completion-browser.mjs and pass the built portable package 
 ## M257 — Test navigation and insertion independently
 
 For E276, verify focus on opening and closing Posts, Assets and Reference at narrow and wide widths. Limit inserted link assertions to the editable document when an inspector can also show the URL.
+
+## M258 — Check figure geometry and credit semantics
+
+For E277 run tests/commons-browser.mjs normally and with SIMPLE_BLOG=1. Check actual left edges, narrow credit toggles, source links and reloaded document order.
+
+## M259 — Exercise React feedback at typing speed
+
+For E278 run tests/standalone/browser.mjs against a packed installation under StrictMode in Chromium and WebKit. Assert persisted content after typing, reload, invalid input recovery and asset insertion.

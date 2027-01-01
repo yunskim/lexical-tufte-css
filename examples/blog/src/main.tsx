@@ -229,8 +229,11 @@ function BlogEditor() {
           return {...current,document};
         }
         const caption=[{type:'tufte-caption' as const,version:1 as const,direction:null,indent:0,format:'' as const,
-          children:[text(description),...(credit?[{type:'linebreak' as const,version:1 as const},text(credit.author+' · '),link(credit.source,credit.title+' (Wikimedia Commons)'),text(' · '),link(credit.licenseUrl,credit.license)]:[])]}];
+          children:[text(description)]}];
+        const notes=credit?[{type:'tufte-marginnote' as const,noteId:'credit-'+crypto.randomUUID(),version:1 as const,direction:null,indent:0,format:'' as const,
+          children:[text(credit.author+' · '),link(credit.source,credit.title+' (Wikimedia Commons)'),text(' · '),link(credit.licenseUrl,credit.license)]}]:[];
         section.children.push({type:'tufte-figure',version:1,width:'body',direction:null,format:'',indent:0,children:[
+          ...notes,
           {type:quilt?'tufte-imagequilt':'tufte-inline-image',version:1,src:asset.src,assetId:asset.id,alt,...quilt},...caption,
         ]});
         return {...current,document};
