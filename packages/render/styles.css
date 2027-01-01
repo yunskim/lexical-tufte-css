@@ -103,3 +103,5 @@
   .tufte-article .tufte-code-token[data-highlight="string"] { color: #9ed8b4; }
   .tufte-article .tufte-code-token[data-highlight="number"] { color: #e7b585; }
 }
+
+.tufte-article p > video { display: block; width: 100%; height: auto; }

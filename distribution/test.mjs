@@ -1,0 +1,30 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {mkdtemp,readFile,writeFile,rm,mkdir} from 'node:fs/promises';
+import {join} from 'node:path';
+import {tmpdir} from 'node:os';
+import {capture,restore,verify} from './backup.mjs';
+import {createHash} from 'node:crypto';
+
+test('Portable backups round-trip data, exclude secrets and reject corruption',async t=>{
+  const root=await mkdtemp(join(tmpdir(),'portable-'));
+  t.after(()=>rm(root,{recursive:true,force:true}));
+  const sha=body=>createHash('sha256').update(body).digest('hex');
+  const state=join(root,'blog/posts/state.json');
+  await mkdir(join(root,'blog/posts'),{recursive:true});
+  await mkdir(join(root,'blog/images'));
+  const body=JSON.stringify({entries:[]});
+  await writeFile(state,JSON.stringify({body,checksum:sha(body)}));
+  await writeFile(join(root,'admin-token'),'private');
+  for(const ext of ['png','pdf','mp4','webm'])await writeFile(join(root,'blog/images',sha(ext)+'.'+ext),ext);
+  const archive=await capture(root,join(root,'backups'));
+  const dest=join(root,'copy');
+  await restore(archive,dest);
+  assert.deepEqual(await readFile(state),await readFile(join(dest,'blog/posts/state.json')));
+  await assert.rejects(readFile(join(dest,'admin-token')),{code:'ENOENT'});
+  await assert.rejects(restore(archive,dest),/new restore directory/);
+  await writeFile(archive,'damaged');
+  await assert.rejects(verify(archive),/checksum/);
+  await mkdir(join(root,'blog/posts/.write-lock'));
+  await assert.rejects(capture(root,join(root,'backups')),/active write/);
+});

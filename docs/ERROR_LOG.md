@@ -1584,3 +1584,7 @@ Brave의 tests/playground-quick-actions-browser.mjs 초안에서 Link 실행 후
 ## E258 — P7.4 발행본 선택의 레이블 일치 실패
 
 2026-12-27. TW 오라클에서 `node tests/p74-hosted-blog-browser.mjs` 첫 실행 중 리비전 3·세대 3의 비공개 전환까지 통과했다. 이어서 `getByLabel('Publication snapshot', {exact:true}).selectOption(...)`이 30초 후 TimeoutError로 중단됐다. 첫 발행본을 선택할 것으로 기대했으나 복원 요청은 발생하지 않았다. 같은 글을 다시 열어 옵션이 두 개 있는 선택 목록에서 정확한 레이블 검색은 0개, combobox 역할과 접근 가능한 이름 검색은 1개로 확인했다. M239로 선택기를 수정해 해당 글 복원과 정리를 마치고 새 글로 전 과정 통과. 제품의 복원 오류는 관찰되지 않았다.
+
+## E272 — Portable release regression checks
+
+P5 · M253. The library rename left an old type import in BlogWriter. The reference picker inferred Element instead of HTMLButtonElement. Both failed compilation and were fixed before browser checks. The file control test raced the initial catalog load. It now waits for an actionable input. The backup compatibility test chose the first filename when two snapshots shared a timestamp. It now checks the newly created archive. Rechecked with pnpm check, the writer build, media and image browser tests, and five legacy backup tests.

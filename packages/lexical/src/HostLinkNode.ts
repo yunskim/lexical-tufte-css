@@ -1,5 +1,5 @@
 import {$applyNodeReplacement,ElementNode,type EditorConfig,type NodeKey,type SerializedElementNode} from 'lexical';
-import {HOST_REFERENCE_CLASS,HOST_REFERENCE_ATTRIBUTES,type HostReference} from '@lexical-tufte/document';
+import {HOST_REFERENCE_CLASS,HOST_REFERENCE_ATTRIBUTES,isHostReferenceKind,type HostReference} from '@lexical-tufte/document';
 
 /** A host reference is not a URL and must not inherit LinkNode URL behavior. */
 export type SerializedHostLink=SerializedElementNode&{type:'host-link';version:1;reference:HostReference};
@@ -9,7 +9,7 @@ function validateReference(reference:HostReference):void{
    Object.keys(reference).some(k=>!['namespace','kind','id'].includes(k))||
    typeof reference.namespace!=='string'||!reference.namespace.trim()||reference.namespace.length>128||
    typeof reference.id!=='string'||!reference.id.trim()||reference.id.length>256||
-   !['document','note','task','asset'].includes(reference.kind))
+   !isHostReferenceKind(reference.kind))
   throw Error('Invalid host reference');
 }
 

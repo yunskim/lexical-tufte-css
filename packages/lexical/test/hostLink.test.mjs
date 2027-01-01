@@ -379,7 +379,9 @@ test('multiple host namespaces survive strict document export and reload',async(
  const references=[
   {namespace:'magnolia',kind:'note',id:'shared-id'},
   {namespace:'commonplace',kind:'note',id:'shared-id'},
-  {namespace:'magnolia',kind:'task',id:'shared-id'}
+  {namespace:'magnolia',kind:'task',id:'shared-id'},
+  {namespace:'magnolia',kind:'thread',id:'shared-id'},
+  {namespace:'magnolia',kind:'revision',id:'shared-id'}
  ];
  const source=editor();
  source.update(()=>{
@@ -402,11 +404,16 @@ test('multiple host namespaces survive strict document export and reload',async(
  const children=reopened.getEditorState().toJSON().root.children[0].children[0].children;
  const links=children.filter(child=>child.type==='host-link');
  assert.deepEqual(links.map(link=>link.reference),references);
- assert.deepEqual(links.map(link=>link.children[0].text),['Target 0','Target 1','Target 2']);
+ assert.deepEqual(links.map(link=>link.children[0].text),references.map((_,index)=>'Target '+index));
  const published=renderArticle(saved.value);
  assert.equal(published.ok,true,JSON.stringify(published.diagnostics));
- assert.equal((published.html.match(/data-host-reference="shared-id"/g)??[]).length,3);
- assert.equal((published.html.match(/data-host-namespace="magnolia"/g)??[]).length,2);
+ assert.equal((published.html.match(/data-host-reference="shared-id"/g)??[]).length,5);
+ assert.equal((published.html.match(/data-host-namespace="magnolia"/g)??[]).length,4);
  assert.equal((published.html.match(/data-host-namespace="commonplace"/g)??[]).length,1);
- assert.equal((published.html.match(/data-host-kind="task"/g)??[]).length,1);
+ for(const kind of ['task','thread','revision'])assert.ok(published.html.includes('data-host-kind="'+kind+'"'));
+ const {parseTufteHTMLDocument}=await import('../../document/dist/htmlTufteDocument.js');
+ const imported=parseTufteHTMLDocument(published.html);
+ assert.ok(imported.ok,JSON.stringify(imported.diagnostics));
+ assert.deepEqual(imported.document.lexicalState.root.children[0].children[0].children
+  .filter(child=>child.type==='host-link').map(link=>link.reference),references);
 });

@@ -1,0 +1,84 @@
+# Customize the editor and blog
+
+## Make a reversible style change
+
+Start the portable application once. Open `custom.css` in the data folder shown at startup. Save this example, restart the server and refresh both an article and its editor.
+
+```css
+.tufte-article h2,
+.editor-shell .tufte-document h2 {
+  letter-spacing: -.015em;
+}
+
+.tufte-article p,
+.editor-shell .tufte-document [data-tufte-editor="section"] p {
+  line-height: 1.55;
+  font-family: Georgia, "Lexical Tufte Han Serif", serif;
+}
+
+@media (min-width: 761px) {
+  .tufte-article > section > p,
+  .editor-shell .tufte-document [data-tufte-editor="section"] > p {
+    width: 53%;
+  }
+}
+```
+
+Use **Reading in the margins** to check the note position. A wider paragraph leaves less room for notes. Test at 375 and 1280 pixels, with a long link, a figure and a note. Preserve the mobile note controls. To undo your changes, empty the file and restart. The stylesheet is public. Keep secrets and private URLs out of it. Standalone exported HTML uses its own styles.
+
+## Choose the right source file
+
+| Goal | Source |
+| --- | --- |
+| Site navigation, archive and colors | packages/theme/blog.css |
+| Article typography, tables and media | packages/render/styles.css |
+| Match the live writing surface | examples/blog/src/writer-article.css |
+| Change admin buttons or dialog spacing | examples/blog/src/style.css |
+| Change the first-run pages | distribution/examples.mjs and distribution/playground.json |
+| Change reference lookup and result order | examples/blog/server.mjs and packages/editor-ports/src/referenceSearch.ts |
+| Add a file type | packages/adapter-fs/src/assets.ts, the server, library, renderer, export and backup allowlists |
+
+Keep the same accessible label, keyboard action and focus return for repeated controls. File inputs use the native chooser with a styled file-selector-button. Check light and dark modes before shipping.
+
+## Connect an external catalog
+
+The integration contracts live in `packages/editor-ports/src/index.ts`. Bind each provider to the signed-in workspace on the server. An AssetCatalog can list files without exposing uploads or storage credentials. AssetProvider adds revision selection and URL resolution.
+
+```ts
+import type {AssetCatalog} from '@lexical-tufte/editor-ports';
+
+const catalog: AssetCatalog = {
+  async search(query, signal) {
+    const response = await fetch('/api/catalog/search', {
+      method: 'POST', signal,
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify(query)
+    });
+    if (!response.ok) throw Error('Catalog unavailable');
+    return response.json();
+  }
+};
+```
+
+Implement this endpoint in your host. Return a page with items and nextCursor. A minimal item has id, title and mediaType. Validate responses against your host schema and recheck access before resolving a file. Store a stable identifier and revision in durable content. Keep temporary signed URLs out of published HTML.
+
+For documents, tasks and threads, implement ReferenceProvider.search, resolve and backlinks. The picker cancels obsolete requests and resolves a selected identity again. In the sample blog, post-links searches active publications by title, slug, summary and tags. The published site derives backlinks from article links and slug aliases.
+
+Query types accept an optional mode of keyword, vector, hybrid or recommend, plus a context identity. A provider may return a score, method and short reason. Only keyword matching ships here. A future semantic provider should filter within the caller's workspace, combine candidates by stable identity and return a cursor tied to that search. Treat suggested references as choices. Require explicit selection and check permissions before insertion. Never send drafts or embeddings to a remote service by default.
+
+## Build from source
+
+Use Node.js 24 or later, the pnpm version in package.json, npm, Bash, curl and tar on macOS or Linux. From the repository root run
+
+```sh
+pnpm install --frozen-lockfile
+pnpm upstream:assets:sync
+pnpm check
+bash scripts/build-blog-writer.sh
+npm ci --prefix distribution --ignore-scripts
+mkdir -p dist
+node distribution/build.mjs dist/portable dist/playground
+node dist/portable/start.mjs
+```
+
+Choose fresh output directories. The public playground expects the URL prefix `/lexical-tufte-css/`. It runs in the browser and has no publishing server. Use Save JSON to keep a copy. The portable edition includes the server and the same editor. See [Installation](INSTALL.md) for runtime settings.

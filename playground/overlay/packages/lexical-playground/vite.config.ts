@@ -8,11 +8,13 @@
 
 import babel from '@rollup/plugin-babel';
 import react from '@vitejs/plugin-react';
+import {readFileSync} from 'node:fs';
 import {resolve, sep} from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 import {defineConfig, searchForWorkspaceRoot, type PluginOption, type UserConfig} from 'vite';
 
 import transformErrorMessages from '../../scripts/error-codes/transform-error-messages.mjs';
+import viteModuleResolution from '../../scripts/vite/viteModuleResolution.ts';
 import viteMonorepoResolutionPlugin from '../../scripts/vite/lexicalMonorepoPlugin.ts';
 import viteCopyEsm from './viteCopyEsm.ts';
 import {viteTufteAssetStore} from './viteTufteAssetStore.ts';
@@ -77,7 +79,17 @@ export default defineConfig(
         : {minify: false}),
     },
     plugins: [
-      viteMonorepoResolutionPlugin(),
+      {name:'public-playground-example',enforce:'pre',
+       load(id){
+         if(process.env.TUFTE_BLOG_WRITER==='1'&&id.endsWith('/plugins/tufte-sample.json'))
+           return readFileSync(tufte('distribution/playground.json'),'utf8');
+       }},
+      ...(process.env.TUFTE_BLOG_WRITER==='1'
+        ? [{name:'blog-writer-source',config:()=>({
+            define:{__DEV__:false,'process.env.IS_PREACT':'false','process.env.LEXICAL_VERSION':JSON.stringify('0.52.0')},
+            resolve:{alias:viteModuleResolution('source',false)},
+          })},...viteMonorepoResolutionPlugin().slice(1)]
+        : viteMonorepoResolutionPlugin()),
       viteTufteAssetStore(tufte('playground/.cache/uploads-v1')),
       babel({
         babelHelpers: 'bundled',

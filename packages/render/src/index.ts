@@ -48,6 +48,11 @@ export function renderArticle(input:unknown,options:{idPrefix?:string;scopeHeadi
    case 'tufte-section':return [element('section',attrs(n),inner())];
    case 'paragraph':{
     const output:RenderChild[]=[];
+    const media=n.children[0];
+    if(n.children.length===1&&media?.type==='link'&&/^\/assets\/[a-f0-9]{64}\.(mp4|webm)$/.test(media.url)){
+     const label=media.children.map(child=>child.type==='text'?child.text:'').join('');
+     output.push(element('video',{src:media.url,controls:'',playsinline:'',preload:'metadata','aria-label':label||'Video'}));
+    }
     for(let i=0;i<n.children.length;i++){
      const child=n.children[i]!;
      const next=n.children[i+1];

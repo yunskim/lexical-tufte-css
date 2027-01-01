@@ -2003,3 +2003,13 @@ button.item.dropdown-item-active i {
     mask-position: center;
   }
 }
+
+.editor-brand a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  color: inherit;
+  font-size: 1rem;
+  text-underline-offset: .2em;
+}
+.editor-brand a:focus-visible {outline: 3px solid currentColor; outline-offset: 3px;}

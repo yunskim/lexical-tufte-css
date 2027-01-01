@@ -29,3 +29,17 @@ test('P5 public site emits UTC-offset archives, stable pagination, tags, escaped
   assert.match(pages.get('/rss.xml'),/Blog &amp; archive/);
   assert.doesNotMatch(pages.get('/posts/first/'),/<script|contenteditable/);
 });
+
+test('Only active incoming links appear, once per referring post, including aliases',()=>{
+ const a=post('first','A < B','2026-02-01T12:00:00Z');
+ const b=post('second','B','2026-02-02T12:00:00Z');
+ b.aliases=['old'];
+ a.publication.snapshot.post.document.lexicalState={root:{type:'root',children:[
+   {type:'link',url:'/posts/old/'},{type:'link',url:'/posts/second/#note'},{type:'link',url:'/posts/first/'},
+ ]}};
+ const options={baseURL:'https://blog.example/',title:'Blog'};
+ const site=buildPublicSite([a,b],options);
+ assert.equal(site.get('/posts/second/').match(/A &lt; B/g).length,1);
+ assert.doesNotMatch(site.get('/posts/first/'),/Linked from/);
+ assert.doesNotMatch(buildPublicSite([b],options).get('/posts/second/'),/Linked from/);
+});

@@ -1,0 +1,33 @@
+/* Keep the writing canvas on the same measure as the published article.
+   The toolbar and dialogs retain the standalone editor's type scale. */
+html body .editor-shell {max-width:none;}
+.editor-shell > .tufte-toolbar,.editor-shell .tufte-playground-actions {max-width:76rem; margin-inline:auto;}
+.editor-shell .tufte-document {
+  --tufte-title-size:3rem;
+  --tufte-body-size:1.3125rem;
+  --tufte-body-leading:1.875rem;
+  --tufte-h2-size:2.0625rem;
+  --tufte-h3-size:1.59375rem;
+  --tufte-note-size:1.03125rem;
+}
+.editor-shell .tufte-document .ContentEditable__root {
+  --gutter:max(0px,calc((87.5% - 1400px)/2));
+  padding:0 var(--gutter) 3rem calc(12.5% + var(--gutter));
+}
+.editor-shell .tufte-document .tufte-document-title {
+  margin:0 0 1.40625rem; padding-top:.75rem; word-break:keep-all;
+  overflow-wrap:anywhere; text-wrap:balance;
+}
+.editor-shell .tufte-document [data-tufte-editor="section"] {padding-block:.9375rem;}
+.editor-shell .tufte-document [data-tufte-editor="section"] p {margin-block:1em;}
+@media(max-width:760px){
+  .editor-shell .tufte-document .ContentEditable__root {padding-inline:8%;}
+}
+
+.tufte-document figcaption:has(> br:first-child)::before {
+  content:"Write a caption…";
+  position:absolute;
+  color:var(--tufte-muted, #505c56);
+  pointer-events:none;
+  padding-inline-start:.25em;
+}

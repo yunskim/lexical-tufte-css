@@ -97,3 +97,10 @@
  .note-image-dialog-head{padding:.75rem;gap:.5rem;}
  .note-image-dialog-head h2{overflow-wrap:anywhere;}
 }
+
+dialog.host-asset-dialog{box-sizing:border-box;width:min(680px,100% - 24px);padding:0;}
+dialog.host-asset-dialog:not([open]){display:none;}
+dialog.host-asset-dialog::backdrop{background:#0009;}
+dialog.host-asset-dialog .host-asset-fields fieldset{flex-shrink:0;}
+dialog.host-asset-dialog .host-asset-fields select{max-width:100%;}
+@media(pointer:coarse){dialog.host-asset-dialog button{min-height:44px;}}

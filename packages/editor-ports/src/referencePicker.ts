@@ -1,16 +1,17 @@
-import type {Reference,ReferenceProvider} from './index.js';
+import type {Reference,ReferenceKind,ReferenceProvider} from './index.js';
 import {ReferenceSelection} from './referenceSelection.js';
 
 export type ReferencePickerOptions={
  container:HTMLElement;
+ placeholder?:string;
  provider:ReferenceProvider;
  /** Called only after the selected reference has been re-resolved. */
- onSelect:(reference:{namespace:string;kind:'document'|'note'|'task'|'asset';id:string})=>void;
+ onSelect:(reference:{namespace:string;kind:Exclude<ReferenceKind,'external'>;id:string})=>void;
  onError?:(error:unknown)=>void;
 };
 
 /** Minimal host-neutral DOM picker. Host owns the container and styling. */
-export function mountReferencePicker({container,provider,onSelect,onError}:ReferencePickerOptions):()=>void{
+export function mountReferencePicker({container,provider,onSelect,onError,placeholder}:ReferencePickerOptions):()=>void{
  const controller=new ReferenceSelection(provider);
  let disposed=false;
  let pageCursor:string|null=null;
@@ -19,14 +20,25 @@ export function mountReferencePicker({container,provider,onSelect,onError}:Refer
  root.className='tufte-reference-picker';
  const search=document.createElement('input');
  search.type='search';
- search.placeholder='Search documents, notes, tasks, assets';
- search.setAttribute('aria-label','Search internal references');
+ search.placeholder=placeholder??'Search documents, notes, tasks, assets, threads, revisions';
+ search.setAttribute('aria-label',placeholder??'Search internal references');
  const status=document.createElement('p');
  status.setAttribute('role','status');
  const list=document.createElement('ul');
  const more=document.createElement('button');
  more.type='button';more.textContent='More';more.hidden=true;
  root.append(search,status,list,more);
+ root.addEventListener('keydown',e=>{
+  if(disposed||e.isComposing)return;
+  const results=Array.from(list.querySelectorAll<HTMLButtonElement>('button:enabled'));
+  const index=results.indexOf(document.activeElement as HTMLButtonElement);
+  if(e.key==='Enter'&&e.target===search){e.preventDefault();results[0]?.click();}
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){
+   e.preventDefault();
+   const next=e.key==='ArrowDown'?index+1:index-1;
+   (results[next]??search).focus();
+  }
+ });
  container.append(root);
 
  const render=(items:Reference[],append:boolean)=>{
@@ -48,6 +60,7 @@ export function mountReferencePicker({container,provider,onSelect,onError}:Refer
     finally{if(!disposed)button.disabled=false;}
    });
    li.append(button);
+   if(item.reason){const reason=document.createElement('small');reason.textContent=item.reason;li.append(reason);}
    if(item.description){const description=document.createElement('small');description.textContent=item.description;li.append(description);}
    list.append(li);
   }
@@ -55,11 +68,12 @@ export function mountReferencePicker({container,provider,onSelect,onError}:Refer
  const searchPage=async(append=false)=>{
   const text=query.trim();
   if(!text){controller.cancel();list.replaceChildren();status.textContent='';more.hidden=true;return;}
+  if(!append){list.replaceChildren();more.hidden=true;}
   const cursor=append?pageCursor:undefined;
   status.textContent='Searching…';
   more.disabled=true;
   try{
-   const page=await controller.search({text,kinds:['document','note','task','asset'],limit:20,...(cursor?{cursor}:{})});
+   const page=await controller.search({text,kinds:['document','note','task','asset','thread','revision'],limit:20,...(cursor?{cursor}:{})});
    if(!page||disposed)return;
    render(page.items,append);
    pageCursor=page.nextCursor;

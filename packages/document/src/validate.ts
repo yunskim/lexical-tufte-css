@@ -1,3 +1,4 @@
+import {isHostReferenceKind} from './types.js';
 import type {AssetRef,Diagnostic,TufteDocument,ValidationResult} from './types.js';
 import {DOCUMENT_LIMITS as L,NODE_SCHEMA,isIdentifier,isRecord,isSafeURL,isEmbedURL} from './schema.js';
 import {inspectStoredData} from './storedData.js';
@@ -125,7 +126,7 @@ export function validateDocument(input:unknown):ValidationResult{
    const ref=raw.reference;
    if(!plain(ref)||Object.keys(ref).some(k=>!['namespace','kind','id'].includes(k))||
       !nonempty(ref.namespace,128)||!nonempty(ref.id,256)||
-      !enumeration(ref.kind,['document','note','task','asset']))
+      !isHostReferenceKind(ref.kind))
     add('INVALID_REFERENCE',path+'.reference','Invalid host reference');
   }
   if(type==='tufte-inline-image'||type==='tufte-imagequilt'){

@@ -16,7 +16,9 @@
 
 `@lexical-tufte/editor-ports` exports `ReferenceProvider` with `search`, `resolve`, and `backlinks`. `EditorCapabilities.references` optionally supplies it. `AssetProvider` is a separate optional capability.
 
-The stored `host-link` supports kinds `document | note | task | asset`. `external` may be a discovery result but is not a valid internal-link target. Titles and URLs are **not** persisted as link identity. The provider is not part of the document schema or renderer.
+The stored `host-link` supports kinds `document | note | task | asset | thread | revision`. `external` may be a discovery result but is not a valid internal-link target. Titles and URLs are **not** persisted as link identity. The provider is not part of the document schema or renderer.
+
+See [the provider guide](CUSTOMIZE.md) for the optional catalog and host-owned projections.
 
 ## Scope freeze
 

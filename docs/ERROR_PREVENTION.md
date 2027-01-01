@@ -1295,3 +1295,7 @@ E257. sudo 앞의 사용자 셸에서 보호 디렉터리 내용을 glob으로 �
 ## M239 — 발행 이력이 있는 선택 목록과 실제 복원 결과 확인
 
 E258. tests/p74-hosted-blog-browser.mjs에서 두 발행본을 만든 뒤 combobox 역할과 정확한 접근 가능한 이름 Publication snapshot으로 목록을 찾고 처음 보관한 snapshotId를 선택한다. 최초·복원 HTML의 SHA-256과 두 번째 초안의 보존을 각각 검사한다. 다음 관리자 UI·발행 이력 변경 때 테스트 전용 호스트에서 재검증한다. 실패 시 생성한 slug와 현재 리비전·세대를 확인하고 기존 실행의 임시 글을 처리한 뒤 다음 실행으로 넘어간다.
+
+## M253 — Verify the packaged runtime
+
+E272. Run the writer build after library or picker changes. Exercise the native file chooser only when enabled. Compare backup filenames before and after capture. Use node --test distribution/test.mjs for corruption, active writes, secret exclusion and overwrite refusal. Install the packed artifact offline and check the extracted ZIP in an isolated data directory.

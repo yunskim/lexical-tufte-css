@@ -1,3 +1,4 @@
+import type {JsonNode} from '@lexical-tufte/document';
 import {escapeHTML} from '@lexical-tufte/render';
 import type {PublishedSnapshot} from './publication.js';
 
@@ -41,6 +42,26 @@ export function buildPublicSite(input: readonly SitePost[], options: SiteOptions
   tags:snapshot.post.metadata.tags,first:snapshot.firstPublishedAt,updated:snapshot.publishedAt,
   day:day(snapshot.firstPublishedAt),html:snapshot.html,lang:snapshot.post.document.locale,
  }));
+ const paths=new Map<string,string>();
+ const incoming=new Map<string,Set<string>>();
+ for(const post of ordered){
+  for(const alias of [post.slug,...post.aliases??[]])paths.set(slugPath(alias),slugPath(post.slug));
+ }
+ for(const post of ordered){
+  const source=slugPath(post.slug);
+  function visit(node:JsonNode){
+   if(node.type==='link'){
+    const dest=paths.get(node.url.split(/[?#]/)[0]!);
+    if(dest&&dest!==source){
+     if(!incoming.has(dest))incoming.set(dest,new Set());
+     incoming.get(dest)!.add(source);
+    }
+   }
+   if('children' in node)node.children.forEach(visit);
+  }
+  const root=post.publication.snapshot.post.document.lexicalState?.root;
+  if(root)visit(root);
+ }
  const pages=new Map<string,string>();
  const categories=new Map<string,{title:string; entries:typeof entries}>();
  const addCategory=(path:string,title:string,entry:(typeof entries)[number])=>{
@@ -51,7 +72,11 @@ export function buildPublicSite(input: readonly SitePost[], options: SiteOptions
  const absolute=(path:string)=>escape(new URL(path,base).href);
  for(const item of entries){
   const tags=item.tags.map(tag=>'<li><a href="'+escape(tagPath(tag))+'">'+escape(tag)+'</a></li>').join('');
-  pages.set(item.path,page(item.title,item.path,item.html+(tags?'<aside><ul>'+tags+'</ul></aside>':''),options,item.summary,true,item.lang));
+  const sources=incoming.get(item.path);
+  const backlinks=sources?'<aside aria-label="Linked from"><h2>Linked from</h2><ul>'+
+   entries.filter(other=>sources.has(other.path)).map(other=>'<li><a href="'+escape(other.path)+'">'+escape(other.title)+'</a></li>').join('')+
+   '</ul></aside>':'';
+  pages.set(item.path,page(item.title,item.path,item.html+backlinks+(tags?'<aside><ul>'+tags+'</ul></aside>':''),options,item.summary,true,item.lang));
   for(const tag of item.tags)addCategory(tagPath(tag),tag,item);
   const month=item.day.slice(0,7);
   addCategory('/archive/'+month+'/',month,item);

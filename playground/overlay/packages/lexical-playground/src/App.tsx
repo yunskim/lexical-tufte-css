@@ -91,6 +91,7 @@ import {TabFocusExtension} from './plugins/TabFocusExtension';
 import {TerseExportExtension} from './plugins/TerseExportExtension';
 import TestRecorderPlugin from './plugins/TestRecorderPlugin';
 import {TwitterExtension} from './plugins/TwitterExtension';
+import {embeddedBlog,staticDemo} from './plugins/blogWriter';
 import {tufteSampleEditorState} from './plugins/tufteSampleState';
 import TypingPerfPlugin from './plugins/TypingPerfPlugin';
 import {VersionsPlugin} from './plugins/VersionsPlugin';
@@ -230,7 +231,7 @@ function buildExtensionFromSettings(settings: DynamicSettings) {
   return defineExtension({
     $initialEditorState: isCollab
       ? null
-      : emptyEditor || !isRichText
+      : embeddedBlog || emptyEditor || !isRichText
         ? undefined
         : tufteSampleEditorState,
     dependencies: [
@@ -278,10 +279,11 @@ function App(): JSX.Element {
     <LexicalCollaboration>
       <LexicalExtensionComposer extension={app} contentEditable={null}>
         <ToolbarContext>
-          <header className="editor-brand">
+          {!embeddedBlog&&<header className="editor-brand">
             <img src="/lexical-tufte-css.svg" alt="" width={36} height={36} />
             <span>lexical-tufte-css</span>
-          </header>
+            {staticDemo&&<a href="https://github.com/yunskim/lexical-tufte-css/releases/tag/v0.1.0-rc.1">Install</a>}
+          </header>}
           {isRichText && isCollab ? (
             useCollabV2 ? (
               <CollabV2
@@ -354,8 +356,8 @@ export default function PlaygroundApp(): JSX.Element {
       <FlashMessageContext>
         <App />
       </FlashMessageContext>
-      <Analytics />
-      <SpeedInsights />
+      {!embeddedBlog&&!staticDemo&&<Analytics />}
+      {!embeddedBlog&&!staticDemo&&<SpeedInsights />}
     </SettingsContext>
   );
 }

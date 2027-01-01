@@ -41,6 +41,7 @@ import TableScrollShadowPlugin from './plugins/TableScrollShadowPlugin';
 import ToolbarPlugin from './plugins/ToolbarPlugin';
 import TreeViewPlugin from './plugins/TreeViewPlugin';
 import ContentEditable from './ui/ContentEditable';
+import {embeddedBlog} from './plugins/blogWriter';
 import {tufteSampleDocument} from './plugins/tufteSampleState';
 
 export default function Editor(): JSX.Element {
@@ -133,7 +134,7 @@ export default function Editor(): JSX.Element {
         />
       )}
       <div
-        className={`editor-container ${showTreeView ? 'tree-view' : ''} ${
+        className={`editor-container ${!embeddedBlog && showTreeView ? 'tree-view' : ''} ${
           !isRichText ? 'plain-text' : ''
         }`}>
         {tufteMode && (
@@ -232,7 +233,7 @@ export default function Editor(): JSX.Element {
           />
         )}
       </div>
-      {showTreeView && <TreeViewPlugin />}
+      {!embeddedBlog && showTreeView && <TreeViewPlugin />}
     </TufteDocumentContext.Provider>
   );
 }

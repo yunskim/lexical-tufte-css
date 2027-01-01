@@ -1,5 +1,8 @@
+import {$createSectionNode,SectionNode} from '@lexical-tufte/lexical';
 import {
   $create,
+  $createParagraphNode,
+  $getRoot,
   $getDocument,
   $getState,
   $setState,
@@ -40,6 +43,22 @@ export class DocumentHeadingNode extends ParagraphNode {
         {flat: true, stateConfig: idState},
       ],
     });
+  }
+
+  // The root contains document headings and sections only. Lexical moves any
+  // text after the caret into the paragraph returned here and selects it.
+  insertNewAfter(): ParagraphNode {
+    const root=$getRoot();
+    let section=root.getChildren().find(node=>node instanceof SectionNode);
+    if(!section){
+      section=$createSectionNode();
+      root.append(section);
+    }
+    const first=section.getFirstChild();
+    if(first instanceof ParagraphNode && first.isEmpty())return first;
+    const paragraph=$createParagraphNode();
+    section.splice(0,0,[paragraph]);
+    return paragraph;
   }
 
   createDOM(): HTMLElement {

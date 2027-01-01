@@ -1,3 +1,4 @@
+import {AssetLibrary,type AssetLibraryProps} from './AssetLibrary.js';
 import {createContext,useContext,useEffect,useId,useImperativeHandle,useRef,type Ref} from 'react';
 import type {LexicalEditor} from 'lexical';
 import {useLexicalComposerContext} from '@lexical/react/LexicalComposerContext';
@@ -24,6 +25,7 @@ export interface TufteEditorProps {
  onNotice?:(message:string)=>void;
  /** Report the built-in note image dialog state to an external toolbar. */
  onNoteImageEditorOpenChange?:(open:boolean)=>void;
+ assetLibrary?:AssetLibraryProps;
  assetAdapter?:AssetProvider;
  assetNamespace?:string;
  readonly?:boolean;
@@ -154,7 +156,7 @@ const defaultTheme={
  * stay with the host; the editor never creates an HTTP client.
  */
 export function TufteEditor({
- value,onChange,onError,onNotice,onNoteImageEditorOpenChange,assetAdapter,assetNamespace,
+ value,onChange,onError,onNotice,onNoteImageEditorOpenChange,assetLibrary,assetAdapter,assetNamespace,
  readonly=false,editorRef,className='editor',ariaLabel='Tufte 문서 편집'
 }:TufteEditorProps){
  const instanceId=useId();
@@ -167,6 +169,7 @@ export function TufteEditor({
  return <AssetContext.Provider value={assets}>
   <TufteComposer initialConfig={{namespace,onError:handleError,editable:!readonly,theme:defaultTheme}}>
    {assetAdapter&&assetNamespace?.trim()&&<HostAssetRefresh adapter={assetAdapter} namespace={assetNamespace}/>}
+   {!readonly&&assetLibrary&&<AssetLibrary key={value.id} {...assetLibrary}/>}
    {!readonly&&assetAdapter&&assetNamespace?.trim()&&<HostAssetPicker adapter={assetAdapter} namespace={assetNamespace}/>}
    <TufteEditingSurface className={className} ariaLabel={ariaLabel} readonly={readonly} onNotice={onNotice} onNoteImageEditorOpenChange={onNoteImageEditorOpenChange} documentAssets={value.assets}/>
    <DocumentBinding value={value} onChange={onChange} onError={onError} readonly={readonly}/>

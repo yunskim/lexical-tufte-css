@@ -37,6 +37,9 @@ importers:
       '@lexical-tufte/document':
         specifier: workspace:*
         version: link:../../packages/document
+      '@lexical-tufte/editor-ports':
+        specifier: workspace:*
+        version: link:../../packages/editor-ports
       '@lexical-tufte/render':
         specifier: workspace:*
         version: link:../../packages/render

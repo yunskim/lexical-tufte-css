@@ -1,3 +1,6 @@
+import {StructureSuggestion} from './StructureSuggestion';
+import {registerTufteEnter} from './tufteEnter';
+import {connectBlog,embeddedBlog} from './blogWriter';
 import {DOCUMENT_LIMITS, type TufteDocument} from '@lexical-tufte/document';
 import {parseTufteHTMLDocument} from '@lexical-tufte/document/html-document';
 import {parseTufteMediaFragment} from '@lexical-tufte/document/html-media-fragment';
@@ -53,6 +56,7 @@ function download(content: string, type: string, filename: string) {
 
 export default function TuftePlaygroundPlugin({metadata}: {metadata: {current: TufteDocument}}) {
   const [editor] = useLexicalComposerContext();
+  useEffect(()=>registerTufteEnter(editor),[editor]);
   // Keep Markdown text shortcuts only. Structural changes use Tufte commands.
   useEffect(() => registerMarkdownShortcuts(editor, [
     INLINE_CODE, BOLD_ITALIC_STAR, BOLD_ITALIC_UNDERSCORE,
@@ -86,6 +90,7 @@ export default function TuftePlaygroundPlugin({metadata}: {metadata: {current: T
   const htmlInput = useRef<HTMLInputElement>(null);
   const openRequest = useRef(0);
   const storedSchemaVersion = useRef<1 | 2>(1);
+  useEffect(()=>connectBlog(editor,metadata),[editor,metadata]);
   const recovery = useTufteDraftRecovery(editor, metadata, storedSchemaVersion);
 
   function installDocument(document: TufteDocument, state: EditorState, schemaVersion: 1 | 2, restore = false) {
@@ -305,12 +310,15 @@ export default function TuftePlaygroundPlugin({metadata}: {metadata: {current: T
 
   return (
     <>
+      <StructureSuggestion />
       <TufteDocumentCommandsPlugin onNotice={setNotice} />
       <TufteNoteStructurePlugin onNotice={setNotice} />
       <TufteNoteInteractionPlugin onNotice={setNotice} getDocumentAssets={() => metadata.current.assets} />
       <TufteNoteImageEditorPlugin onNotice={setNotice} />
       {previewModal}
-      <div className="tufte-playground-actions">
+      {embeddedBlog?<div className="tufte-playground-actions">
+        <DocumentCount editor={editor} /><span role="status">{notice}</span>
+      </div>:<div className="tufte-playground-actions">
         <button type="button" onClick={loadSample}>
           Open Tufte Sample
         </button>
@@ -377,7 +385,7 @@ export default function TuftePlaygroundPlugin({metadata}: {metadata: {current: T
         <DocumentCount editor={editor} />
         <span aria-live="polite" className="tufte-recovery-status">{recovery.status}</span>
         <span role="status">{notice}</span>
-      </div>
+      </div>}
     </>
   );
 }

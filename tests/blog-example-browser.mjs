@@ -1,3 +1,4 @@
+import {blogFields,insertLibraryImage} from './blog-fields.mjs';
 import assert from 'node:assert/strict';
 import {randomBytes} from 'node:crypto';
 import {cp,readFile,mkdtemp,rm} from 'node:fs/promises';
@@ -10,7 +11,7 @@ import {exportSite} from '../examples/blog/export.mjs';
 const root=await mkdtemp(join(tmpdir(),'tufte-blog-example-'));
 const rehearsal=await mkdtemp(join(tmpdir(),'tufte-blog-rehearsal-'));
 const token=randomBytes(32).toString('hex');
-const app=await startBlog({dataDirectory:root,adminToken:token});
+const app=await startBlog({dataDirectory:root,adminToken:token,...(process.env.SIMPLE_BLOG?{useWriter:false}:{})});
 let browser;
 let restoredApp;
 const endpoint=path=>app.origin+path;
@@ -30,7 +31,7 @@ try{
   const errors=[];
   const adminScriptRequests=new Set();
   page.on('request',request=>{
-    if (request.resourceType()==='script' && new URL(request.url()).pathname.startsWith('/admin/assets/'))
+    if (request.resourceType()==='script' && new URL(request.url()).pathname.startsWith('/admin/'))
       adminScriptRequests.add(request.url());
   });
   page.on('pageerror',error=>errors.push(error.message));
@@ -42,9 +43,7 @@ try{
   await status.filter({hasText:'Signed in.'}).waitFor();
   const loginScripts=adminScriptRequests.size;
   assert.ok(loginScripts>0,'Administrator shell should load a browser entry');
-  await page.getByLabel('New post title').fill('A & B');
-  await page.getByLabel('New post slug').fill('first-post');
-  await page.getByRole('button',{name:'Create draft'}).click();
+  await page.getByRole('button',{name:'New page'}).click();
   await status.filter({hasText:'Draft created.'}).waitFor().catch(async()=>{throw Error((await status.textContent())??'No create status');});
 
   const contextHeaders={origin:app.origin};
@@ -56,21 +55,24 @@ try{
   };
   const [created]=await api({action:'list'});
   const id=created.document.id;
+  const initialSlug=created.metadata.slug;
+  assert.match(initialSlug,/^page-[0-9-]+-[a-f0-9]{12}$/);
+  assert.equal(created.document.title,'제목 없음');
   assert.equal((await page.request.post(endpoint('/admin/api'),{data:{action:'list'},headers:{origin:'https://unrelated.example'}})).status(),403);
-  assert.equal((await fetch(endpoint('/posts/first-post/'))).status,404);
+  assert.equal((await fetch(endpoint('/posts/'+initialSlug+'/'))).status,404);
   assert.equal((await page.request.post(endpoint('/admin/upload'),{
     headers:{...contextHeaders,'content-type':'image/svg+xml'},data:Buffer.from('<svg width="10" height="10"></svg>'),
   })).status(),422);
-  await page.getByRole('textbox',{name:'Post body'}).click();
+  const fields=await blogFields(page);
+  await fields.setTitle('A & B');
+  await fields.body.click();
   assert.ok(adminScriptRequests.size>loginScripts,'Editor code should be fetched only when a draft opens');
   await page.keyboard.insertText('Published body');
   await page.getByLabel('Summary').fill('Filed under & tests');
   await page.getByLabel('Tags',{exact:true}).fill('테스트, publications');
-  await page.getByText('Add image',{exact:true}).click();
-  await page.getByLabel('Image alt text').fill('Managed picture');
-  await page.getByLabel('Image file').setInputFiles({name:'pixel.png',mimeType:'image/png',buffer:png});
+  await insertLibraryImage(page,'pixel.png',png,'Managed picture');
   await status.filter({hasText:'Image added.'}).waitFor();
-  const image=page.getByRole('img',{name:'Managed picture'});
+  const image=fields.scope.getByRole('img',{name:'Managed picture'});
   const assetPath=await image.getAttribute('src');
   assert.match(assetPath,/^\/assets\/[a-f0-9]{64}\.png$/);
   assert.equal((await fetch(endpoint(assetPath))).status,404);
@@ -80,27 +82,27 @@ try{
   assert.equal(await page.getByRole('button',{name:'Publish saved draft'}).isEnabled(),false);
 
   await page.getByRole('button',{name:'Preview',exact:true}).click();
-  await page.frameLocator('iframe').getByText('Published body').waitFor();
+  await page.frameLocator('iframe[title="Publication preview"]').getByText('Published body').waitFor();
   await page.getByRole('button',{name:'Save draft'}).click();
   await status.filter({hasText:'Draft saved.'}).waitFor();
   await page.getByRole('button',{name:'Publish saved draft'}).click();
   await status.filter({hasText:'Post published.'}).waitFor();
 
   const publicPage=await browser.newPage({javaScriptEnabled:false});
-  await publicPage.goto(endpoint('/posts/first-post/'));
+  await publicPage.goto(endpoint('/posts/'+initialSlug+'/'));
   await publicPage.getByRole('heading',{name:'A & B'}).waitFor();
   assert.equal(await publicPage.locator('script,[contenteditable]').count(),0);
-  const publicBody=await (await fetch(endpoint('/posts/first-post/'))).text();
+  const publicBody=await (await fetch(endpoint('/posts/'+initialSlug+'/'))).text();
   assert.match(publicBody,/A &amp; B/);
   assert.doesNotMatch(publicBody,/admin\/assets|tufte_blog_session/);
-  assert.ok(publicBody.includes(endpoint('/posts/first-post/')));
+  assert.ok(publicBody.includes(endpoint('/posts/'+initialSlug+'/')));
   const publicImage=await fetch(endpoint(assetPath));
   assert.equal(publicImage.headers.get('content-type'),'image/png');
   assert.equal(publicImage.headers.get('x-content-type-options'),'nosniff');
   assert.deepEqual(Buffer.from(await publicImage.arrayBuffer()),png);
   assert.match(await (await fetch(endpoint('/rss.xml'))).text(),/Filed under &amp; tests/);
   assert.match(await (await fetch(endpoint('/atom.xml'))).text(),/A &amp; B/);
-  assert.match(await (await fetch(endpoint('/sitemap.xml'))).text(),/posts\/first-post/);
+  assert.match(await (await fetch(endpoint('/sitemap.xml'))).text(),new RegExp('posts/'+initialSlug));
   assert.match(await (await fetch(endpoint('/robots.txt'))).text(),/Disallow: \/admin\//);
 
   const restoreURL=endpoint('/admin/recovery/'+id+'/editor');
@@ -127,17 +129,17 @@ try{
   assert.equal(backup.headers()['cache-control'],'no-store');
   assert.equal((await backup.json()).ok,true);
 
-  await page.getByLabel('Post title',{exact:true}).fill('Second edition');
+  await fields.setTitle('Second edition');
   await page.getByRole('button',{name:'Save draft'}).click();
   await status.filter({hasText:'Draft saved.'}).waitFor();
-  assert.match(await (await fetch(endpoint('/posts/first-post/'))).text(),/A &amp; B/);
+  assert.match(await (await fetch(endpoint('/posts/'+initialSlug+'/'))).text(),/A &amp; B/);
   await page.getByRole('button',{name:'Publish saved draft'}).click();
   await status.filter({hasText:'Post published.'}).waitFor();
-  await page.getByText('Slug and recovery',{exact:true}).click();
+  await page.getByText('Versions and recovery',{exact:true}).click();
   await page.getByLabel('Post slug',{exact:true}).fill('second-post');
   await page.getByRole('button',{name:'Rename'}).click();
   await status.filter({hasText:'Slug updated.'}).waitFor();
-  const redirect=await fetch(endpoint('/posts/first-post/'),{redirect:'manual'});
+  const redirect=await fetch(endpoint('/posts/'+initialSlug+'/'),{redirect:'manual'});
   assert.equal(redirect.status,308);
   assert.equal(redirect.headers.get('location'),'/posts/second-post/');
 
@@ -149,10 +151,10 @@ try{
   });
   assert.equal(reupload.status(),200);
 
-  await page.getByLabel('Post title',{exact:true}).fill('Private buffer title');
+  await fields.setTitle('Private buffer title');
   await page.getByRole('button',{name:'Save private recovery'}).click();
   await status.filter({hasText:'Private recovery saved.'}).waitFor();
-  await page.getByLabel('Post title',{exact:true}).fill('Changed unsaved title');
+  await fields.setTitle('Changed unsaved title');
   await page.getByRole('button',{name:'List recovery copies'}).click();
   await status.filter({hasText:'Private recovery copies loaded.'}).waitFor();
   const choices=page.getByRole('combobox',{name:'Recovery copy',exact:true});
@@ -160,14 +162,14 @@ try{
   page.once('dialog',dialog=>dialog.accept());
   await page.getByRole('button',{name:'Open recovery copy'}).click();
   await status.filter({hasText:'Recovery loaded into the editor.'}).waitFor();
-  assert.equal(await page.getByLabel('Post title',{exact:true}).inputValue(),'Private buffer title');
+  assert.equal(await fields.titleValue(),'Private buffer title');
   assert.equal((await api({action:'open',id})).draft.document.title,'Second edition');
-  await page.getByLabel('Post title',{exact:true}).fill('Second edition');
+  await fields.setTitle('Second edition');
 
   const publishedPath=join(root,'public-output');
   await exportSite({dataDirectory:root,output:publishedPath,baseURL:'https://blog.example/'});
   assert.match(await readFile(join(publishedPath,'posts','second-post','index.html'),'utf8'),/Second edition/);
-  assert.match(await readFile(join(publishedPath,'posts','first-post','index.html'),'utf8'),/https:\/\/blog.example\/posts\/second-post\//);
+  assert.match(await readFile(join(publishedPath,'posts',initialSlug,'index.html'),'utf8'),/https:\/\/blog.example\/posts\/second-post\//);
   assert.doesNotMatch(await readFile(join(publishedPath,'index.html'),'utf8'),/keep private|admin\/assets/);
   assert.deepEqual(await readFile(join(publishedPath,...assetPath.split('/').filter(Boolean))),png);
   await assert.rejects(exportSite({dataDirectory:root,output:publishedPath,baseURL:'https://blog.example/'}),{code:'EEXIST'});

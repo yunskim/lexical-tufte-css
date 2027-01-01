@@ -5,7 +5,11 @@ export type ElementFields={direction?:null|'ltr'|'rtl';format?:Alignment;indent?
 interface ElementBase<T extends string> extends ElementFields {type:T;version:1;children:JsonNode[]}
 type Element<T extends string,P={}> = ElementBase<T>&P;
 type Text<T extends string='text',P={}>={type:T;version:1;text:string;format:number;detail?:0|2;mode?:'normal';style?:''}&P;
-export type HostReference={namespace:string;kind:'document'|'note'|'task'|'asset';id:string};
+export const HOST_REFERENCE_KINDS=['document','note','task','asset','thread','revision'] as const;
+export type HostReference={namespace:string;kind:typeof HOST_REFERENCE_KINDS[number];id:string};
+export function isHostReferenceKind(value:unknown):value is HostReference['kind']{
+ return HOST_REFERENCE_KINDS.some(kind=>kind===value);
+}
 export type HostAssetLocator={namespace:string;assetId:string;revisionId?:string};
 export type ImageFields={src:string;alt:string;assetId?:string;hostAsset?:HostAssetLocator;width?:number;height?:number};
 export type JsonNode=

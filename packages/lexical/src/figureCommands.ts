@@ -1,7 +1,7 @@
 import {canonicalBlockType} from './blockSerialization.js';
-import {$addUpdateTag,$createTextNode,$getNodeByKey,$getSelection,$isParagraphNode,$isRangeSelection,$isNodeSelection,createCommand,COMMAND_PRIORITY_EDITOR,HISTORY_PUSH_TAG,type LexicalCommand,type LexicalEditor,type LexicalNode,type NodeKey} from 'lexical';
+import {RootNode,$getRoot,$createParagraphNode,$addUpdateTag,$createTextNode,$getNodeByKey,$getSelection,$isParagraphNode,$isRangeSelection,$isNodeSelection,createCommand,COMMAND_PRIORITY_EDITOR,HISTORY_PUSH_TAG,type LexicalCommand,type LexicalEditor,type LexicalNode,type NodeKey} from 'lexical';
 import {NODE_SCHEMA,isSafeURL,isIdentifier,type Diagnostic} from '@lexical-tufte/document';
-import {SectionNode,FigureNode,CaptionNode,$createFigureNode,$createCaptionNode,type FigureWidth} from './LayoutNodes.js';
+import {$createSectionNode,SectionNode,FigureNode,CaptionNode,$createFigureNode,$createCaptionNode,type FigureWidth} from './LayoutNodes.js';
 import {InlineImageNode,$createInlineImageNode} from './InlineImageNode.js';
 import {MarginnoteNode,$createMarginnoteNode} from './MarginnoteNode.js';
 import {$collectNoteIds} from './clipboardNotes.js';
@@ -70,7 +70,41 @@ export function registerFigureCommands(editor:LexicalEditor,onDiagnostic?:(diagn
   }
   return null;
  };
+ // Native range deletion may leave an empty figure or only its caption.
+ // Repair only a previously valid figure in this edit, never imported data.
+ const isImage=(n:LexicalNode)=>n.getType()==='tufte-inline-image'||n.getType()==='tufte-imagequilt';
  const registrations=[
+  editor.registerNodeTransform(FigureNode,figure=>{
+   if(!editor.isEditable()||!figure.isAttached())return;
+   const children=figure.getChildren();
+   // Range deletion across block images may unwrap a caption into inline children.
+   const phrasing=NODE_SCHEMA.paragraph.children!;
+   if(children.some(n=>isImage(n)||(!(n instanceof CaptionNode)&&!phrasing.includes(n.getType()))))return;
+   const key=figure.getKey();
+   const hadImage=editor.getEditorState().read(()=>{
+    const old=$getNodeByKey(key);
+    return old instanceof FigureNode&&old.getChildren().filter(isImage).length===1;
+   });
+   if(!hadImage)return;
+   const current=$getSelection();
+   const inside=$isRangeSelection(current)&&current.isCollapsed()&&current.anchor.key===key;
+   const paragraph=$createParagraphNode();
+   for(const child of children){
+    if(child instanceof CaptionNode)paragraph.append(...child.getChildren());
+    else paragraph.append(child);
+   }
+   figure.replace(paragraph);
+   if(inside)paragraph.selectStart();
+  }),
+  editor.registerNodeTransform(RootNode,root=>{
+   if(!editor.isEditable()||root.getChildren().some(n=>n.getType()!=='document-heading'))return;
+   const hadFigure=editor.getEditorState().read(()=>$getRoot().getChildren().some(
+    n=>n instanceof SectionNode&&n.getChildren().some(child=>child instanceof FigureNode)));
+   if(!hadFigure)return;
+   const paragraph=$createParagraphNode();
+   root.append($createSectionNode().append(paragraph));
+   if($getSelection())paragraph.selectStart();
+  }),
   editor.registerCommand(INSERT_TUFTE_FIGURE_COMMAND,payload=>{
    if(!payload||!isSafeURL(payload.src,'image')||typeof payload.alt!=='string'
      ||(payload.assetId!==undefined&&!isIdentifier(payload.assetId))

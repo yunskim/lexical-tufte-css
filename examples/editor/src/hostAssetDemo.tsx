@@ -1,6 +1,6 @@
 import {useState} from 'react';
 import {createRoot} from 'react-dom/client';
-import type {AssetProvider,AssetLocator,ResolvedAsset} from '@lexical-tufte/editor-ports';
+import {parseAssetPage,type AssetCatalog,type AssetProvider,type AssetLocator,type ResolvedAsset} from '@lexical-tufte/editor-ports';
 import type {JsonNode,TufteDocument} from '@lexical-tufte/document';
 import {TufteEditor} from '@lexical-tufte/editor-react';
 import fixture from '../../../fixtures/tufte/server-document.json';
@@ -53,6 +53,17 @@ function provider(namespace:string):AssetProvider{
   }
  };
 }
+// Opt-in example only. The host supplies this route or substitutes its IPC bridge.
+const catalog:AssetCatalog={
+ async search(query,signal){
+  const response=await fetch('/api/catalog/search',{
+   method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(query),signal,
+  });
+  if(!response.ok)throw Error('Asset search unavailable');
+  return parseAssetPage(await response.json());
+ }
+};
+const demoCatalog=new URLSearchParams(location.search).has('catalog');
 const firstAdapter=provider('alpha');
 const secondAdapter=provider('beta');
 
@@ -67,6 +78,7 @@ function documentFor(namespace:string):TufteDocument{
  return doc;
 }
 function Demo(){
+ const [choice,setChoice]=useState('');
  const [first,setFirst]=useState(()=>documentFor('alpha'));
  const [firstChanges,setFirstChanges]=useState(0);
  const [showFirst,setShowFirst]=useState(true);
@@ -86,7 +98,14 @@ function Demo(){
    <h2>Alpha 편집기</h2>
    <p data-testid="host-first-changes">변경 알림 {firstChanges}회</p>
    {showFirst&&<TufteEditor value={first} onChange={value=>{setFirst(value);setFirstChanges(count=>count+1);}} onError={error=>setErrors(values=>[...values,error.message])}
+    assetLibrary={demoCatalog?{
+     catalog,namespace:'alpha',
+     filters:[{label:'PDF',mediaTypes:['application/pdf']},{label:'모형',kinds:['model']}],
+     canSelect:item=>item.kind!=='unavailable',
+     onSelect:locator=>setChoice(JSON.stringify(locator)),
+    }:undefined}
     assetAdapter={firstAdapter} assetNamespace="alpha" ariaLabel="Alpha 편집기"/>}
+   {demoCatalog&&<output data-testid="catalog-choice">{choice}</output>}
    <pre data-testid="host-first-json" hidden>{JSON.stringify(first)}</pre>
   </section>
   <section data-testid="host-second">

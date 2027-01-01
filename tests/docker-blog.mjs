@@ -1,3 +1,4 @@
+import {insertLibraryImage} from './blog-fields.mjs';
 import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
 import {randomBytes} from 'node:crypto';
@@ -65,15 +66,12 @@ try {
   await page.getByLabel('Admin token').fill(token);
   await page.getByRole('button',{name:'Sign in'}).click();
   await status.filter({hasText:'Signed in.'}).waitFor();
-  await page.getByLabel('New post title').fill('Container rehearsal');
-  await page.getByLabel('New post slug').fill('container-rehearsal');
-  await page.getByRole('button',{name:'Create draft'}).click();
+  await page.getByRole('button',{name:'New page'}).click();
   await status.filter({hasText:'Draft created.'}).waitFor();
+  await page.getByLabel('Post title',{exact:true}).fill('Container rehearsal');
   await page.getByRole('textbox',{name:'Post body'}).click();
   await page.keyboard.insertText('Persisted from Docker');
-  await page.getByText('Add image',{exact:true}).click();
-  await page.getByLabel('Image alt text').fill('Container image');
-  await page.getByLabel('Image file').setInputFiles({name:'test.png',mimeType:'image/png',buffer:png});
+  await insertLibraryImage(page,'test.png',png,'Container image');
   await status.filter({hasText:'Image added.'}).waitFor();
   const asset = await page.getByRole('img',{name:'Container image'}).getAttribute('src');
   assert.match(asset,/^\/assets\//);
@@ -85,7 +83,7 @@ try {
   await page.getByLabel('Post title',{exact:true}).fill('Private container draft');
   await page.getByRole('button',{name:'Save draft'}).click();
   await status.filter({hasText:'Draft saved.'}).waitFor();
-  const article='/posts/container-rehearsal/';
+  const article='/posts/'+await page.getByLabel('Post slug',{exact:true}).inputValue()+'/';
 
   async function verifyPublished(site) {
     const response=await fetch(url(site)+article);

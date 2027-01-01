@@ -1,3 +1,4 @@
+import {embeddedBlog} from './blogWriter';
 import type {TufteDocument} from '@lexical-tufte/document';
 import {$getRoot, $isParagraphNode, type LexicalEditor} from 'lexical';
 import {useEffect, useRef, useState} from 'react';
@@ -139,6 +140,7 @@ export function useTufteDraftRecovery(
   }
 
   useEffect(() => {
+    if(embeddedBlog)return;
     try {
       baseline.current = currentDocument();
     } catch {

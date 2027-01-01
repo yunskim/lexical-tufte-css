@@ -23,7 +23,7 @@ export async function exportSite({dataDirectory,output,baseURL,title='Tufte Blog
   const files=new Map();
   const sources=new Set(publicPosts.value.flatMap(post=>post.publication.snapshot.assetSources));
   for(const src of sources){
-    const match=/^\/assets\/([a-f0-9]{64}\.(?:png|jpg|gif|webp))$/.exec(src);
+    const match=/^\/assets\/([a-f0-9]{64}\.(?:png|jpg|gif|webp|pdf|mp4|webm))$/.exec(src);
     const image=match&&await images.read(match[1]);
     if(!image)throw Error('A referenced publication asset is missing or invalid');
     files.set(src,image.bytes);

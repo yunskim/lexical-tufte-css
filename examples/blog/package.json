@@ -14,6 +14,7 @@
     "@lexical-tufte/adapter-fs": "workspace:*",
     "@lexical-tufte/blog": "workspace:*",
     "@lexical-tufte/document": "workspace:*",
+    "@lexical-tufte/editor-ports": "workspace:*",
     "@lexical-tufte/render": "workspace:*",
     "@lexical-tufte/theme": "workspace:*"
   },

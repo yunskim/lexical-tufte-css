@@ -1,3 +1,4 @@
+import {publicationAssetSources} from './publicAssets.js';
 import {isIdentifier,isTimestamp,validatePostRecordV2,type PostRecordV2,type Result,type AssetRef,type TufteDocument} from '@lexical-tufte/document';
 import {renderArticle,RENDER_PROFILE} from '@lexical-tufte/render';
 
@@ -71,9 +72,7 @@ export class SqlitePublicationStore{
    }
    const {editorFormat:_,schemaVersion:__,...legacy}=draft.value.document;
    const rendered=renderArticle({...legacy,schemaVersion:1} satisfies TufteDocument);if(!rendered.ok)return rendered;
-   const sources=new Set(draft.value.document.assets.map(asset=>asset.src));
-   const scan=(node:{type:string;src?:string;children?:unknown[]})=>{if((node.type==='tufte-inline-image'||node.type==='tufte-imagequilt')&&node.src)sources.add(node.src);for(const child of node.children??[])scan(child as Parameters<typeof scan>[0]);};
-   scan(draft.value.document.lexicalState.root);
+   const sources=new Set(publicationAssetSources({...legacy,schemaVersion:1}));
    for(const src of sources)if(!await options.assetExists(src))return fail('MISSING_PUBLICATION_ASSET','A referenced publication asset is unavailable');
    let noOp:PublishedSnapshot|null=null;
    if(allowNoOp&&head.snapshotId!==null&&sources.size===0&&draft.value.document.assets.length===0){

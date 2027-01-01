@@ -2273,3 +2273,7 @@ P1.2 브라우저 범위: rich copy/paste의 ID·링크·이미지, note 전체 
 - 인증 거부 시 403 오류 envelope 및 no-store를 즉시 반환한다. 승인 결과는 요청 상태에 보존해 엔드포인트에서 중복 호출하지 않는다.
 - 미인증 요청의 잘못된 Content-Type 우선순위 및 인증 콜백 1회 실행 회귀 테스트를 작성했다.
 - 테스트/CI 미실행. 실제 호스트 제공자 연결과 실행 검증은 여전히 필요하다.
+
+## 0.1.0-rc.1
+
+P5 · E272 · M253. Portable Node.js server, three starter articles, media publication, published-post search and incoming links. Verified a clean install, isolated restore and the public playground with desktop and phone viewport sizes in Chromium. Physical phones, Windows and cross-browser playback remain unverified. Vector search and recommendations are optional provider contracts.

@@ -47,7 +47,7 @@ ENV NODE_ENV=production \
 COPY --from=runtime-dependencies /workspace/ /app/
 COPY --from=build /artifacts/ /app/
 COPY --from=build /workspace/examples/blog/dist/ examples/blog/dist/
-COPY examples/blog/server.mjs examples/blog/export.mjs examples/blog/healthcheck.mjs examples/blog/
+COPY examples/blog/commons.mjs examples/blog/server.mjs examples/blog/export.mjs examples/blog/healthcheck.mjs examples/blog/
 COPY LICENSE THIRD_PARTY_NOTICES.md /app/
 COPY licenses/ /app/licenses/
 RUN apt-get -o APT::Update::Error-Mode=any update && \

@@ -6,6 +6,7 @@ import {NOTE_TOGGLE_ACCESSIBLE_NAME} from './index.js';
 import {parseTufteMediaFragment} from './htmlMediaFragment.js';
 import {HOST_REFERENCE_ATTRIBUTES,HOST_REFERENCE_CLASS} from './hostReferenceDOM.js';
 import {isIdentifier,isSafeURL} from './schema.js';
+import {isHostReferenceKind} from './types.js';
 import type {Alignment,ElementFields,HeadingCodeRange,JsonNode,TufteDocument,ValidationResult} from './types.js';
 import {validateDocument} from './validate.js';
 
@@ -229,7 +230,7 @@ export function parseTufteHTMLDocument(
       const data=HOST_REFERENCE_ATTRIBUTES;
       const {attrs,fields}=layout(entry,[HOST_REFERENCE_CLASS],Object.values(data));
       const kind=attrs[data.kind];
-      if(kind!=='document'&&kind!=='note'&&kind!=='task'&&kind!=='asset')return unsupported(entry,'Invalid published host reference');
+      if(!isHostReferenceKind(kind))return unsupported(entry,'Invalid published host reference');
       output.push(element('host-link',inline(inner,format),{...fields,reference:{
        id:attrs[data.id]??'',namespace:attrs[data.namespace]??'',kind,
       }}));

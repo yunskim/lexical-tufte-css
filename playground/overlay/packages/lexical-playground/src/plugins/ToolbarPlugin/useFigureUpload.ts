@@ -1,3 +1,4 @@
+import {embeddedBlog,staticDemo} from '../blogWriter';
 import {
   IMAGE_UPLOAD_EXTENSIONS,
   IMAGE_UPLOAD_LIMIT,
@@ -14,7 +15,7 @@ const store: AssetStore = {
       const abort = () => xhr.abort();
       const cleanup = () => signal.removeEventListener('abort', abort);
       signal.throwIfAborted();
-      xhr.open('POST', '/__tufte-assets/upload');
+      xhr.open('POST', embeddedBlog?'/admin/upload':'/__tufte-assets/upload');
       xhr.responseType = 'json';
       xhr.setRequestHeader('Content-Type', file.type);
       xhr.upload.onprogress = (event) =>
@@ -25,17 +26,17 @@ const store: AssetStore = {
       xhr.onerror = () =>
         reject(new Error('The upload connection failed. Try again.'));
       xhr.onload = () => {
-        const asset: StoredImageAsset | null = xhr.response;
+        const asset: StoredImageAsset | null = embeddedBlog?xhr.response?.value:xhr.response;
         const extension =
           IMAGE_UPLOAD_EXTENSIONS[file.type as StoredImageAsset['mimeType']];
         if (
-          xhr.status !== 201 ||
+          xhr.status !== (embeddedBlog?200:201) ||
           !asset ||
           !/^[0-9a-f]{64}$/.test(asset.sha256) ||
           asset.mimeType !== file.type ||
           asset.byteLength !== file.size ||
           asset.id !== 'upload-' + asset.sha256 ||
-          asset.src !== '/tufte-assets/' + asset.sha256 + '.' + extension
+          asset.src !== (embeddedBlog?'/assets/':'/tufte-assets/') + asset.sha256 + '.' + extension
         ) {
           reject(
             new Error(
@@ -95,6 +96,7 @@ export function useFigureUpload() {
 
   async function upload() {
     if (!file || pending.current) return;
+    if(staticDemo){setNotice('File uploads require the installed blog.');return;}
     const request = new AbortController();
     pending.current = request;
     setNotice('');

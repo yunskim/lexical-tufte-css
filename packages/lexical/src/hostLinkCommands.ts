@@ -1,5 +1,5 @@
 import {$addUpdateTag,$getSelection,$isRangeSelection,$isTextNode,COMMAND_PRIORITY_EDITOR,HISTORY_PUSH_TAG,createCommand,type LexicalCommand,type LexicalEditor} from 'lexical';
-import {NODE_SCHEMA,type Diagnostic,type HostReference} from '@lexical-tufte/document';
+import {NODE_SCHEMA,type Diagnostic,isHostReferenceKind,type HostReference} from '@lexical-tufte/document';
 import {HostLinkNode,$createHostLinkNode} from './HostLinkNode.js';
 
 export const INSERT_HOST_LINK_COMMAND:LexicalCommand<HostReference>=createCommand('INSERT_HOST_LINK');
@@ -15,7 +15,7 @@ export function registerHostLinkCommands(editor:LexicalEditor,onDiagnostic?:(dia
     Object.keys(reference).some(k=>!['namespace','kind','id'].includes(k))||
     typeof reference.namespace!=='string'||!reference.namespace.trim()||reference.namespace.length>128||
     typeof reference.id!=='string'||!reference.id.trim()||reference.id.length>256||
-    !['document','note','task','asset'].includes(reference.kind))
+    !isHostReferenceKind(reference.kind))
    return reject('INVALID_REFERENCE','내부 링크 식별자가 올바르지 않습니다.');
   const selection=$getSelection();
   if(!$isRangeSelection(selection)||selection.isCollapsed()||editor.isComposing()||
