@@ -42,6 +42,38 @@ try {
     }else{
       await p.locator('.marginnote').waitFor();
     }
+    const demo=p.locator('.link-demo');
+    const control=demo.locator('button');
+    if(width===390)await p.emulateMedia({reducedMotion:'reduce'});
+    await p.locator('#links').evaluate(el=>el.scrollIntoView());
+    if(width===390){
+      await demo.getByText('Play demo').waitFor();
+      await control.tap();
+    }
+    await demo.locator('.link-menu.visible small',{hasText:'Page'}).waitFor();
+    if(width<500)await control.tap();
+    else {
+      await control.focus();
+      await p.keyboard.press('Space');
+    }
+    await demo.getByText('Resume demo').waitFor();
+    await fits();
+    await control.click();
+    await demo.locator('.link-menu.visible small',{hasText:'Asset'}).waitFor();
+    await fits();
+    await demo.getByText('Replay demo').waitFor();
+    for(const a of await demo.locator('a').all()){
+      const response=await p.request.get(await a.evaluate(el=>el.href));
+      assert.ok(response.ok(),response.url());
+      assert.ok(response.headers()['content-type'].includes(
+        (await a.textContent()).includes('rain')?'image/png':'text/html'));
+    }
+    await control.focus();
+    await p.keyboard.press('Enter');
+    await demo.getByText('Pause demo').waitFor();
+    await p.keyboard.press(engine===webkit?'Alt+Tab':'Tab');
+    await demo.getByText('Replay demo').waitFor();
+    assert.ok(await demo.locator('a').first().evaluate(el=>el===document.activeElement));
     await p.locator('a[href="#install"]').click();
     await fits();
     await p.evaluate(()=>document.documentElement.style.fontSize='200%');

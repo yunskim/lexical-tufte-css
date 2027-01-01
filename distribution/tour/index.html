@@ -65,7 +65,23 @@
       <p>Explore the <a href="sample/">three sample posts</a> included with the blog. Follow a link from <a href="sample/posts/connections/">How one page leads to another</a> to the rainfall chart. At the end, <em>Linked from</em> shows which articles lead back to it.</p>
       <h2>Writing and publishing</h2>
       <p>Start with a title and write directly on the page. The blog saves your draft as you go. Add a summary and tags below the article when you’re ready. Preview it before publishing.</p>
-      <p>Type <code>[[</code> followed by a few words, then press Tab to link to a matching post or asset. Try <code>[[Five mornings</code> in a fresh installation to find the chart above.</p>
+      <h3 id="links">Link a page or an asset</h3>
+      <p>Type <code>[[</code> and a few words. Add <code>page:</code> or <code>asset:</code> after the brackets to narrow the search. Press Tab to insert the highlighted link.</p>
+      <div class="link-demo">
+        <button type="button" hidden>Play demo</button>
+        <div class="link-lines">
+          <div>Essay · <a href="sample/posts/margins/">Reading in the margins</a>.</div>
+          <div>Chart · <a href="sample/assets/622684ba83150542d4f5c6182e90a02b3aab6fa5e5421de3b304173949665d0d.png">Five mornings of rain</a>.</div>
+        </div>
+        <div class="link-motion" aria-hidden="true" hidden>
+          <div class="link-typing"></div>
+          <div class="link-menu">
+            <div><span></span><small></small></div>
+            <footer>↑ ↓ Choose · <strong>Tab</strong> Insert · Esc Cancel</footer>
+          </div>
+        </div>
+      </div>
+      <script src="links.js" defer></script>
       <p><a href="../">Try the editor in your browser</a>. The playground opens the original Tufte CSS example. You can edit it without an account. The installed blog adds private drafts, uploads, publishing and backups.</p>
     </section>
     <section id="install">
