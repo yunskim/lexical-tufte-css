@@ -43,14 +43,16 @@ try {
       await p.locator('.marginnote').waitFor();
     }
     const demo=p.locator('.link-demo');
-    const control=demo.locator('button');
+    const control=demo.getByRole('button');
+    const picker=demo.getByRole('combobox');
+    const options=demo.getByRole('option');
     if(width===390)await p.emulateMedia({reducedMotion:'reduce'});
     await p.locator('#links').evaluate(el=>el.scrollIntoView());
     if(width===390){
       await demo.getByText('Play demo').waitFor();
       await control.tap();
     }
-    await demo.locator('.link-menu.visible small',{hasText:'Page'}).waitFor();
+    await demo.locator('[aria-selected=true] small',{hasText:'Page'}).waitFor();
     if(width<500)await control.tap();
     else {
       await control.focus();
@@ -59,21 +61,40 @@ try {
     await demo.getByText('Resume demo').waitFor();
     await fits();
     await control.click();
-    await demo.locator('.link-menu.visible small',{hasText:'Asset'}).waitFor();
+    await demo.locator('[aria-selected=true] small',{hasText:'Asset'}).waitFor();
     await fits();
     await demo.getByText('Replay demo').waitFor();
-    for(const a of await demo.locator('a').all()){
-      const response=await p.request.get(await a.evaluate(el=>el.href));
+    const result=demo.getByRole('link');
+    const verify=async kind=>{
+      assert.equal(await result.count(),1);
+      const response=await p.request.get(await result.evaluate(el=>el.href));
       assert.ok(response.ok(),response.url());
-      assert.ok(response.headers()['content-type'].includes(
-        (await a.textContent()).includes('rain')?'image/png':'text/html'));
-    }
+      assert.ok(response.headers()['content-type'].includes(kind==='Asset'?'image/png':'text/html'));
+    };
+    await verify('Asset');
     await control.focus();
     await p.keyboard.press('Enter');
     await demo.getByText('Pause demo').waitFor();
-    await p.keyboard.press(engine===webkit?'Alt+Tab':'Tab');
-    await demo.getByText('Replay demo').waitFor();
-    assert.ok(await demo.locator('a').first().evaluate(el=>el===document.activeElement));
+    await picker.focus();
+    await p.keyboard.press('Enter');
+    await options.nth(1).waitFor();
+    await p.keyboard.press('ArrowDown');
+    assert.equal(await options.nth(1).getAttribute('aria-selected'),'true');
+    await p.keyboard.press('Tab');
+    await verify('Asset');
+    await picker.click();
+    await p.keyboard.press('ArrowDown');
+    await p.keyboard.press('ArrowUp');
+    await p.keyboard.press('Enter');
+    await verify('Page');
+    await picker.click();
+    if(width<500)await options.nth(1).tap();
+    else await options.nth(1).click();
+    await verify('Asset');
+    await picker.click();
+    await p.keyboard.press('Escape');
+    assert.equal(await result.count(),2);
+    assert.ok(await picker.evaluate(el=>el===document.activeElement));
     await p.locator('a[href="#install"]').click();
     await fits();
     await p.evaluate(()=>document.documentElement.style.fontSize='200%');

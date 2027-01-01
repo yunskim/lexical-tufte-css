@@ -95,6 +95,28 @@ try{
    if(width<500)await choice.tap();else await page.keyboard.press('Enter');
    await paragraph.locator('a[href^="/assets/"]').waitFor();
    assert.equal(await link.innerText(),'Five mornings of rain');
+   // The sample page and the image share a title. Check the actual destination.
+   const options=menu.getByRole('option');
+   for(const action of ['Tab','Enter','pointer']){
+    await type(' [[five mornings');
+    await options.nth(1).waitFor();
+    assert.deepEqual(await options.locator('small').allTextContents(),['Page','Asset']);
+    const target=action==='Enter'?0:1;
+    const kind=await options.nth(target).locator('small').innerText();
+    const destination=paragraph.locator(kind==='Page'?'a[href="/posts/figures/"]':'a[href^="/assets/"]');
+    const count=await destination.count();
+    if(action==='pointer'){
+     if(width<500)await options.nth(target).tap();
+     else await options.nth(target).click();
+    }else{
+     await page.keyboard.press('ArrowDown');
+     if(!target)await page.keyboard.press('ArrowUp');
+     await page.keyboard.press(action);
+    }
+    await destination.nth(count).waitFor();
+    await menu.waitFor({state:'hidden'});
+    assert.ok((await paragraph.textContent()).endsWith('Five mornings of rain'));
+   }
    await type(' [[five mornings');
    await menu.getByRole('option').nth(1).waitFor();
    await page.keyboard.press('ArrowDown');
