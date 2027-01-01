@@ -7,6 +7,7 @@ const menu = demo.querySelector('.link-menu');
 const list = menu.querySelector('[role=listbox]');
 const [down, tab] = menu.querySelectorAll('strong');
 const lines = demo.querySelector('.link-lines');
+const figure = demo.querySelector('.link-figure');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const query = '[[five mornings';
 let step = 0;
@@ -41,7 +42,7 @@ function stop(label) {
   playback.textContent = label;
 }
 
-function finish(index) {
+function finish(index, linkOnly = false) {
   stop('Replay demo');
   step = 0;
   autoplay = false;
@@ -49,10 +50,12 @@ function finish(index) {
   picker.setAttribute('aria-expanded', 'false');
   picker.removeAttribute('aria-activedescendant');
   Array.from(lines.children).forEach((line, i) => line.hidden = index != null && i !== index);
-  lines.hidden = false;
+  figure.hidden = index !== 1 || linkOnly;
+  lines.hidden = !figure.hidden;
 }
 
 function render(length, index) {
+  figure.hidden = true;
   lines.hidden = true;
   motion.hidden = false;
   typing.textContent = query.slice(0, length);
@@ -87,7 +90,7 @@ function manual(index) {
 playback.onclick = () => timer ? stop('Resume demo') : play();
 picker.onclick = () => manual(0);
 controls.addEventListener('keydown', event => {
-  if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  if (event.altKey || event.ctrlKey || event.metaKey || (event.shiftKey && event.key !== 'Enter')) return;
   const key = event.key;
   if (key === 'ArrowDown' || key === 'ArrowUp') {
     event.preventDefault();
@@ -98,7 +101,7 @@ controls.addEventListener('keydown', event => {
   } else if (event.target === picker && step === 0 && !motion.hidden && !menu.hidden &&
              (key === 'Tab' || key === 'Enter')) {
     event.preventDefault();
-    finish(selected);
+    finish(selected, event.shiftKey);
   }
 });
 reduced.addEventListener('change', () => finish());

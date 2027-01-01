@@ -1,0 +1,1 @@
+import"./main-CxUaaeZs.js";import{n as a,r as e}from"./chunk-EIO257PC-LeaRDmgl.js";var r=import.meta.url?new URL(import.meta.url):void 0;typeof window>"u"&&typeof self<"u"&&(self.onmessage=async r=>{if(r.data.command===a.Subset){let a=await e(r.data.arrayBuffer,r.data.codePoints);self.postMessage(a,{transfer:[a]})}});export{r as WorkerUrl};

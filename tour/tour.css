@@ -110,3 +110,6 @@ fieldset figcaption { color: var(--blog-muted); }
 @media (prefers-color-scheme: dark) {
   .link-menu strong.pressed { color: #111; }
 }
+
+.link-demo .link-figure { margin: 0; max-width: 100%; }
+.link-figure img { display: block; width: 100%; height: auto; }
