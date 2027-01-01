@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Blog tour · Lexical Tufte CSS</title>
+  <meta name="description" content="See a self-hosted Tufte blog from both sides. Compare a published essay with its editor, browse three sample posts and try writing in the playground.">
+  <meta property="og:image" content="https://yunskim.github.io/lexical-tufte-css/tour/edit1100.png">
+  <link rel="icon" href="../lexical-tufte-css.svg">
+  <link rel="stylesheet" href="sample/theme/full-page.css">
+  <link rel="stylesheet" href="tour.css">
+</head>
+<body class="blog-site">
+  <nav class="blog-nav" aria-label="Blog tour">
+    <a href="../">Playground</a>
+    <a href="sample/">Sample blog</a>
+    <a href="#assets">Assets</a>
+    <a href="#install">Install</a>
+  </nav>
+  <article class="tufte-article">
+    <h1>Lexical Tufte CSS</h1>
+    <p class="subtitle">A self-hosted blog for long-form writing</p>
+    <p class="intro">Write an essay in the layout your readers will see. Keep images, PDFs and videos in <a href="#assets">one searchable library</a> and reuse them across posts.</p>
+    <fieldset>
+      <legend>Blog screenshots</legend>
+      <input id="edit" name="view" type="radio" checked><label for="edit">Edit</label>
+      <input id="read" name="view" type="radio"><label for="read">Read</label>
+
+      <figure class="edit">
+        <picture><source media="(max-width: 650px)" srcset="edit390.png" width="585" height="1155">
+          <img src="edit1100.png" width="1650" height="1020" alt="The writing toolbar above Five mornings of rain, with an editable chart caption."></picture>
+        <figcaption>Edit the caption beneath the chart. The image keeps its own alternative text.</figcaption>
+      </figure>
+      <figure class="read">
+        <picture><source media="(max-width: 650px)" srcset="read390.png" width="585" height="1155">
+          <img src="read1100.png" width="1650" height="1020" alt="The same article on the public blog, with the site navigation in place of editing tools."></picture>
+        <figcaption>Readers see the published version while you work on the next draft. <a href="sample/posts/figures/">Read this post</a>.</figcaption>
+      </figure>
+    </fieldset>
+    <section id="assets">
+      <h2>One asset library for every post</h2>
+      <p>Open <strong>Assets</strong> before you start a draft. Upload your files once and use them in as many posts as you like.</p>
+      <div class="library">
+        <div>
+          <p>Group field notes, charts and videos in a collection. Find a file later by searching its title or filtering by collection.</p>
+          <p>In a draft, choose a file and select <em>Insert into draft</em>. A chart becomes a figure with a caption you can edit on the page. Readers can open a PDF or play a video in the published post.</p>
+          <p>Need a photograph? Choose <strong>Public images</strong> to search Wikimedia Commons. Save a result for later or insert it directly. The blog keeps a local copy and adds the author, source and license in the margin. Check the source before publishing.</p>
+        </div>
+        <figure>
+          <a href="library1100.png"><img src="library1100.png" loading="lazy" width="1152" height="1206" alt="Enlarge the Assets screenshot showing the Apollo photograph, a video, a PDF and the rainfall chart."></a>
+          <figcaption>My assets includes your own uploads and saved Commons images. Each file can be up to 10 MiB.</figcaption>
+        </figure>
+      </div>
+      <h3>Where the credit goes</h3>
+      <p>Here’s the photograph from the library above. The caption is yours to write. On a phone, tap ⊕ to see the credit.</p>
+      <figure class="example">
+        <label for="source" class="margin-toggle">⊕</label><input id="source" type="checkbox" class="margin-toggle" aria-label="Toggle photograph credit"><span class="marginnote">NASA/Apollo 17 crew · <a href="https://commons.wikimedia.org/?curid=43894484">The Earth seen from Apollo 17 (Wikimedia Commons)</a> · <a href="https://creativecommons.org/publicdomain/mark/1.0/">Public domain</a></span>
+        <img src="earth.jpg" width="330" height="330" loading="lazy" alt="Earth against black space, with Africa and Antarctica visible under bands of cloud.">
+        <figcaption>Clouds curl across the Indian Ocean, east of Madagascar.</figcaption>
+      </figure>
+    </section>
+    <section>
+      <h2>Reading in the margins</h2>
+      <p>A reader can follow the argument without losing their place.<label for="note" class="margin-toggle sidenote-number"></label><input id="note" type="checkbox" class="margin-toggle" aria-label="Toggle example sidenote"><span class="sidenote">This is a working sidenote. On a phone, tap its number again to close it.</span> Tufte CSS puts notes beside the passage they explain. On a narrow screen, tap the raised number to open a note.</p>
+      <p>Explore the <a href="sample/">three sample posts</a> included with the blog. Follow a link from <a href="sample/posts/connections/">How one page leads to another</a> to the rainfall chart. At the end, <em>Linked from</em> shows which articles lead back to it.</p>
+      <h2>Writing and publishing</h2>
+      <p>Start with a title and write directly on the page. The blog saves your draft as you go. Add a summary and tags below the article when you’re ready. Preview it before publishing.</p>
+      <p>Type <code>[[</code> followed by a few words, then press Tab to link to a matching post or asset. Try <code>[[Five mornings</code> in a fresh installation to find the chart above.</p>
+      <p><a href="../">Try the editor in your browser</a>. The playground opens the original Tufte CSS example. You can edit it without an account. The installed blog adds private drafts, uploads, publishing and backups.</p>
+    </section>
+    <section id="install">
+      <h2>Run your own blog</h2>
+      <p>Install <a href="https://nodejs.org/">Node.js 24 or newer</a> and unpack the portable ZIP from <a href="https://github.com/yunskim/lexical-tufte-css/releases">GitHub Releases</a>. In the extracted folder, run <code>node start.mjs</code>.</p>
+      <p>Open <a href="http://127.0.0.1:5192/">your local blog</a>. In a second terminal, run <code>node start.mjs token</code> from the same folder to sign in to <a href="http://127.0.0.1:5192/admin/">the editor</a>. Keep that token private.</p>
+      <p>The blog supports one administrator and stores files on your machine. You can back up your data or export a static site. See the <a href="https://github.com/yunskim/lexical-tufte-css/blob/main/docs/INSTALL.md">installation guide</a> before hosting it online.</p>
+      <p><a href="https://github.com/yunskim/lexical-tufte-css">View the source on GitHub</a> · MIT license</p>
+    </section>
+  </article>
+</body>
+</html>

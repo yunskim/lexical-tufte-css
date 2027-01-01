@@ -282,7 +282,10 @@ function App(): JSX.Element {
           {!embeddedBlog&&<header className="editor-brand">
             <img src="/lexical-tufte-css.svg" alt="" width={36} height={36} />
             <span>lexical-tufte-css</span>
-            {staticDemo&&<a href="https://github.com/yunskim/lexical-tufte-css/releases">Install</a>}
+            {staticDemo&&<nav aria-label="Blog">
+              <a href="/lexical-tufte-css/tour/">Blog tour</a>
+              <a href="https://github.com/yunskim/lexical-tufte-css/releases">Install</a>
+            </nav>}
           </header>}
           {isRichText && isCollab ? (
             useCollabV2 ? (

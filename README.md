@@ -2,7 +2,7 @@
 
 A browser editor and a small, self-hosted blog for writing essays with [Lexical](https://lexical.dev/) and [Tufte CSS](https://edwardtufte.github.io/tufte-css/). Write in the layout your readers will see.
 
-[Try the playground](https://yunskim.github.io/lexical-tufte-css/)
+[Take the blog tour](https://yunskim.github.io/lexical-tufte-css/tour/) · [Explore Assets](https://yunskim.github.io/lexical-tufte-css/tour/#assets) · [Try the playground](https://yunskim.github.io/lexical-tufte-css/)
 
 ## Install
 

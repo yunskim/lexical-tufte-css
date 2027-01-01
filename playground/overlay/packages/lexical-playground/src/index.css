@@ -2004,6 +2004,8 @@ button.item.dropdown-item-active i {
   }
 }
 
+.editor-brand:has(nav) { flex-wrap: wrap; row-gap: 0; }
+.editor-brand nav { display: flex; gap: 1rem; }
 .editor-brand a {
   display: inline-flex;
   min-height: 44px;

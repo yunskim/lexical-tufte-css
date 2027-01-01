@@ -57,3 +57,7 @@ for(const file of ['index.html',...readdirSync(join(site,'assets')).filter(n=>n.
   if(source!==updated)writeFileSync(path,updated);
 }
 writeFileSync(join(site,'.nojekyll'),'');
+
+// Generate only the bundled examples, never articles from the operator's store.
+const {buildTour}=await import('./build-tour.mjs');
+await buildTour(out,site,base);
