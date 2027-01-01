@@ -125,4 +125,4 @@ When you insert a Commons image, the description stays in an editable figcaption
 
 ## React without the blog
 
-See the [standalone editor](https://github.com/yunskim/lexical-tufte-css/tree/v0.1.0-rc.3/distribution/editor) for installation, JSON state, reference providers and asset insertion.
+See the [standalone editor](https://github.com/yunskim/lexical-tufte-css/tree/v0.1.0-rc.4/distribution/editor) for installation, JSON state, reference providers and asset insertion.
