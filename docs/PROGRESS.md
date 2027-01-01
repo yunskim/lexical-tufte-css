@@ -2285,3 +2285,7 @@ P3 / P5 / P6 · E273, E274 · M254, M255. Authenticated readers can open a post 
 ## Inline references and library navigation
 
 P3 / P5 · E275 · M256. The editor accepts multiword page, asset, task and thread triggers through a host provider. The blog exposes publications and uploaded media. The playground uses local examples. Asset library sits next to New page on the post list. Local checks passed for all eight packages, the host harness, the library and the portable blog at 375 and 1280 pixels in Brave and WebKit. Physical keyboards with a Korean IME, screen readers, physical touch devices and a live workspace provider remain unverified.
+
+## 0.1.0-rc.2
+
+Posts searches and opens articles. Assets manages files. Insert → Reference and inline completion share the host search provider. Tested the packaged browser flows in Chromium and WebKit at phone and desktop widths. Physical devices and native IME input remain unverified.

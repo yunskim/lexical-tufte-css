@@ -1,6 +1,8 @@
 import {OPEN_TUFTE_NOTE_IMAGE_EDITOR_COMMAND} from '@lexical-tufte/editor-react';
 import {
   $canConvertTufteNote,
+  $canInsertReference,
+  OPEN_REFERENCE_COMMAND,
   $canInsertTufteNoteAt,
   $createCaptionNode,
   $createFullwidthNode,
@@ -235,6 +237,7 @@ export default function TufteBlockMenu({
       ?.getChildren()
       .find(node => node instanceof InlineImageNode);
     return {
+      reference: $canInsertReference(),
       inSection: !!block,
       list: !!block && !!$selectedAncestor('list'),
       definitionList: !!block && !!$selectedAncestor('tufte-definition-list'),
@@ -295,6 +298,20 @@ export default function TufteBlockMenu({
               insertBlock(() =>
                 $createFullwidthNode().append($createParagraphNode()),
               ),
+            sectionHint,
+          ],
+        ]}
+      />
+      <TufteMenuGroup
+        label="Links and Code"
+        items={[
+          [actions.reference, () => editor.dispatchCommand(OPEN_REFERENCE_COMMAND, undefined),
+            availability.reference ? undefined : 'Place the cursor in body text.'],
+          [actions.link, insertLink, textHint],
+          [actions.inlineCode, () => actions.inlineCode.run(editor), textHint],
+          [
+            actions.codeBlock,
+            () => insertBlock(() => $createTufteCodeNode()),
             sectionHint,
           ],
         ]}
@@ -519,18 +536,6 @@ export default function TufteBlockMenu({
           [
             actions.video,
             () => openTufteInsertDialog(editor, showModal, 'video'),
-            sectionHint,
-          ],
-        ]}
-      />
-      <TufteMenuGroup
-        label="Links and Code"
-        items={[
-          [actions.link, insertLink, textHint],
-          [actions.inlineCode, () => actions.inlineCode.run(editor), textHint],
-          [
-            actions.codeBlock,
-            () => insertBlock(() => $createTufteCodeNode()),
             sectionHint,
           ],
         ]}

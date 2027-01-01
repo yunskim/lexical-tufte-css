@@ -1,4 +1,4 @@
-import {defaultAssetCaption} from '@lexical-tufte/editor-ports';
+import {defaultAssetCaption,referenceScore} from '@lexical-tufte/editor-ports';
 import {lazy, Suspense, useEffect, useRef, useState, type FormEvent} from 'react';
 import {createRoot} from 'react-dom/client';
 import {canonicalizeDocument,validateDocument, type PostRecordV2, type TufteDocument} from '@lexical-tufte/document';
@@ -344,17 +344,18 @@ function BlogEditor() {
     });
   }
   function choosePost(id:string){
+    setPostSearch('');
     if(entry?.draft.document.id===id){postDialog.current?.close();return;}
     if(!canLeave())return;
     postDialog.current?.close();
     void perform(async()=>{await flush();if(entry)forget(entry.draft.document.id);await load(id);return 'Draft loaded.';});
   }
-  const [linking,setLinking]=useState(false);
+  const [postSearch,setPostSearch]=useState('');
+  const visiblePosts=postSearch.trim()?posts.filter(({document,metadata})=>
+    Number.isFinite(referenceScore(postSearch,document.title,[metadata.slug,metadata.summary,...metadata.tags].join(' ')))):posts;
+  const fallbackReferences=useRef<HTMLDialogElement>(null);
   function insertPost(url:string,title:string){
-    if(useWriter){
-      if(!writer.current)throw Error('Wait for the editor to open.');
-      writer.current.link(url,title);
-    }else setDraft(current=>{
+    setDraft(current=>{
       if(!current)return current;
       const document=structuredClone(current.document);
       const section=document.lexicalState.root.children.at(-1);
@@ -364,24 +365,31 @@ function BlogEditor() {
           children:[{type:'text',version:1,text:title,detail:0,format:0,mode:'normal',style:''}]}]});
       return {...current,document};
     });
-    setPreview('');postDialog.current?.close();
+    setPreview('');fallbackReferences.current?.close();
   }
   const postList=<aside>
     <div className="actions post-navigation"><h2 id="posts-heading">Posts</h2>
-      {entry&&<button disabled={busy||blocked} aria-pressed={linking} onClick={()=>{
-        setLinking(!linking);
-        requestAnimationFrame(()=>postDialog.current?.querySelector('input')?.focus());
-      }}>{linking?'Browse posts':'Link to post'}</button>}
       {!entry&&<AssetLibrary api={api} upload={uploadAsset} disabled={busy}/>}
       {entry?<button onClick={()=>postDialog.current?.close()}>Close</button>:
         <button className="primary" disabled={busy} onClick={create}>New page</button>}
     </div>
-    {linking&&entry?<PostLinks id={entry.draft.document.id} request={request} insert={insertPost}/>:<>
-    {posts.length===0 && <p>No posts yet.</p>}
-    <ul>{posts.map(post=><li key={post.document.id}>
+    <label className="post-search">Search posts
+      <input type="search" placeholder="Title, slug, tag or summary" value={postSearch}
+        onChange={event=>setPostSearch(event.target.value)}
+        onKeyDown={event=>{
+          if(event.nativeEvent.isComposing)return;
+          if(event.key==='Enter'&&visiblePosts.length===1&&!busy)choosePost(visiblePosts[0].document.id);
+          if(event.key==='ArrowDown'&&visiblePosts.length){
+            event.preventDefault();
+            event.currentTarget.closest('aside')?.querySelector<HTMLButtonElement>('ul button')?.focus();
+          }
+        }}/>
+    </label>
+    {!visiblePosts.length&&<p role="status">{posts.length?'No matching posts.':'No posts yet.'}</p>}
+    <ul>{visiblePosts.map(post=><li key={post.document.id}>
       <button aria-current={entry?.draft.document.id===post.document.id?'true':undefined}
         disabled={busy} type="button" onClick={()=>choosePost(post.document.id)}>{post.document.title}</button>
-    </li>)}</ul></>}
+    </li>)}</ul>
   </aside>;
   const quiet=entry&&!failed&&(notice==='Draft loaded.'||notice==='Draft created.');
   const state=saving?'Saving…':dirty?(review?'Review changes':saveError?'Not saved':'Unsaved changes'):
@@ -390,7 +398,11 @@ function BlogEditor() {
     <link rel="stylesheet" href="/theme/editor.css"/>
     <header><h1 className={entry?'sr-only':undefined}>Blog editor</h1>
       {signedIn&&entry&&<div className="actions">
-        {entry&&<button disabled={busy} aria-haspopup="dialog" onClick={()=>postDialog.current?.showModal()}>Posts</button>}
+        {entry&&<button disabled={busy} aria-haspopup="dialog" onClick={event=>{
+          event.currentTarget.focus();
+          postDialog.current?.showModal();
+          postDialog.current?.querySelector('input')?.focus();
+        }}>Posts</button>}
         <AssetLibrary api={api} upload={uploadAsset} disabled={busy} insert={draft&&!blocked?insertAsset:undefined}/>
         {entry&&<button className="primary" disabled={busy} onClick={create}>New page</button>}
       </div>}
@@ -410,7 +422,7 @@ function BlogEditor() {
       <button className="primary" disabled={busy}>Sign in</button>
     </form> : <>
       <div className={entry?"workspace":"workspace library"}>
-        {entry?<dialog className="post-dialog" onClose={()=>setLinking(false)} ref={postDialog} aria-labelledby="posts-heading">
+        {entry?<dialog className="post-dialog" onClose={()=>setPostSearch('')} ref={postDialog} aria-labelledby="posts-heading">
           {postList}
         </dialog>:postList}
         {entry && draft && <section>
@@ -423,6 +435,16 @@ function BlogEditor() {
                 if(doc)setDraft(current=>current&&current.document.id===doc.id?{...current,document:doc}:current);
               }}/>
           </>:<>
+          <div className="actions">
+            <button type="button" disabled={locked} onClick={()=>{
+              fallbackReferences.current?.showModal();
+              fallbackReferences.current?.querySelector('input')?.focus();
+            }}>Insert reference</button>
+          </div>
+          <dialog ref={fallbackReferences} className="post-dialog" aria-label="Insert reference">
+            <button type="button" onClick={()=>fallbackReferences.current?.close()}>Close</button>
+            <PostLinks id={entry.draft.document.id} request={request} insert={insertPost}/>
+          </dialog>
           <label>Post title <input ref={titleField} disabled={locked} value={draft.document.title} onChange={event=>setDraft({...draft,document:{...draft.document,title:event.target.value}})}/></label>
           <div className="editor-host tufte-editor-theme" inert={locked}>
             <Suspense fallback={<p>Loading editor…</p>}>

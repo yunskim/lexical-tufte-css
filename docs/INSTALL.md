@@ -30,9 +30,9 @@ Copy the resulting value into **Admin token** on [the editor sign-in page](http:
 
 - Open an example or choose **New page**. Replace the title and write directly in the page. Wait for **Draft saved**. If saving fails, keep the tab open and check **Versions and recovery**.
 - Under **Page details**, review the summary, tags and address. Choose **Preview** and then **Publish saved draft**. Further edits stay private until you publish again.
-- Use **Asset library** to upload PNG, JPEG, GIF, WebP, PDF, MP4 or WebM files up to 10 MiB each. Select a file to edit its details. Images require alternative text. Choose Figure or ImageQuilt and edit the caption in the page. PDFs open through a link. A video link in its own paragraph becomes a player in preview and on the published site. Playback depends on browser codecs.
+- Use **Assets** to upload PNG, JPEG, GIF, WebP, PDF, MP4 or WebM files up to 10 MiB each. Select a file to edit its details. Images require alternative text. Choose Figure or ImageQuilt and edit the caption in the page. PDFs open through a link. A video link in its own paragraph becomes a player in preview and on the published site. Playback depends on browser codecs.
 - **Public images** sends your search to Wikimedia Commons. Imported images include source and license details. Review the attribution before publishing.
-- To link another page, place the cursor in a paragraph and choose **Posts → Link to post**. Search by partial title, slug, tag or summary. Select a result with a click or arrow keys and Enter. Only published destinations appear. A destination lists incoming links from published pages. Unpublishing a destination can leave a broken link in the source.
+- Use **Posts** to find and open drafts or published posts. To insert a link, place the cursor in body text and choose **Insert → Reference** or type `[[`. Search published pages and uploaded assets. Choose a result with the arrow keys and Tab or Enter, or tap it. Escape cancels the dialog without editing the article. To link selected text to a URL, use **Link**. A destination lists incoming links from published pages. Unpublishing a destination can leave a broken link in the source.
 - Stop the server with Ctrl+C. Restart with the same command. Do not run two servers on one data directory.
 
 ## Configuration

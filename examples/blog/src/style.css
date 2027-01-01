@@ -124,6 +124,7 @@ html:has(.blog-admin dialog[open]) {overflow:hidden;}
 }
 .post-navigation {margin-top:0; align-items:center; justify-content:space-between;}
 .post-navigation h2 {margin:0;}
+.post-dialog .post-navigation > button {flex:none;}
 .library .post-navigation > h2 {margin-right:auto;}
 @media(max-width: 30rem) {
   .library .post-navigation > h2 {flex-basis:100%;}
@@ -171,3 +172,5 @@ html:has(.blog-admin dialog[open]) {overflow:hidden;}
   .writing > header:has(.post-mode) .post-state {display:block; margin-left:0;}
 }
 .writing .post-mode button {min-width:44px;}
+
+.post-search {display:block; color:var(--muted); margin-bottom:1rem;}

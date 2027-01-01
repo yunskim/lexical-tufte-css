@@ -22,7 +22,7 @@ try{
   const button=name=>p.getByRole('button',{name,exact:true});
   const field=name=>p.getByLabel(name,{exact:true});
   const api=async data=>(await p.request.post(app.origin+'/admin/api',{headers:{origin:app.origin},data})).json();
-  const library=button('Asset library');
+  const library=button('Assets');
   const dialog=p.getByRole('dialog');
   assert.equal((await api({action:'images'})).ok,false);
   await p.goto(app.origin+'/admin/');
@@ -217,7 +217,7 @@ try{
     assert.equal(await (await fetch(app.origin+'/posts/'+slug+'/')).text(),html);
   }
   assert.deepEqual(errors,[]);
-  console.log('Asset library OK');
+  console.log('Assets OK');
 }finally{
   await browser?.close();await app.close();await rm(dataDirectory,{recursive:true,force:true});
 }

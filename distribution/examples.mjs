@@ -39,7 +39,7 @@ export async function initialize(root){
         paragraph(text('A weekly total of 25 mm hides the shape of the week. Thursday alone accounted for 9 mm.')),
         element('tufte-figure',[{type:'tufte-inline-image',version:1,assetId:asset.id,src:asset.src,alt},
           element('tufte-caption',[text('Monday to Friday. Each grid interval marks 1 mm. Illustrative data.')])],{width:'body'}),
-        paragraph(text('Open this post in the editor and change the caption. The alternative text stays with the image. Try Asset library to use the figure again or add a PDF or video.')),
+        paragraph(text('Open this post in the editor and change the caption. The alternative text stays with the image. Try Assets to use the figure again or add a PDF or video.')),
       ]],
       ['margins','Reading in the margins','Try a sidenote on a wide screen and on a phone.',[
         sample.lexicalState.root.children[0].children[0],

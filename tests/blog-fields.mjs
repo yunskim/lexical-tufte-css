@@ -20,8 +20,8 @@ export async function blogFields(page){
 
 export async function insertLibraryImage(page,name,buffer,alt){
   if(await page.getByText('Add image',{exact:true}).count())throw Error('Duplicate upload in Page details');
-  await page.getByRole('button',{name:'Asset library',exact:true}).click();
-  const dialog=page.getByRole('dialog',{name:'Asset library'});
+  await page.getByRole('button',{name:'Assets',exact:true}).click();
+  const dialog=page.getByRole('dialog',{name:'Assets'});
   const button=name=>dialog.getByRole('button',{name,exact:true});
   await dialog.getByLabel(/Upload assets/).setInputFiles({name,mimeType:'image/png',buffer});
   await dialog.getByText(/1 of 1 processed/).waitFor();

@@ -132,3 +132,28 @@ dialog.host-asset-dialog .host-asset-fields select{max-width:100%;}
 .tufte-reference-completion [aria-selected=true] {background:var(--tufte-hover,#eee);}
 .tufte-reference-completion [aria-selected=true] {box-shadow:inset 3px 0 currentColor;font-weight:700;}
 .tufte-reference-completion .reference-status {padding:8px 12px;font-size:.9rem;}
+
+.tufte-reference-dialog {
+ width:min(26rem, calc(100vw - 2rem));
+ box-sizing:border-box;
+ padding:1rem;
+ border:0;
+ border-radius:8px;
+ font:1rem/1.35 var(--tufte-sans,system-ui);
+ background:var(--tufte-paper,#fffff8);
+ color:var(--tufte-ink,#111);
+}
+.tufte-reference-dialog::backdrop {background:rgb(0 0 0 / .45);}
+.tufte-reference-dialog[open] {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.6rem;align-items:center;}
+.tufte-reference-dialog :is(input,button) {
+ min-width:0;min-height:44px;padding:.5rem;
+ border:1px solid currentColor;border-radius:5px;
+ font:inherit;color:inherit;background:inherit;
+}
+.tufte-reference-dialog input {grid-column:1/-1;}
+.tufte-reference-dialog :focus-visible {outline:2px solid currentColor;outline-offset:2px;}
+.tufte-reference-dialog button {cursor:pointer;}
+.tufte-reference-dialog .tufte-reference-completion {
+ position:relative;grid-column:1/-1;width:100%;max-height:min(50dvh,280px);
+ box-shadow:none;border-radius:0;
+}

@@ -89,7 +89,7 @@ You can embed the MIT-licensed editor in an open-source or proprietary applicati
 
 ## Inline reference completion
 
-Type `[[` and a search phrase in the body. Spaces stay in the query. Use the arrow keys and press Tab or Enter to insert a result, tap a row on mobile, or press Escape to keep your text. A closing bracket ends the search. The picker only opens in an eligible text run outside links and code.
+Choose **Insert → Reference** at the caret, or type `[[` and a search phrase in the body. In the dialog, omit the opening brackets. Spaces stay in the query. Use the arrow keys and press Tab or Enter to insert a result, tap a row on mobile, or press Escape to keep your text. A closing bracket ends the search. The picker only opens in an eligible text run outside links and code.
 
 | Example | Scope |
 | --- | --- |
@@ -99,7 +99,7 @@ Type `[[` and a search phrase in the body. Spaces stay in the query. Use the arr
 | `[[task:verify editor` | Tasks |
 | `[[thread:full page` | Threads |
 
-The standalone playground searches a local example catalog. The blog searches other published posts and uploaded assets. An asset link makes the file accessible when the post is published. Use Asset library for figures, captions and media management.
+The standalone playground searches a local example catalog. The blog searches other published posts and uploaded assets. An asset link makes the file accessible when the post is published. Use Assets for figures, captions and media management.
 
 For an embedded workspace, register the completion controller once per editor and call the returned cleanup function when the editor unmounts. Include HostLinkNode in the editor node registry and load the editor-react stylesheet.
 

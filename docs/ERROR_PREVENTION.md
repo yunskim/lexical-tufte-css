@@ -1311,3 +1311,7 @@ E274. Run pnpm package:check after changing the action registry or notices. Comp
 ## M256 — Check the entire reference edit
 
 E275. Run tests/host-completion-browser.mjs and pass the built portable package directory to tests/reference-completion-browser.mjs. Verify text before and after the insertion, the four target kinds, stale and denied resolutions, multiword search, composition events and library focus after loading. Test both keyboard and touch selection.
+
+## M257 — Test navigation and insertion independently
+
+For E276, verify focus on opening and closing Posts, Assets and Reference at narrow and wide widths. Limit inserted link assertions to the editable document when an inspector can also show the URL.

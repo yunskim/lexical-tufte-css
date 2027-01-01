@@ -4,7 +4,7 @@ import {FigureCaptionSlots} from './FigureCaptionSlots';
 import {$createLinkNode} from '@lexical/link';
 import type {AssetRef,TufteDocument} from '@lexical-tufte/document';
 import {$createFigureNode,$createImageQuiltNode,$createInlineImageNode,replaceEditorDocumentState,SectionNode} from '@lexical-tufte/lexical';
-import {$isElementNode,$isTextNode,$createParagraphNode,$createTextNode,$getNodeByKey,$getRoot,$getSelection,$isRangeSelection,HISTORY_PUSH_TAG,type LexicalEditor} from 'lexical';
+import {$createParagraphNode,$createTextNode,$getNodeByKey,$getRoot,$getSelection,$isRangeSelection,HISTORY_PUSH_TAG,type LexicalEditor} from 'lexical';
 import {sameDocument,snapshotPlaygroundDocument} from './tufteDocumentIO';
 import {playgroundEditorState} from './tufteSampleState';
 
@@ -34,7 +34,6 @@ const demoProvider:ReferenceProvider={
 type Writer = {
   references:(provider:ReferenceProvider)=>void;
   open:(value:TufteDocument,changed:(value?:TufteDocument,error?:string)=>void)=>void;
-  link:(url:string,label:string)=>void;
   insert:(asset:AssetRef,alt:string,credit?:{title:string;author:string;source:string;license:string;licenseUrl:string},quilt?:{width:number;height:number},description?:string)=>void;
   lock:(locked:boolean)=>void;
 };
@@ -46,7 +45,6 @@ export function connectBlog(editor:LexicalEditor,metadata:{current:TufteDocument
   let notify:Parameters<Writer['open']>[1]|undefined;
   let slots=new FigureCaptionSlots();
   let target:string|undefined;
-  let caret:{key:string;offset:number}|undefined;
   editor.setEditable(false);
   const remove=editor.registerUpdateListener(({editorState,dirtyElements,dirtyLeaves})=>{
     if(!notify)return;
@@ -54,8 +52,6 @@ export function connectBlog(editor:LexicalEditor,metadata:{current:TufteDocument
       const selection=$getSelection();
       if(!$isRangeSelection(selection))return;
       let block=selection.anchor.getNode();
-      caret=selection.isCollapsed()&&$isTextNode(block)&&block.getParent()?.getType()==='paragraph'
-        ?{key:block.getKey(),offset:selection.anchor.offset}:undefined;
       while(block.getParent()&&!(block.getParent() instanceof SectionNode))block=block.getParentOrThrow();
       target=block.getParent() instanceof SectionNode?block.getKey():undefined;
     });
@@ -82,32 +78,12 @@ export function connectBlog(editor:LexicalEditor,metadata:{current:TufteDocument
       notify=undefined;
       slots=next;
       metadata.current=doc;
-      target=undefined;caret=undefined;
+      target=undefined;
       replaceEditorDocumentState(editor,state);
       notify=changed;
       editor.setEditable(true);
     },
     lock(locked){editor.setEditable(!locked);},
-    link(url,title){
-      if(!notify||!editor.isEditable()||editor.isComposing())throw Error('Finish editing before linking.');
-      editor.update(()=>{
-        const point=caret&&$getNodeByKey(caret.key);
-        const link=$createLinkNode(url).append($createTextNode(title));
-        const block=target?$getNodeByKey(target):null;
-        const section=$getRoot().getChildren().reverse().find(node=>node instanceof SectionNode);
-        if(caret&&$isTextNode(point)&&point.getParent()?.getType()==='paragraph'){
-          point.select(caret.offset,caret.offset).insertNodes([link]);
-        }else if($isElementNode(block)&&block.getType()==='paragraph'&&block.isEmpty()){
-          block.selectEnd().insertNodes([link]);
-        }else if(section){
-          const p=$createParagraphNode().append(link);
-          if(block?.getParent() instanceof SectionNode)block.insertAfter(p);
-          else section.append(p);
-        }
-        link.selectNext();
-      },{tag:HISTORY_PUSH_TAG,discrete:true});
-      queueMicrotask(()=>editor.focus());
-    },
     insert(asset,alt,credit,quilt,description=alt){
       if(!notify||!editor.isEditable()||editor.isComposing())throw Error('Finish editing before inserting an asset.');
       const {id,src,mimeType,sha256,byteLength}=asset;

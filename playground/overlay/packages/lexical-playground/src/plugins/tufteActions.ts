@@ -86,6 +86,7 @@ export const tufteActions = {
   editTable: {title: 'Edit Table Dimensions', icon: 'table'},
   video: {title: 'Video Embed', icon: 'video'},
   editVideo: {title: 'Edit Video Embed', icon: 'video'},
+  reference: {title: 'Reference', icon: 'link'},
   link: {title: 'Link', icon: 'link', shortcut: 'link'},
   inlineCode: command(FORMAT_TEXT_COMMAND, 'code', {title: 'Inline Code', icon: 'code', preview: 'code'}),
   codeBlock: {title: 'Code Block', icon: 'code'},

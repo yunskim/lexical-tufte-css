@@ -8,7 +8,6 @@ export type Writer={
   references:(provider:ReferenceProvider)=>void;
   open:(doc:TufteDocument,change:(doc?:TufteDocument,error?:string)=>void)=>void;
   lock:(locked:boolean)=>void;
-  link:(url:string,label:string)=>void;
   insert:(asset:Asset,alt:string,credit?:Credit,quilt?:Quilt,caption?:string)=>void;
 };
 

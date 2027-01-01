@@ -114,11 +114,11 @@ export function AssetLibrary({api,upload,insert,disabled}:Props){
   return <>
     <button ref={trigger} type="button" disabled={disabled} onClick={()=>{
       trigger.current?.focus();panel.current!.showModal();search.current?.focus();refresh();
-    }}>Asset library</button>
+    }}>Assets</button>
     <dialog ref={panel} className="image-library" aria-labelledby="library-heading"
       onCancel={event=>{if(busy||!discard())event.preventDefault();}}
       onClose={()=>{setQuilt(false);setPublicMode(false);setTerm('');setResults([]);setSelected(undefined);setEdit(undefined);}}>
-      <div className="actions"><h2 id="library-heading">Asset library</h2>
+      <div className="actions"><h2 id="library-heading">Assets</h2>
         <button disabled={busy} onClick={()=>{if(discard())panel.current!.close();}}>Close</button>
       </div>
       {!edit&&<div className="actions">

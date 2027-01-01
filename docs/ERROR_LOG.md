@@ -1600,3 +1600,7 @@ P6 · M255. The consumer expected six inline actions after the registry changed 
 ## E275 — Completion moved the caret past the following sentence
 
 P3 / P5 · M256. The host completion browser fixture inserted four references at the start of a Korean heading. Typing after the first link appended text after the existing heading. Lexical selects the end of a following text sibling by default. Selecting offset zero explicitly keeps the suffix after the caret. The host test now checks the original suffix and each typed separator. The library test waits for the initial catalog load before testing Escape because closing is disabled during that request.
+
+## E276 — Post navigation and media focus
+
+At phone width the dialog inherited a full-width close action. Scope the mobile rule to the dialog and use the editor focus color. Media checks also matched the link inspector, so they now inspect editable content. Verified at 375 and 1280 pixels and reran media publishing. See M257.

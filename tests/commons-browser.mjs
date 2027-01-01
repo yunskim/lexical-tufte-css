@@ -58,7 +58,7 @@ try{
     await p.keyboard.insertText('그림');
     await p.keyboard.press('Enter');
   }else await field('Post title').fill('그림');
-  await button('Asset library').click();
+  await button('Assets').click();
   await button('Public images').click();
   await field('Search Wikimedia Commons').fill('바다');
   await button('Search').click();

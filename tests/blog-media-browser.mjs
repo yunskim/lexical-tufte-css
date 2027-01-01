@@ -57,7 +57,7 @@ try{
   await p.getByText('Invalid backup JSON.').waitFor();
   const sources=[];
   for(const file of files){
-    await b('Asset library').tap();
+    await b('Assets').tap();
     const dialog=p.getByRole('dialog');
     const upload=dialog.getByLabel(/Upload assets/);
     if(!sources.length){
@@ -73,7 +73,7 @@ try{
     sources.push(src);
     assert.equal((await fetch(app.origin+src)).status,404);
     await b('Insert into draft').click();
-    await fields.scope.locator('a[href="'+src+'"]').waitFor();
+    await fields.scope.locator('[contenteditable=true] a[href="'+src+'"]').waitFor();
     await p.locator('.post-state').filter({hasText:'Draft saved'}).waitFor();
   }
   await login();await b('Media test').click();

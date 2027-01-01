@@ -53,4 +53,4 @@ export {mountHostLinkPicker,type HostLinkPickerOptions} from './hostLinkPicker.j
 export {hasDocumentChanged} from './hostLinkPicker.js';
 
 export {$getOperableTufteBlock,$canOperateTufteBlock,OPERATE_TUFTE_BLOCK_COMMAND,registerBlockOperations,type TufteBlockOperation} from './blockOperations.js';
-export {registerReferenceCompletion,type ReferenceCompletionOptions} from './referenceCompletion.js';
+export {registerReferenceCompletion,OPEN_REFERENCE_COMMAND,$canInsertReference,type ReferenceCompletionOptions} from './referenceCompletion.js';
