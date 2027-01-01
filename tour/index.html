@@ -66,18 +66,22 @@
       <h2>Writing and publishing</h2>
       <p>Start with a title and write directly on the page. The blog saves your draft as you go. Add a summary and tags below the article when you’re ready. Preview it before publishing.</p>
       <h3 id="links">Link a page or an asset</h3>
-      <p>Type <code>[[</code> and a few words. Add <code>page:</code> or <code>asset:</code> after the brackets to narrow the search. Press Tab to insert the highlighted link.</p>
+      <p>Type <code>[[</code> and a few words. Here the article and its chart share a title. Choose <em>Page</em> to link to the article or <em>Asset</em> to link directly to the image.</p>
+      <p id="link-help">Try it with ↑ and ↓, then press Tab or Enter. You can also click or tap a result. Esc cancels.</p>
       <div class="link-demo">
-        <button type="button" hidden>Play demo</button>
-        <div class="link-lines">
-          <div>Essay · <a href="sample/posts/margins/">Reading in the margins</a>.</div>
-          <div>Chart · <a href="sample/assets/622684ba83150542d4f5c6182e90a02b3aab6fa5e5421de3b304173949665d0d.png">Five mornings of rain</a>.</div>
+        <div class="link-controls" hidden>
+          <button type="button">Play demo</button>
+          <button type="button" role="combobox" aria-expanded="false" aria-controls="link-options" aria-describedby="link-help">Try it</button>
         </div>
-        <div class="link-motion" aria-hidden="true" hidden>
-          <div class="link-typing"></div>
-          <div class="link-menu">
-            <div><span></span><small></small></div>
-            <footer>↑ ↓ Choose · <strong>Tab</strong> Insert · Esc Cancel</footer>
+        <div class="link-lines" aria-live="polite">
+          <div>Page · <a href="sample/posts/figures/">Five mornings of rain</a></div>
+          <div>Asset · <a href="sample/assets/622684ba83150542d4f5c6182e90a02b3aab6fa5e5421de3b304173949665d0d.png">Five mornings of rain</a></div>
+        </div>
+        <div class="link-motion" hidden>
+          <div class="link-typing" aria-hidden="true"></div>
+          <div class="link-menu" hidden>
+            <div role="listbox" aria-label="Link suggestions" id="link-options"></div>
+            <footer aria-hidden="true">↑ <strong>↓</strong> Choose · <strong>Tab</strong> Insert · Esc&nbsp;Cancel</footer>
           </div>
         </div>
       </div>

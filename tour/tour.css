@@ -68,6 +68,7 @@ fieldset figcaption { color: var(--blog-muted); }
 }
 .link-demo button, .link-menu { font: 1rem/1.35 "Lexical Tufte Han Sans", system-ui, sans-serif; }
 .link-demo button {
+  min-width: 44px;
   justify-self: start;
   color: var(--blog-accent);
   background: transparent;
@@ -79,10 +80,7 @@ fieldset figcaption { color: var(--blog-muted); }
   text-underline-offset: .3em;
 }
 .link-demo button:focus-visible { outline: 3px solid currentColor; outline-offset: 2px; }
-.link-lines, .link-motion { grid-area: 2 / 1; }
-.link-demo.playing .link-lines { opacity: 0; pointer-events: none; }
-.link-motion { pointer-events: none; }
-.link-typing span { text-decoration: underline; }
+.link-controls button + button { margin-inline-start: 1.25rem; }
 .link-typing::after { content: ""; border-right: 2px solid var(--blog-accent); }
 .link-menu {
   width: min(100%, 22rem);
@@ -90,10 +88,8 @@ fieldset figcaption { color: var(--blog-muted); }
   border-radius: 8px;
   box-shadow: 0 12px 28px #0003, 0 2px 4px #0002;
   overflow: hidden;
-  visibility: hidden;
 }
-.link-menu.visible { visibility: visible; }
-.link-menu div {
+.link-menu [role=option] {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -101,14 +97,16 @@ fieldset figcaption { color: var(--blog-muted); }
   min-height: 44px;
   box-sizing: border-box;
   padding: 6px 12px;
+  cursor: pointer;
+}
+.link-menu [aria-selected=true] { box-shadow: inset 3px 0 currentColor; font-weight: 700; }
+.link-menu [role=option]:hover, .link-menu [aria-selected=true] {
   background: color-mix(in srgb, currentColor 8%, transparent);
-  box-shadow: inset 3px 0 currentColor;
-  font-weight: 700;
 }
 .link-menu footer { padding: 8px 12px; font-size: .9rem; }
 .link-menu strong { padding: 0 .2em; border: 1px solid var(--blog-rule); border-radius: 3px; }
-.link-menu.accept strong { background: var(--blog-accent); color: var(--tufte-paper, #fffff8); }
-.link-demo.ready { min-height: 15rem; align-content: start; }
+.link-menu strong.pressed { background: var(--blog-accent); color: var(--tufte-paper, #fffff8); }
+.link-demo.ready { min-height: 16rem; align-content: start; }
 @media (prefers-color-scheme: dark) {
-  .link-menu.accept strong { color: #111; }
+  .link-menu strong.pressed { color: #111; }
 }
