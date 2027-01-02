@@ -32,6 +32,7 @@ export type JsonNode=
  | Text | Text<'tab'> | Text<'code-highlight',{highlightType:string|null}>
  | {type:'linebreak'|'horizontalrule';version:1}
  | ({type:'tufte-inline-image'|'tufte-imagequilt';version:1}&ImageFields)
+ | VideoBlock
  | {type:'tufte-embed';version:1;provider:'youtube'|'vimeo';src:string;title:string;wrapper:'figure'|'div';width:'body'|'fullwidth';aspectRatio:number;layout?:'tufte'};
 export type AssetRef={id:string;src:string;mimeType:string;alt?:string;width?:number;height?:number;byteLength?:number;sha256?:string};
 /** Half-open UTF-16 range of inline code in a plain-text document heading. */
@@ -40,3 +41,5 @@ export type TufteDocument={schemaVersion:1;id:string;locale:string;title:string;
 export type PostMetadata={slug:string;summary:string;tags:string[];authors:string[];status:'draft'|'published'|'archived';createdAt:string;updatedAt:string;publishedAt?:string;revision:number};
 export type PostRecord={document:TufteDocument;metadata:PostMetadata};
 export type ValidationResult={ok:true;document:TufteDocument;diagnostics:Diagnostic[]}|{ok:false;diagnostics:Diagnostic[]};
+
+export type VideoBlock={type:'tufte-video';version:1;src:string;title:string;linkLabel:string;caption?:string;poster?:string;duration?:number;width?:number;height?:number};

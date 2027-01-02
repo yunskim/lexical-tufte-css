@@ -1,3 +1,4 @@
+import type {Plugin} from '../pluginMenus';
 import {ToolbarIcon} from '@lexical-tufte/editor-react';
 import {createElement} from 'react';
 import {NODE_SCHEMA} from '@lexical-tufte/document';
@@ -129,6 +130,7 @@ export function createTufteContextOptions(
   editor: LexicalEditor,
   showModal: ReturnType<typeof useModal>[1],
   announce: (message: string) => void,
+  plugins:readonly Plugin[]=[],
 ) {
   let clickedKey: NodeKey | null = null;
   let clickedRange: RangeSelection | null = null;
@@ -491,6 +493,23 @@ export function createTufteContextOptions(
     register,
     openAtSelection,
     items: [
+      ...plugins.flatMap(plugin=>{
+        const actions=plugin.items?.filter(item=>item.context&&!item.disabled);
+        if(!actions?.length)return [];
+        return [new NodeContextMenuGroup(plugin.label,actions.map(item=>new NodeContextMenuOption(item.label,{
+          $showOn:node=>{
+            const s=$getSelection();
+            return editor.isEditable()&&$isRangeSelection(s)&&!s.isCollapsed()&&s.getTextContent().trim().length>0&&
+              (multipleBlocks||!!$sectionBlock(node)?.is($sectionBlock(s.anchor.getNode())));
+          },
+          $onSelect:()=>{
+            const s=$getSelection();
+            if($isRangeSelection(s)&&!s.isCollapsed()){
+              const range=s.clone();queueMicrotask(()=>item.run(range));
+            }
+          }
+        })))];
+      }),
       new NodeContextMenuGroup(tufteMenus.document.title, [
         ...insertNotes(),
         registered(

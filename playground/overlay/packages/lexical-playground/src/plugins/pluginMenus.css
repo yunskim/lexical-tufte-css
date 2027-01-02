@@ -1,0 +1,26 @@
+
+/* Additional host menus use the same native dropdown controls. */
+@container tufte-bar (15rem <= width < 44rem) {
+  .tufte-controls:has(.host-menu) {grid-template-columns:repeat(28,minmax(0,1fr))}
+  .tufte-controls:has(.host-menu) .tufte-quick {grid-column:span 4}
+  .toolbar.tufte-toolbar .tufte-controls:has(.host-menu) button.toolbar-item {grid-column:span 6}
+  .toolbar.tufte-toolbar .tufte-controls:has(.host-menu) button.tufte-block-picker {grid-column:span 10}
+}
+.tufte-context-menu .PlaygroundEditorTheme__contextMenuItem>span[aria-hidden="true"]{font-family:system-ui,sans-serif}
+.tufte-selection-toolbar button.plugin-actions{width:auto;min-width:3rem;padding-inline:.5rem}
+.tufte-selection-toolbar .plugin-actions{order:5}
+.tufte-selection-toolbar .plugin-actions button:first-child{grid-column:1/-1;color:var(--accent,#245345)}
+.tufte-selection-toolbar:has(.plugin-actions){max-height:70vh;overflow:auto;max-width:calc(100vw - 16px)}
+.tufte-selection-toolbar:not(:has(.tufte-selection-styles:not(.plugin-actions))){width:min(332px,calc(100vw - 16px))}
+.tufte-selection-toolbar .plugin-actions form{grid-column:1/-1;display:flex;gap:.35rem;min-width:0;padding:.25rem}
+.tufte-selection-toolbar .plugin-actions input{flex:1;min-width:0;padding:.4rem;font:inherit;font-size:1rem;color:inherit;background:transparent;border:1px solid currentColor;border-radius:.25rem}
+.tufte-selection-toolbar .plugin-actions>button:last-child{grid-column:1/-1}
+.tufte-selection-toolbar .plugin-actions form button[type=submit]{
+ width:auto;min-width:44px;min-height:44px;padding:0 .9rem;border-radius:5px;
+ border:1px solid var(--blog-accent,#245345);background:var(--blog-accent,#245345);color:var(--blog-on-accent,#fff);font-weight:600;cursor:pointer
+}
+.tufte-selection-toolbar .plugin-actions form button[type=submit]:disabled{
+ color:var(--blog-muted);background:var(--blog-canvas);border-color:var(--blog-rule);cursor:default
+}
+.tufte-selection-toolbar .plugin-actions form button:enabled:hover{text-decoration:underline;text-underline-offset:.2em}
+.tufte-selection-toolbar .plugin-actions form :focus-visible{outline:2px solid var(--blog-accent,#245345);outline-offset:2px}

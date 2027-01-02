@@ -81,6 +81,7 @@ root presentation을 설정한 schema-valid 문서를 renderer가 성공으로 �
 | tufte-code | width, language | pre/code, 전체 폭과 언어 및 입력 공백 유지. 내부 인라인 서식의 조용한 손실을 진단 |
 | tab | text, format, detail, mode, style | 탭 문자 그대로 발행. 코드 안에서 비기본 format은 발행 차단 |
 | code-highlight | text, format, detail, mode, style, highlightType | 검증된 강조 토큰 보존. 코드 안에서 비기본 format은 발행 차단 |
+| tufte-video | src, title, caption, linkLabel, poster, duration, width, height | 관리 영상, 설명, 메타데이터와 하단 링크 |
 | tufte-embed | provider, src, title, wrapper, width, aspectRatio, layout | 허용 공급자 iframe, 제목·종횡비·Tufte 래퍼 보존 |
 
 `link`와 `host-link`는 F03 인라인 링크 타입이다. `host-link`는 참조 메타데이터가 있는 span으로 발행하고, 링크 해석은 호스트가 담당한다. 이 표의 스키마 필드 범위는 `packages/document/test/document.test.mjs`에서 실제 레지스트리와 대조한다.

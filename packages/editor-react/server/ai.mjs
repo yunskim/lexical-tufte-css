@@ -2,7 +2,7 @@
 import {execFile,spawn} from 'node:child_process';
 import {randomUUID} from 'node:crypto';
 import {existsSync,readFileSync} from 'node:fs';
-import {mkdtemp,rm} from 'node:fs/promises';
+import {mkdtemp,rm,writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -26,17 +26,27 @@ function deadline(signal,ms){
 }
 
 export async function localCodex({binary=process.env.TUFTE_CODEX_BIN||(existsSync(bundled)?bundled:'codex'),
- instructions=rules,signal}={}){
+ instructions=rules,liveSearch=false,signal}={}){
  try{
   await promisify(execFile)(binary,['login','status'],{signal:deadline(signal,5000),maxBuffer:8192});
  }catch{throw Error('Codex login unavailable');}
  return async (context,requestSignal)=>{
   const cwd=await mkdtemp(join(tmpdir(),'tufte-revision-'));
   try{
+   const {image,...textContext}=context;
+   const args=[];
+   if(image!==undefined){
+    if(typeof image!=='string'||image.length>4600000||!/^data:image\/jpeg;base64,[a-zA-Z0-9+/]+=*$/.test(image))throw Error('Invalid image');
+    const bytes=Buffer.from(image.slice(23),'base64');
+    if(bytes.length<4||bytes.readUInt16BE()!==0xffd8||bytes.readUInt16BE(bytes.length-2)!==0xffd9)throw Error('Invalid JPEG');
+    const path=join(cwd,'attachment.jpg');
+    await writeFile(path,bytes,{mode:0o600,flag:'wx'});
+    args.push('--image',path);
+   }
    const output=await new Promise((resolve,reject)=>{
     const child=spawn(binary,['exec','--ignore-user-config','--ephemeral','--no-read-memories',
-     '--no-subagents','--disable','apps','--web-search','disabled','--sandbox','read-only','--skip-git-repo-check',
-     '-c','features.shell_tool=false','--output-schema',schemaPath,'-'],
+     '--no-subagents','--disable','apps','--web-search',liveSearch?'live':'disabled','--sandbox','read-only','--skip-git-repo-check',
+     '-c','features.shell_tool=false','--output-schema',schemaPath,...args,'-'],
      {cwd,stdio:['pipe','pipe','ignore']});
     const limit=deadline(requestSignal,120000);
     const stop=()=>child.kill('SIGKILL');
@@ -55,7 +65,7 @@ export async function localCodex({binary=process.env.TUFTE_CODEX_BIN||(existsSyn
      if(code===0&&!failed&&!limit.aborted)resolve(result);
      else reject(Error('Codex failed'));
     });
-    child.stdin.end(instructions+'\n'+JSON.stringify(context));
+    child.stdin.end(instructions+'\n'+JSON.stringify(textContext));
    });
    return reply(JSON.parse(output));
   }catch{throw Error('Codex request failed');}
@@ -108,7 +118,7 @@ async function remote({id,key,model},instructions,signal,fetcher){
 }
 
 // The UI never supplies an executable, a model server URL or a system prompt.
-export function createAIProviders({binary,instructions=rules,fetcher=fetch,custom}={}){
+export function createAIProviders({binary,instructions=rules,liveSearch=false,fetcher=fetch,custom}={}){
  const sessions=new Map();
  const options=custom?[...choices,{id:'custom',label:custom.label}]:choices;
  const ttl=60*60*1000;
@@ -138,13 +148,13 @@ export function createAIProviders({binary,instructions=rules,fetcher=fetch,custo
    const choice=options.find(option=>option.id===id);
    if(!choice||sessions.size>=64)throw Error('Unavailable provider');
    let run;
-   if(id==='codex')run=await localCodex({binary,instructions,signal});
+   if(id==='codex')run=await localCodex({binary,instructions,liveSearch,signal});
    else if(id==='custom')run=await custom.connect(signal);
    else run=await remote({id,model,key},instructions,signal,fetcher);
    signal?.throwIfAborted();
    if(typeof run!=='function')throw Error('Connection unavailable');
    const next=randomUUID(),until=Date.now()+ttl;
-   sessions.set(next,{run,until,stop:new AbortController(),timer:setTimeout(()=>remove(next),ttl).unref()});
+   sessions.set(next,{id,run,until,stop:new AbortController(),timer:setTimeout(()=>remove(next),ttl).unref()});
    remove(token);
    return {token:next,until,label:choice.label+(choice.model?' · '+model:'')};
   }
@@ -152,6 +162,10 @@ export function createAIProviders({binary,instructions=rules,fetcher=fetch,custo
    const {draft,instruction}=data;
    if(typeof draft!=='string'||!draft.trim()||draft.length>20000||/[\r\n\u2028\u2029]/u.test(draft)||
     typeof instruction!=='string'||!instruction.trim()||instruction.length>2000)throw Error('Invalid request');
+   if(data.image!==undefined){
+    if(sessions.get(token)?.id!=='codex')throw Error('Image input requires Codex CLI');
+    return generator(token)({draft,instruction,image:data.image},signal);
+   }
    return generator(token)({draft,instruction},signal);
   }
   throw Error('Unknown action');

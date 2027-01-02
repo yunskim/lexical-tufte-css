@@ -19,13 +19,14 @@ import {SectionFooterNode} from './SectionFooterNode.js';
 import {FullwidthNode} from './FullwidthNode.js';
 import {TufteCodeNode} from './CodeBlockNode.js';
 import {ImageQuiltNode} from './ImageQuiltNode.js';
+import {VideoNode} from './VideoNode.js';
 import {EmbedNode} from './EmbedNode.js';
 /** Full document-schema registry. Registration does not imply renderer/UI support. */
 export const TUFTE_NODE_CLASSES=Object.freeze([
  SectionNode,SidenoteNode,MarginnoteNode,InlineImageNode,TufteSpanNode,FigureNode,CaptionNode,TableLayoutNode,
  HeadingNode,TufteHeadingNode,QuoteNode,TufteParagraphNode,TufteQuoteNode,ListNode,ListItemNode,LinkNode,HostLinkNode,TableNode,TableRowNode,TableCellNode,
  HorizontalRuleNode,DefinitionListNode,DefinitionTermNode,DefinitionDescriptionNode,
- EpigraphNode,AttributionNode,CiteNode,SectionFooterNode,FullwidthNode,TufteCodeNode,ImageQuiltNode,EmbedNode,TufteCodeHighlightNode,
+ EpigraphNode,AttributionNode,CiteNode,SectionFooterNode,FullwidthNode,TufteCodeNode,ImageQuiltNode,EmbedNode,VideoNode,TufteCodeHighlightNode,
 ]);
 // Metadata-bearing blocks have distinct runtime types. Plain blocks retain the
 // core factories; the explicit document boundary preserves the canonical wire.

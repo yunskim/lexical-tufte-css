@@ -1,5 +1,7 @@
+import {pluginsFor} from './pluginMenus';
 import {defaultAssetCaption,referenceScore,type Reference,type ReferenceProvider} from '@lexical-tufte/editor-ports';
-import {registerReferenceCompletion} from '@lexical-tufte/lexical';
+import {isManagedVideo} from '@lexical-tufte/document';
+import {$createVideoNode,registerReferenceCompletion} from '@lexical-tufte/lexical';
 import {FigureCaptionSlots} from './FigureCaptionSlots';
 import {$isLinkNode,$createLinkNode} from '@lexical/link';
 import type {AssetRef,TufteDocument} from '@lexical-tufte/document';
@@ -81,6 +83,7 @@ function $syncMedia(editor:LexicalEditor,block:LexicalNode){
 }
 
 type Writer = {
+  registerPlugin:ReturnType<typeof pluginsFor>['register'];
   references:(provider:ReferenceProvider)=>void;
   open:(value:TufteDocument,changed:(value?:TufteDocument,error?:string)=>void)=>void;
   insert:(asset:AssetRef,alt:string,credit?:{title:string;author:string;source:string;license:string;licenseUrl:string},quilt?:{width:number;height:number},description?:string)=>void;
@@ -97,6 +100,19 @@ export function connectBlog(editor:LexicalEditor,metadata:{current:TufteDocument
     const {id,src,mimeType,sha256,byteLength}=asset;
     const section=$getRoot().getChildren().reverse().find(node=>node instanceof SectionNode);
     if(!section)throw Error('Choose a section in the post.');
+    if(mimeType?.startsWith('video/')&&isManagedVideo(src)){
+      const video=asset as AssetRef & {title?:string;caption?:string;duration?:number;poster?:string};
+      const title=video.title?.trim()||alt.trim()||'Video';
+      const caption=video.caption?.trim()||description.trim();
+      const node=$createVideoNode({type:'tufte-video',version:1,src,title,
+        linkLabel:metadata.current.locale.startsWith('ko')?'영상 파일 열기':'Open video',
+        ...(caption&&caption!==title?{caption}:{}),
+        ...(asset.width&&asset.height?{width:asset.width,height:asset.height}:{}),
+        ...(video.poster?{poster:video.poster}:{}),...(video.duration?{duration:video.duration}:{})});
+      if(block?.getParent() instanceof SectionNode)block.insertAfter(node);
+      else section.append(node);
+      return;
+    }
     if(!mimeType?.startsWith('image/')){
       const label=$createTextNode(alt);
       const paragraph=$createParagraphNode().append($createLinkNode(src).append(label));
@@ -174,7 +190,9 @@ export function connectBlog(editor:LexicalEditor,metadata:{current:TufteDocument
     }
     catch(error){notify(undefined,String(error));}
   });
+  const plugins=pluginsFor(editor);
   host.blogWriter={
+    registerPlugin:plugins.register,
     references(provider){
       removeReferences?.();
       removeReferences=registerReferenceCompletion(editor,{provider,output:'link',$insertAsset,query:standalone?{}:{kinds:['document','asset']}});
@@ -204,5 +222,5 @@ export function connectBlog(editor:LexicalEditor,metadata:{current:TufteDocument
     },
   };
   window.dispatchEvent(new Event('blog-ready'));
-  return ()=>{removeReferences?.();remove();delete host.blogWriter;};
+  return ()=>{plugins.clear();removeReferences?.();remove();delete host.blogWriter;};
 }

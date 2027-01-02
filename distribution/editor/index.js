@@ -92,7 +92,19 @@ export const TufteEditor=forwardRef(function TufteEditor(props,ref){
       report(error);
     }
   },[writer,value,readOnly]);
+  useEffect(()=>{
+    if(!writer||!props.plugins)return;
+    const off=[];
+    const dispose=()=>{while(off.length)off.pop()();};
+    try{for(const plugin of props.plugins)off.push(writer.registerPlugin(plugin));}
+    catch(error){dispose();report(error);}
+    return dispose;
+  },[writer,props.plugins]);
   useImperativeHandle(ref,()=>({
+    registerPlugin(plugin){
+      if(!writer)throw Error('Editor is not ready.');
+      return writer.registerPlugin(plugin);
+    },
     insertAsset(asset,alt,{credit,quilt,caption}={}){
       if(!writer||readOnly||!snapshot.current)throw Error('Editor is not writable.');
       writer.insert(asset,alt,credit,quilt,caption||alt);

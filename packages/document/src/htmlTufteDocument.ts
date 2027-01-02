@@ -434,6 +434,24 @@ export function parseTufteHTMLDocument(
     case 'table':return table(entry);
     case 'figure':case 'div':{
      const names=words(entry.node.attrs.find(attribute=>attribute.name==='class')?.value);
+     if(names.includes('tufte-video')&&entry.node.tagName==='figure'){
+      attributes(entry,['class']);
+      const [player,caption,...extra]=elements(children(entry));
+      if(!player||player.node.tagName!=='video'||!caption||caption.node.tagName!=='figcaption'||extra.length||children(player).length)
+       return unsupported(entry,'Expected a video and caption');
+      const a=attributes(player,['src','controls','playsinline','preload','aria-label','width','height','data-duration','poster']);
+      attributes(caption,[]);
+      const rows=elements(children(caption));
+      if(!['span small a','span span small a'].includes(rows.map(x=>x.node.tagName).join(' ')))return unsupported(entry,'Invalid video caption');
+      const link=rows.pop()!;
+      if(attributes(link,['href','target','rel']).href!==a.src)return unsupported(link,'Video source mismatch');
+      const parts=rows.map(x=>{attributes(x,[]);return plainText(x);});
+      if(!a.src||a['aria-label']!==parts[0])return unsupported(entry,'Missing video source or title');
+      return {type:'tufte-video',version:1,src:a.src,title:parts[0]!,linkLabel:plainText(link),
+       ...(parts.length===3?{caption:parts[1]}:{}),...(a.poster?{poster:a.poster}:{}),
+       ...(a['data-duration']?{duration:Number(a['data-duration'])}:{}),
+       ...(a.width||a.height?{width:Number(a.width),height:Number(a.height)}:{})};
+     }
      if(names.includes('iframe-wrapper')||names.includes('tufte-embed'))return media(entry);
      if(entry.node.tagName==='figure'){
       const {classes,fields}=layout(entry,['fullwidth']);

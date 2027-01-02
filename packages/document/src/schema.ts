@@ -1,7 +1,7 @@
 /** Versioned node registry: schemas do not imply editor/render capability. */
 const phrasing=['text','linebreak','link','host-link','tufte-inline-image','tufte-span','tufte-sidenote','tufte-marginnote'];
 const inline=phrasing.filter(t=>t!=='tufte-sidenote'&&t!=='tufte-marginnote');
-const blocks=['paragraph','heading','list','tufte-definition-list','horizontalrule','quote','tufte-epigraph','tufte-figure','tufte-table-layout','tufte-code','tufte-embed','tufte-fullwidth','tufte-section-footer'];
+const blocks=['paragraph','heading','list','tufte-definition-list','horizontalrule','quote','tufte-epigraph','tufte-figure','tufte-table-layout','tufte-code','tufte-video','tufte-embed','tufte-fullwidth','tufte-section-footer'];
 export const NODE_SCHEMA:Readonly<Record<string,{readonly fields:readonly string[];readonly children?:readonly string[]}>>=Object.freeze({
  root:{fields:[],children:['tufte-section']},'tufte-section':{fields:[],children:blocks},
  paragraph:{fields:['tufteClass'],children:phrasing},heading:{fields:['tag','id'],children:inline},
@@ -24,6 +24,7 @@ export const NODE_SCHEMA:Readonly<Record<string,{readonly fields:readonly string
  'tufte-code':{fields:['width','language'],children:['text','tab','linebreak','code-highlight']},
  text:{fields:['text','format','detail','mode','style']},tab:{fields:['text','format','detail','mode','style']},
  'code-highlight':{fields:['text','format','detail','mode','style','highlightType']},linebreak:{fields:[]},
+ 'tufte-video':{fields:['src','title','caption','linkLabel','poster','duration','width','height']},
  'tufte-embed':{fields:['provider','src','title','wrapper','width','aspectRatio','layout']},
 });
 for(const spec of Object.values(NODE_SCHEMA)){Object.freeze(spec.fields);if(spec.children)Object.freeze(spec.children);Object.freeze(spec);}

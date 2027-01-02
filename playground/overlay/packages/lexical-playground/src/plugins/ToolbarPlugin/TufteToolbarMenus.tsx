@@ -1,3 +1,5 @@
+import {PluginMenus,usePlugins} from '../pluginMenus';
+import {useBookSelection} from '../BookSelection';
 import {inlineStyles} from '../tufteInlineStyle';
 import {ToolbarIcon} from '@lexical-tufte/editor-react';
 import {
@@ -138,6 +140,7 @@ export default function TufteToolbarMenus({
   insertLink: () => void;
   showModal: ReturnType<typeof useModal>[1];
 }) {
+  const bookLabel=useBookSelection(editor,usePlugins(editor).some(p=>p.bookSelection));
   const controls = useToolbarNavigation();
   const [focused, setFocused] = useState(false);
   const layoutBlock = editor.read('latest', () => $findAtSelection(isLayoutBlock));
@@ -244,7 +247,7 @@ export default function TufteToolbarMenus({
       <DropDown
         disabled={!editable}
         buttonClassName="toolbar-item tufte-block-picker"
-        buttonLabel={blockLabel}>
+        buttonLabel={bookLabel || blockLabel}>
         <TufteMenuGroup
           label="Document"
           items={[
@@ -449,6 +452,7 @@ export default function TufteToolbarMenus({
           ]}
         />
       </DropDown>
+      <PluginMenus editor={editor}/>
     </div>
   );
 }

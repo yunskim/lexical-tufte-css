@@ -1074,6 +1074,13 @@
               "language": "typescript"
             },
             {
+              "type": "tufte-video",
+              "version": 1,
+              "src": "/assets/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.mp4",
+              "title": "Demo",
+              "linkLabel": "Open video"
+            },
+            {
               "type": "tufte-embed",
               "version": 1,
               "provider": "youtube",

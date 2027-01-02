@@ -21,3 +21,5 @@ export const NOTE_TOGGLE_ACCESSIBLE_NAME={sidenote:'Toggle sidenote',marginnote:
 
 export {EMBED_FRAME_POLICY} from './embedFramePolicy.js';
 export {TUFTE_MARKS,TUFTE_FORMATS,isTufteTextFormat} from './tuftePolicy.js';
+
+export {validVideo,videoAttributes,videoDetails,isManagedVideo} from './video.js';

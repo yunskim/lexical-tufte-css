@@ -1,3 +1,4 @@
+import {usePlugins} from '../pluginMenus';
 /**
  * Copyright (c) Meta Platforms, Inc. and affiliates.
  *
@@ -48,9 +49,10 @@ export default function ContextMenuPlugin({
   const [editor] = useLexicalComposerContext();
   const [modal, showModal] = useModal();
   const [announcement, setAnnouncement] = useState('');
+  const plugins=usePlugins(editor);
   const tufte = useMemo(
-    () => createTufteContextOptions(editor, showModal, setAnnouncement),
-    [editor, showModal],
+    () => createTufteContextOptions(editor, showModal, setAnnouncement,plugins),
+    [editor, showModal,plugins],
   );
   useEffect(() => {
     if (tufteEnabled) return tufte.register();

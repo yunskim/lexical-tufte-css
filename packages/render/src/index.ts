@@ -1,4 +1,4 @@
-import {EMBED_FRAME_POLICY,NOTE_TOGGLE_ACCESSIBLE_NAME,HOST_REFERENCE_CLASS,hostReferenceAttributes,headingTextRuns,validateDocument,type JsonNode,type Diagnostic,type ElementFields} from '@lexical-tufte/document';
+import {videoAttributes,videoDetails,EMBED_FRAME_POLICY,NOTE_TOGGLE_ACCESSIBLE_NAME,HOST_REFERENCE_CLASS,hostReferenceAttributes,headingTextRuns,validateDocument,type JsonNode,type Diagnostic,type ElementFields} from '@lexical-tufte/document';
 import {validateRenderProfile} from './profile.js';
 import {element,serializeHTML,type RenderChild,type RenderElement} from './tree.js';
 export {element,serializeHTML,type RenderElement,type RenderChild} from './tree.js';
@@ -143,6 +143,13 @@ export function renderArticle(input:unknown,options:{idPrefix?:string;scopeHeadi
      element('span',withClass(n,kind),inner()),
     ];
    }
+   case 'tufte-video':return [element('figure',{class:'tufte-video'},[
+    element('video',videoAttributes(n)),element('figcaption',{},[
+     element('span',{},[n.title]),...(n.caption?[element('span',{},[n.caption])]:[]),
+     element('small',{},[videoDetails(n)]),
+     element('a',{href:n.src,target:'_blank',rel:'noopener noreferrer'},[n.linkLabel]),
+    ]),
+   ])];
    case 'tufte-embed':{
     const wrapper=n.wrapper==='figure'?'figure':'div';
     const frame=element('iframe',{

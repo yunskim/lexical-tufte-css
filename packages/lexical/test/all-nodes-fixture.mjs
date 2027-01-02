@@ -11,7 +11,7 @@ import {
  $createHostLinkNode as hostLink,$createFigureNode as figure,$createCaptionNode as caption,$createTableLayoutNode as layout,
  $createDefinitionListNode as dl,$createDefinitionTermNode as dt,$createDefinitionDescriptionNode as dd,
  $createEpigraphNode as epigraph,$createAttributionNode as attribution,$createCiteNode as cite,$createSectionFooterNode as footer,
- $createFullwidthNode as fullwidth,$createTufteCodeNode as code,$createImageQuiltNode as quilt,$createEmbedNode as embed,
+ $createFullwidthNode as fullwidth,$createTufteCodeNode as code,$createImageQuiltNode as quilt,$createVideoNode,$createEmbedNode as embed,
 } from '../dist/index.js';
 export function createFixtureEditor(){return createHeadlessEditor({namespace:'all-node-contract',nodes:TUFTE_NODES,onError(error){throw error;}});}
 export function createAllNodesDocument(){
@@ -38,6 +38,7 @@ export function createAllNodesDocument(){
    fullwidth().append(p().append(t('전체 폭 문단'))),
    code('body',null).append(t('  plain'),tab(),br(),t('    next & <tag>')),
    code('fullwidth','typescript').append(token('const','keyword'),t(' value = '),token('1','number'),t(';'),br(),token('plain',null)),
+   $createVideoNode({"type": "tufte-video", "version": 1, "src": "/assets/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.mp4", "title": "Demo", "linkLabel": "Open video"}),
    embed('youtube','https://www.youtube-nocookie.com/embed/abcdefghijk','YouTube','figure','body',16/9),
    embed('vimeo','https://player.vimeo.com/video/1234','Vimeo','div','fullwidth',4/3),
   );

@@ -1,0 +1,29 @@
+/* Reader page navigation shares the editor's Posts palette. */
+.reader-posts{display:none}
+@media screen{
+ .reader-posts-trigger,.reader-posts button,.reader-posts a{
+  appearance:none;background:none;color:inherit;border:0;font:inherit;
+  min-height:44px;min-width:44px;cursor:pointer;padding:0;text-align:start
+ }
+ .reader-posts-trigger{margin-inline-end:auto;text-decoration:underline;text-underline-offset:.2em}
+ .reader-posts{
+  --paper:#fffff8;--canvas:#f6f5ef;--rule:#bcc6bb;--accent:#245345;--edge:#75877e;
+  box-sizing:border-box;width:min(32rem,calc(100vw - 2rem));max-height:80dvh;
+  background:var(--paper);color:var(--accent);border:1px solid var(--rule);
+  padding:0 1rem 1rem;margin:auto;font:1rem/1.45 system-ui,sans-serif
+ }
+ .reader-posts[open]{display:flex;flex-direction:column}
+ .reader-posts::backdrop{background:rgb(0 0 0 / .45)}
+ .reader-posts header{display:flex;justify-content:space-between;align-items:center;padding-block:.75rem}
+ .reader-posts h2{margin:0;font:1.6rem/1.2 "ET Book",serif}
+ .reader-posts header button,.reader-posts [role=status] button{border:1px solid var(--edge);border-radius:5px;padding-inline:.875rem}
+ .reader-posts ul{list-style:none;margin:0;padding:0;width:100%;overflow:auto;overscroll-behavior:contain}
+ .reader-posts li{margin:0;border-block-start:1px solid var(--rule);font:inherit}
+ .reader-posts li :is(button,a){box-sizing:border-box;display:flex;align-items:center;width:100%;padding:.625rem .75rem;overflow-wrap:anywhere;text-decoration:none}
+ .reader-posts li [aria-current]{background:var(--canvas);box-shadow:inset 3px 0 var(--accent);font-weight:600}
+ .reader-posts :is(button,a):hover{text-decoration:underline;text-underline-offset:.2em}
+ .reader-posts :focus-visible,.reader-posts-trigger:focus-visible{outline:2px solid currentColor;outline-offset:-2px}
+}
+@media screen and (prefers-color-scheme:dark){
+ .reader-posts{--paper:#151515;--canvas:#202322;--rule:#59665f;--accent:#b0dec8;--edge:#899c92}
+}

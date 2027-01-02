@@ -114,3 +114,12 @@
   margin: .5em 0 0;
   overflow-wrap: anywhere;
 }
+
+/* Local video numbers follow document order; hosts can supply chapter labels. */
+:is(.tufte-article,.ContentEditable__root) { counter-reset: tufte-video; }
+figure.tufte-video { counter-increment: tufte-video; }
+figure.tufte-video video { display:block; width:100%; height:auto; max-height:65vh; object-fit:contain; }
+figure.tufte-video figcaption:not([data-book-video])::before { content:'Video ' counter(tufte-video); font-weight:600; margin-inline-end:.55em; }
+figure.tufte-video:lang(ko) figcaption:not([data-book-video])::before { content:'영상 ' counter(tufte-video); }
+figure.tufte-video figcaption :is(span+span,small,a) { display:block; overflow-wrap:anywhere; }
+figure.tufte-video figcaption a { width:fit-content; }

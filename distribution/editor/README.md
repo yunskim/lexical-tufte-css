@@ -7,11 +7,11 @@ Embed the full writing toolbar, Tufte typography, figures, notes and reference s
 Run these commands at the application root. The GitHub Release download works without a registry login.
 
 ```sh
-npm install https://github.com/yunskim/lexical-tufte-css/releases/download/v0.1.0-rc.4/yunskim-lexical-tufte-editor-0.1.0-rc.4.tgz
+npm install https://github.com/yunskim/lexical-tufte-css/releases/download/v0.1.0-rc.5-dev.5/yunskim-lexical-tufte-editor-0.1.0-rc.5-dev.5.tgz
 npx lexical-tufte-editor public
 ```
 
-If your @yunskim scope already uses GitHub Packages, install with `npm install @yunskim/lexical-tufte-editor@0.1.0-rc.4` instead, then run the same copy command. Repeat the copy step on upgrades or in your build before bundling the host. The argument is your static root. Serve the copied folder at `/tufte-editor/` on the same origin, including index.html, JS, CSS and fonts. Reserve that directory for the package. Deploy the React host and editor files together.
+If your @yunskim scope already uses GitHub Packages, install with `npm install @yunskim/lexical-tufte-editor@0.1.0-rc.5-dev.5` instead, then run the same copy command. Repeat the copy step on upgrades or in your build before bundling the host. The argument is your static root. Serve the copied folder at `/tufte-editor/` on the same origin, including index.html, JS, CSS and fonts. Reserve that directory for the package. Deploy the React host and editor files together.
 
 ## Use
 
@@ -58,3 +58,61 @@ export function Review({row, save, memo}) {
 ```
 
 Use Ctrl or Command + Enter for @AI, adding Shift for @memo. Only explicit send calls the same-origin JSON endpoint with documentId, paragraphId, revision, draft and instruction. Supply a server returning text and reason or inject your own generate(request, signal). Keep model credentials on the server. Memo and approval have separate callbacks. Approval supplies documentId, paragraphId, revision, before and after. Check access and revision on the server and feed the new row back on success. Reject the save promise on conflict. The optional toParagraphPatch(plugin, change) converts this change to Document API v1. The plugin never publishes a document.
+
+## Registering menus in a host such as Magnolia Works
+
+Use the same version of the React package and its static iframe files. The
+editor accepts trusted, same-origin plugins. Importing the editor alone does
+not register AI commands or start network requests.
+
+```jsx
+import {useMemo} from 'react';
+import {TufteEditor} from '@yunskim/lexical-tufte-editor';
+import {createAIPlugin} from '@yunskim/lexical-tufte-editor/plugins';
+
+export function NoteEditor({note, update, openConversation, readOnly}) {
+  const plugins = useMemo(() => [createAIPlugin({
+    onRequest({id, instruction, text}) {
+      openConversation({noteId: note.id, action: id, instruction, selection: text});
+    }
+  })], [note.id, openConversation]);
+  return <TufteEditor value={note.document} onChange={update}
+    readOnly={readOnly} plugins={plugins} />;
+}
+```
+
+The host owns credentials, permission checks, revision checks, conversation
+history and mutations. Treat the optional Lexical range as an ephemeral
+same-frame value. Do not persist it. Override actions with an array of
+{id, label, instruction} records. The default actions use Korean prompts.
+
+A plugin has a unique id, label and optional items. Each item supplies an
+id, label and run(range, text) callback. Items appear in the toolbar.
+Set selection or context to true for the floating or context menu.
+The optional prompt accepts label, submit and run(instruction, range, text).
+A setup callback may return a cleanup function. For imperative registration
+after the editor is ready, keep the disposer returned by
+ref.current.registerPlugin(plugin) and call it when the feature is disabled.
+Use either the plugins prop or imperative registration for each id. Repeated
+disposal is safe. Registrations are scoped to one editor and never serialized.
+
+## Reader page navigation
+
+Import the optional reader menu and stylesheet on read-only pages.
+Supply your own page list and trusted same-origin URL builder. Call the
+returned function when unmounting. The optional beforeNavigate hook can
+store a reading position in browser history.
+
+```js
+import {mountReaderPosts} from '@yunskim/lexical-tufte-editor/reader-posts';
+import '@yunskim/lexical-tufte-editor/reader-posts.css';
+
+const unmount = mountReaderPosts(nav, {
+  current: currentId,
+  load: signal => fetch('/api/posts', {signal}).then(r => {
+    if (!r.ok) throw Error();
+    return r.json();
+  }),
+  href: id => '/read?subject=' + encodeURIComponent(id)
+});
+```

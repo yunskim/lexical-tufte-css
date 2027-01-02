@@ -1,3 +1,4 @@
+import {SelectionActions,usePlugins} from '../pluginMenus';
 import {$styleTarget, inlineStyles} from '../tufteInlineStyle';
 import {autoUpdate, flip, offset, shift, useFloating} from '@floating-ui/react';
 import {ToolbarIcon} from '@lexical-tufte/editor-react';
@@ -45,12 +46,15 @@ function $textBlock(node: LexicalNode): LexicalNode | null {
   return null;
 }
 
-function $selectionOptions(selection: RangeSelection) {
+function $selectionOptions(selection: RangeSelection, multi=false) {
   if (selection.isCollapsed() || !selection.getTextContent().trim()) return null;
   const first = selection.anchor.getNode();
   const last = selection.focus.getNode();
   const block = $textBlock(first);
   const nodes = selection.getNodes();
+  const endBlock=$textBlock(last);
+  if(multi && block && endBlock && !block.is(endBlock) && !nodes.some(n=>$getContainingNote(n)))
+    return {formats:[],notes:[] as (typeof noteKinds)[number][],link:false,editLink:false,style:null};
   if (
     !block?.is($textBlock(last)) ||
     $getContainingNote(first) ||
@@ -98,6 +102,8 @@ export default function TufteSelectionToolbar({
 }) {
   const [editor] = useLexicalComposerContext();
   const editable = useLexicalEditable();
+  const plugins=usePlugins(editor).filter(p=>p.prompt||p.items?.some(i=>i.selection));
+  const multi=plugins.length>0;
   const [selection, setSelection] = useState<RangeSelection | null>(null);
   const [options, setOptions] = useState<ReturnType<typeof $selectionOptions>>(null);
   const popup = useRef<HTMLDivElement>(null);
@@ -169,7 +175,7 @@ export default function TufteSelectionToolbar({
           return;
         }
         dismissed.current = null;
-        const next = $selectionOptions(current);
+        const next = $selectionOptions(current,multi);
         if (!next) {
           hide();
           return;
@@ -233,7 +239,7 @@ export default function TufteSelectionToolbar({
       dragging.current = false;
       dismissed.current = null;
     };
-  }), [editor, setPositionReference]);
+  }), [editor, setPositionReference,multi]);
 
   if (!editable || !selection || !options) return null;
   const current = selection;
@@ -290,6 +296,7 @@ export default function TufteSelectionToolbar({
           event.preventDefault();
         }
       }}>
+      {plugins.map(plugin=><SelectionActions key={[plugin.id,current.anchor.key,current.anchor.offset,current.focus.key,current.focus.offset].join(":")} plugin={plugin} selection={current}/>)}
       {[...options.formats, ...(options.link ? ['link' as const] : []), ...options.notes].map(id => {
         const action = actions[id];
         const shortcut = actionShortcut(action);

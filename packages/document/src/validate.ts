@@ -1,3 +1,4 @@
+import {validVideo} from './video.js';
 import {isHostReferenceKind} from './types.js';
 import type {AssetRef,Diagnostic,TufteDocument,ValidationResult} from './types.js';
 import {DOCUMENT_LIMITS as L,NODE_SCHEMA,isIdentifier,isRecord,isSafeURL,isEmbedURL} from './schema.js';
@@ -172,6 +173,7 @@ export function validateDocument(input:unknown):ValidationResult{
    if(raw.verticalAlign!==undefined&&!enumeration(raw.verticalAlign,['top','middle','bottom']))add('INVALID_VERTICAL_ALIGN',path+'.verticalAlign','Invalid vertical alignment');
   }
   if(type==='tufte-code'&&raw.language!==undefined&&raw.language!==null&&(typeof raw.language!=='string'||!/^[a-zA-Z0-9_+-]{1,64}$/.test(raw.language)))add('INVALID_LANGUAGE',path+'.language','Invalid code language');
+  if(type==='tufte-video'&&!validVideo(raw as unknown))add('INVALID_VIDEO',path,'Expected a managed MP4/WebM with title, link label and valid metadata');
   if(type==='tufte-embed'){
    if(!isEmbedURL(raw.src,raw.provider))add('UNSAFE_EMBED',path+'.src','Unsupported provider URL');
    if(!nonempty(raw.title,1000))add('INVALID_EMBED_TITLE',path+'.title','Embed needs accessible title');
