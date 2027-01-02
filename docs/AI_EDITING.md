@@ -31,8 +31,8 @@ Use `Editor` in place of `TufteEditor` with the same props. Select **hello**, th
 ## Try AI editing without an API key
 
 1. Run `pnpm dev:editor` from the repository root and open `/ai.html` on the local server.
-2. In the Korean demo, click **+ AI 요청** (AI request), type `짧게` (make it shorter), then click **AI에게 보내기** (Send to AI).
-3. Choose **승인** (Approve) to update the paragraph or **반려** (Reject) to keep the original.
+2. Click **+ AI request**, type `Make it shorter`, then click **Send to AI**.
+3. Choose **Approve** to update the paragraph or **Reject** to keep the original.
 
 The [demo](../examples/editor/src/aiDemo.tsx) uses a fixed reply. Refresh to reset it.
 

@@ -61,31 +61,31 @@ try{
    await key.fill('mock-key');
    await select.selectOption('claude');
    assert.equal(await key.inputValue(),'');
-   await click(button('확인 후 연결')); // blank model must fail locally, no provider request
+   await click(button(book?'확인 후 연결':'Check and connect')); // blank model must fail locally, no provider request
    await box.getByRole('alert').waitFor();
    await picture('error');
    await select.selectOption('ollama');
    assert.equal(await key.count(),0);
    await select.selectOption('codex');
-   await click(button('확인 후 연결'));
-   await summary.filter({hasText:'Codex CLI 연결됨'}).waitFor();
+   await click(button(book?'확인 후 연결':'Check and connect'));
+   await summary.filter({hasText:book?'Codex CLI 연결됨':'Codex CLI connected'}).waitFor();
    assert.equal(await page.locator('.tufte-ai-settings summary:focus').count(),1);
    assert.equal(await editor.innerText(),draft);
    assert.ok(!requests.some(x=>x.includes('suggest')||x.includes('discussion')));
    await picture('connected');
    if(!loginOnly){
-    await click(book?page.locator('#ask'):button('+ AI 요청'));
+    await click(book?page.locator('#ask'):button('+ AI request'));
     await editor.locator('p').nth(1).waitFor();
     await page.keyboard.insertText('간결하게');
-    await click(book?page.locator('#send'):button('AI에게 보내기'));
+    await click(book?page.locator('#send'):button('Send to AI'));
     if(book)await page.locator('#showResult').waitFor();
-    else await button('승인').waitFor();
+    else await button('Approve').waitFor();
     assert.equal(requests.filter(x=>x.includes('suggest')||x.includes('discussion')).length,1);
-    if(!book)await click(button('반려'));
+    if(!book)await click(button('Reject'));
    }
    await toggle();
-   await click(button('연결 해제'));
-   await summary.filter({hasText:'연결 안 됨'}).waitFor();
+   await click(button(book?'연결 해제':'Disconnect'));
+   await summary.filter({hasText:book?'연결 안 됨':'Disconnected'}).waitFor();
    assert.equal(await editor.locator('p').first().innerText(),draft);
    assert.deepEqual(errors,[]);
    console.log(book?'book':'installed',engine.name(),width,loginOnly?'login only':'simulated edit','PASS');

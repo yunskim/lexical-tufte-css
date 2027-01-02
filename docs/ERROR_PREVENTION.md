@@ -1334,7 +1334,7 @@ For E281 use Playwright's bundled browser revision. When the workspace browser i
 
 ## M262 — Test the offline file itself
 
-For E282 run node scripts/build-ai-demo.mjs after a workspace build. Open dist/ai-demo/index.html with networking disabled, request 짧게 and approve. Expect version 2 and zero HTTP requests. Repeat on changes to the demo entry or Vite output.
+For E282 run node scripts/build-ai-demo.mjs after a workspace build. Open dist/ai-demo/index.html with networking disabled, request `Make it shorter` and approve. Expect version 2 and zero HTTP requests. Repeat on changes to the demo entry or Vite output.
 
 ## M263 — 연결에 필요한 절차와 제공자별 오류를 구분한다
 

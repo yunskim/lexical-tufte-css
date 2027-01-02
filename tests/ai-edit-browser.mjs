@@ -12,8 +12,8 @@ const server=await createServer({
   '@lexical-tufte/editor-react/ai':resolve(pkg,'ai.js')
  },dedupe:['react','react-dom']}}:{})
 });
-const original='회의에서 결정된 사항에 대한 확인을 부탁드립니다.';
-const proposed='회의에서 정한 내용을 확인해 주세요.';
+const original='Please take a moment to review the decisions we made at the meeting.';
+const proposed='Please review the meeting decisions.';
 try{
  await server.listen();
  const url=server.resolvedUrls.local[0]+'ai.html';
@@ -34,55 +34,57 @@ try{
     if(process.env.AI_CAPTURE_DIR)await page.screenshot({path:join(process.env.AI_CAPTURE_DIR,'ai-'+width+'-'+stage+'.png'),fullPage:true});
    }
    await page.goto(url);
+   assert.equal(await page.locator('html').getAttribute('lang'),'en');
+   assert.doesNotMatch(await page.locator('body').innerText(),/[가-힣]/);
    await editor.getByText(original).waitFor();
    assert.equal(await page.locator('[data-lexical-editor]').count(),1);
-   if(phone)await click('+ 메모');
+   if(phone)await click('+ Memo');
    else{
     await editor.click();
     await editor.dispatchEvent('keydown',{key:'Enter',ctrlKey:true,isComposing:true});
     assert.equal(await editor.locator('p').count(),1);
     await page.keyboard.press('Control+Shift+Enter');
    }
-   await editor.getByText('@메모').waitFor();
+   await editor.getByText('@memo').waitFor();
    await page.keyboard.insertText('나만 보는 메모');
-   await click('메모 저장');
+   await click('Save memo');
    await page.getByRole('listitem').waitFor();
    assert.equal(await editor.innerText(),original);
-   if(phone)await click('+ AI 요청');
+   if(phone)await click('+ AI request');
    else{
     await editor.click();
     await page.keyboard.press('Meta+Enter');
    }
    await editor.getByText('@AI').waitFor();
-   await page.keyboard.insertText('짧게');
+   await page.keyboard.insertText('Make it shorter');
    await capture('instruction');
-   await click('AI에게 보내기');
-   await click('요청 취소');
+   await click('Send to AI');
+   await click('Cancel');
    await page.waitForTimeout(520);
    assert.equal(await page.locator('.tufte-ai-review').count(),0);
-   await click('AI에게 보내기');
-   await byName('승인').waitFor();
+   await click('Send to AI');
+   await byName('Approve').waitFor();
    assert.equal(await saved.innerText(),original);
    assert.equal(await page.locator('.tufte-ai-review:focus').count(),1);
    await capture('review');
-   await click('반려');
+   await click('Reject');
    await page.waitForFunction(()=>document.activeElement?.classList.contains('tufte-ai-body'));
    assert.equal(await saved.innerText(),original);
-   await click('+ AI 요청');
-   await page.keyboard.insertText('짧게');
-   await click('AI에게 보내기');
-   await click('승인');
+   await click('+ AI request');
+   await page.keyboard.insertText('Make it shorter');
+   await click('Send to AI');
+   await click('Approve');
    await saved.filter({hasText:proposed}).waitFor();
    assert.equal(await saved.innerText(),proposed);
    await editor.getByText(proposed).waitFor();
    await editor.click();
    await page.keyboard.insertText('직접');
-   await click('수정안 비교');
-   await click('수정안 편집');
+   await click('Compare');
+   await click('Edit proposal');
    await editor.getByText(/직접/).waitFor();
-   await click('수정안 비교');
-   await click('승인');
-   await page.getByText('저장된 본문 · 버전 3').waitFor();
+   await click('Compare');
+   await click('Approve');
+   await page.getByText('Saved paragraph · Version 3').waitFor();
    assert.match(await saved.innerText(),/직접/);
 
    // Exercise the HTTP adapter, with no remote model or write access.
@@ -100,24 +102,24 @@ try{
    });
    await page.reload();
    await editor.getByText(original).waitFor();
-   await click('+ 메모');
+   await click('+ Memo');
    await page.keyboard.insertText('secret');
-   await click('메모 저장');
-   await click('+ AI 요청');
+   await click('Save memo');
+   await click('+ AI request');
    await page.keyboard.insertText('줄이기');
    assert.equal(sent.length,0);
    for(let i=0;i<2;i++){
-    await click('AI에게 보내기');
+    await click('Send to AI');
     await page.getByRole('alert').waitFor();
     assert.match(await editor.innerText(),/줄이기/);
     assert.equal(sent.length,i+1);
    }
    assert.deepEqual(sent[0],{documentId:'sample',paragraphId:'opening',revision:'1',draft:original,instruction:'줄이기'});
    await capture('error');
-   await click('AI에게 보내기');
+   await click('Send to AI');
    await editor.locator('p').first().click();
    await page.keyboard.insertText('새 글');
-   await page.getByText(/새 문장으로 다시 요청/).waitFor();
+   await page.getByText(/Send again to review/).waitFor();
    assert.match(await editor.innerText(),/새 글/);
    assert.equal(await saved.innerText(),original);
    assert.equal(await page.locator('.tufte-ai-review').count(),0);

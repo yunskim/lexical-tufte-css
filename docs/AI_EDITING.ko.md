@@ -37,11 +37,11 @@ Node.js 쪽에서는 `@yunskim/lexical-tufte-editor/ai/server`의 `createAIProvi
 
 빌드한 저장소에서 `node scripts/build-ai-demo.mjs`를 실행하면 `dist/ai-demo/index.html`을 브라우저로 바로 열 수 있다. 개발 중에는 `pnpm dev:editor`를 실행하고 표시된 주소 뒤에 `/ai.html`을 붙인다. [예제 코드](../examples/editor/src/aiDemo.tsx)는 회의록 한 문단을 메모리에서만 바꾼다.
 
-1. ‘+ AI 요청’을 누르고 ‘짧게’라고 쓴다. 단축키는 Mac에서 ⌘ Enter, 그 밖에서는 Ctrl Enter다. 마지막 줄에 직접 `@AI 짧게`를 써도 된다.
-2. ‘AI에게 보내기’를 누른다. 예제는 정해 둔 문장을 돌려주며 네트워크로 문단을 전송하지 않는다.
-3. 원문과 수정안, 바뀐 이유를 읽고 ‘반려’하거나 ‘수정안 편집’으로 문장을 더 고친다. 직접 고친 경우에는 ‘수정안 비교’를 누른다.
-4. ‘승인’을 누르면 아래의 저장된 본문과 버전이 바뀐다. 새로 고침하면 예제는 초기화된다.
-5. 메모는 ‘+ 메모’ 또는 ⌘ Shift Enter, Ctrl Shift Enter로 시작한다. 직접 입력할 때는 `@메모` 또는 `@memo` 뒤에 한 칸 띄운다. ‘메모 저장’은 별도 콜백만 실행한다.
+1. **+ AI request**를 누르고 `Make it shorter`를 입력한다. Mac에서는 ⌘ Enter, 그 밖에서는 Ctrl Enter로 요청을 시작할 수 있다.
+2. **Send to AI**를 누른다. 이 예제는 문단을 외부로 보내지 않고 준비된 수정안을 보여 준다.
+3. **Reject**로 반려하거나 **Edit proposal**로 수정한다. 직접 편집한 뒤에는 **Compare**로 비교한다.
+4. **Approve**를 누르면 저장된 문단과 버전이 바뀐다. 새로 고침하면 초기화된다.
+5. **+ Memo**로 메모를 적고 **Save memo**로 저장한다. 메모는 별도 콜백으로 처리한다.
 
 ## 앱에서 켜기
 
