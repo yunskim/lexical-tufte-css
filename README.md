@@ -19,3 +19,5 @@ Open [the blog](http://127.0.0.1:5192/) or [the editor](http://127.0.0.1:5192/ad
 [Installation guide](docs/INSTALL.md) · [Customization](docs/CUSTOMIZE.md)
 
 [Use the standalone React editor](https://github.com/yunskim/lexical-tufte-css/tree/v0.1.0-rc.4/distribution/editor)
+
+[플러그인 구성과 메뉴 예제](docs/AI_EDITING.ko.md#플러그인을-어디에-연결할까)

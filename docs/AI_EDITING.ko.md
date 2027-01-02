@@ -143,3 +143,46 @@ const menus: EditorMenu[] = [
 메뉴 ID는 고유해야 한다. block, insert, more는 예약되어 있고 중복 ID는 앞선 메뉴만 사용한다. 항목의 run(editor)은 현재 편집기를 받는다. renderToolbar를 전달하면 호스트가 React 포털로 위치를 정할 수 있다. 읽기 전용일 때 툴바는 숨긴다. AI 작업 선택은 beginInlineRequest에 요청문 문자열을 전달한다. 실제 전송·취소·비교·승인·저장은 호스트에서 관리한다. 메뉴와 연결 정보는 문서에 저장되지 않는다.
 
 로컬 강의 호스트에서 320·375·768·1366px, 키보드 End·아래 화살표·Escape, 문단 변환과 실행 취소, AI 초안·모의 응답·승인, 저장 충돌을 검사했다. 실제 모바일 기기와 외부 AI 요청은 이 검사에 포함하지 않았다.
+
+## 플러그인을 어디에 연결할까
+
+| 하고 싶은 일 | 연결할 곳 | 호스트가 맡을 일 |
+| --- | --- | --- |
+| 문단을 AI와 교정 | 선택형 AI 컴포넌트와 `/ai.css` | 문단 ID, 원문, 현재 리비전을 넘기고 승인한 제안을 저장 |
+| 모델 제공자 연결 | Node의 `/ai/server` | 사용자별 서비스와 접근 권한, 연결 해제, 비밀 키 관리 |
+| 편집 명령 추가 | 소스 워크스페이스의 React `TufteEditor`에 `menus` 전달 | 고유한 메뉴 ID와 명령, 배치 위치 제공 |
+| 목차·그림 번호·PDF 양식 | 문서를 조립하고 출력하는 호스트 | 문서 구조를 읽어 화면과 출력물에 같은 규칙 적용 |
+
+### 메뉴를 추가하는 예
+
+소스 워크스페이스의 `@lexical-tufte/editor-react`에서 다음처럼 사용할 수 있다. 기존 React 호스트가 전달하던 문서와 저장 콜백은 그대로 둔다. 이 예제는 선택한 글자의 수만 호스트에 알린다.
+
+```tsx
+import {TufteEditor} from '@lexical-tufte/editor-react';
+import {$getSelection} from 'lexical';
+import type {ComponentProps} from 'react';
+
+export function WithCount(props: ComponentProps<typeof TufteEditor>) {
+  return <TufteEditor {...props} menus={[{
+    id: 'tools', label: 'Tools',
+    items: [{
+      id: 'count', label: 'Count selection',
+      run(editor) {
+        const size = editor.getEditorState().read(
+          () => $getSelection()?.getTextContent().length ?? 0
+        );
+        window.alert(String(size));
+      }
+    }]
+  }]} />;
+}
+```
+
+`menus`를 생략하면 이 도구 모음은 표시되지 않는다. 빈 배열은 표준 명령만 표시한다. `renderToolbar`로 도구 모음을 호스트의 지정 위치에 렌더링할 수 있다. 읽기 전용 화면에서는 명령을 노출하지 않는다. 배포용 iframe에 이 React 속성을 직접 전달할 수는 없다.
+
+### 설치와 검증
+
+1. [개발용 설치 파일](https://github.com/yunskim/lexical-tufte-css/releases/tag/v0.1.0-rc.5-dev.1)을 받아 위 설치 명령을 실행한다. 일반 편집기만 사용하면 제공자 연결은 필요 없다.
+2. 예제의 임시 문단으로 제안을 요청한다. 취소했을 때 원문이 유지되고 승인하면 선택한 문단만 바뀌는지 확인한다.
+3. 호스트에서 문서가 바뀌거나 저장 버전이 달라지면 이전 제안을 자동 적용하지 않는다. 저장 실패 때는 제안을 남겨 다시 비교한다.
+4. 연결을 끊고 일반 편집기를 열어 AI 요청 없이 편집할 수 있는지 확인한다. 호스트에서 등록한 메뉴나 가져오기 규칙을 빼도 원고는 보존한다.
