@@ -57,6 +57,7 @@ try{
   await p.getByText('Invalid backup JSON.').waitFor();
   const sources=[];
   for(const file of files){
+    if(!await b('Assets').isVisible())await b('Menu').tap();
     await b('Assets').tap();
     const dialog=p.getByRole('dialog');
     const upload=dialog.getByLabel(/Upload assets/);

@@ -181,3 +181,41 @@ html:has(.blog-admin dialog[open]) {overflow:hidden;}
   overflow-wrap:anywhere;
 }
 .editor-host figure img { max-width:100%; height:auto; }
+
+.blog-admin.writing>header.edit-nav{
+ box-sizing:border-box;width:100%;margin:0;padding:0 1rem;display:flex;align-items:center;
+ justify-content:start;flex-wrap:wrap;gap:0 .75rem;background:var(--paper);color:var(--accent);font:1rem system-ui,sans-serif
+}
+.edit-nav .edit-neighbors{display:flex;margin-inline-end:auto}
+.blog-admin .edit-nav>button,.blog-admin .edit-neighbors button,.blog-admin #blog-actions>button{
+ appearance:none;display:grid;place-items:center;min-width:44px;min-height:44px;padding:0;
+ margin:0;background:none;border:0;color:inherit;font:inherit;cursor:pointer
+}
+.edit-nav svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
+.edit-nav .edit-posts,.edit-nav .post-mode a{text-decoration:underline;text-underline-offset:.2em}
+.edit-nav .post-mode :is(a,span){display:grid;place-items:center;min-width:44px;min-height:44px}
+.blog-admin .edit-nav .post-mode [aria-current]{font-weight:700}
+.blog-admin .edit-nav button:disabled{opacity:.38;cursor:default}
+.blog-admin .edit-nav>button:enabled:hover,.edit-nav .edit-neighbors button:enabled:hover,.edit-nav .menu-toggle[aria-expanded=true]{background:color-mix(in srgb,currentColor 8%,transparent)}
+.edit-nav :is(button,a):focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.blog-admin .edit-nav #blog-actions{order:2;flex-basis:100%;display:flex;justify-content:flex-end;gap:.5rem 1.25rem;border-block-start:1px solid var(--rule)}
+.blog-admin .edit-nav #blog-actions[hidden]{display:none}
+.blog-admin #blog-actions>button:enabled:hover{text-decoration:underline;text-underline-offset:.2em}
+.edit-nav .post-state{font-size:.875rem;margin:0}
+@media(max-width:44rem){
+ .blog-admin.writing>header.edit-nav{gap:0 .25rem;padding-inline:.5rem}
+ .blog-admin .edit-nav #blog-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(6rem,1fr));gap:0}
+ .blog-admin.writing .edit-nav .post-state{order:3;flex-basis:100%;text-align:center;padding-bottom:.25rem}
+ .blog-admin.writing .edit-nav:not(:has(.menu-toggle[aria-expanded=true])) .post-state{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ .edit-nav:has(.post-state[data-saved=false]) .menu-toggle[aria-expanded=false]{box-shadow:inset 0 -2px currentColor}
+}
+@media(max-width:410px){
+ .blog-admin.writing>header.edit-nav{gap:0;padding-inline:4px}
+ .blog-admin .edit-nav .post-mode{gap:0}
+ .blog-admin .edit-nav #blog-actions{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:359px){
+ .blog-admin .edit-nav>button:not(.edit-posts),.blog-admin .edit-neighbors button{min-width:calc((100vw - 142px)/5)}
+}
+
+.writing .edit-nav #blog-actions>a{align-self:center}

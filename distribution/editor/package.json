@@ -1,12 +1,14 @@
 {
   "name": "@yunskim/lexical-tufte-editor",
-  "version": "0.1.0-rc.5-dev.5",
+  "version": "0.1.0-rc.5-dev.6",
   "description": "Embed the Lexical Tufte CSS writing surface and toolbar in React.",
   "license": "MIT",
   "repository": {"type":"git","url":"git+https://github.com/yunskim/lexical-tufte-css.git","directory":"distribution/editor"},
   "type": "module",
   "exports": {
     ".":{"types":"./index.d.ts","default":"./index.js"},
+    "./blog-navigation":{"types":"./BlogNavigation.d.ts","default":"./BlogNavigation.js"},
+    "./blog.css":"./blog.css",
     "./reader-posts":{"types":"./reader-posts.d.ts","default":"./reader-posts.js"},
     "./reader-posts.css":"./reader-posts.css",
     "./plugins":{"types":"./plugins.d.ts","default":"./plugins.js"},

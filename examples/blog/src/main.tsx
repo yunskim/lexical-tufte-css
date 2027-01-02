@@ -1,3 +1,4 @@
+import {BlogNavigation} from './BlogNavigation';
 import {defaultAssetCaption,referenceScore} from '@lexical-tufte/editor-ports';
 import {lazy, Suspense, useEffect, useRef, useState, type FormEvent} from 'react';
 import {createRoot} from 'react-dom/client';
@@ -346,6 +347,10 @@ function BlogEditor() {
       return 'Opening published post…';
     });
   }
+  function openPosts(){
+    postDialog.current?.showModal();
+    postDialog.current?.querySelector('input')?.focus();
+  }
   function choosePost(id:string){
     setPostSearch('');
     if(entry?.draft.document.id===id){postDialog.current?.close();return;}
@@ -399,22 +404,17 @@ function BlogEditor() {
     autosaved?'Draft saved':entry?.head.snapshotId?'Published post':'Private draft';
   return <main className={entry?'blog-admin writing':signedIn?'blog-admin':'blog-admin login'}>
     <link rel="stylesheet" href="/theme/editor.css"/>
-    <header><h1 className={entry?'sr-only':undefined}>Blog editor</h1>
-      {signedIn&&entry&&<div className="actions">
-        {entry&&<button disabled={busy} aria-haspopup="dialog" onClick={event=>{
-          event.currentTarget.focus();
-          postDialog.current?.showModal();
-          postDialog.current?.querySelector('input')?.focus();
-        }}>Posts</button>}
+    {entry&&signedIn?<>
+      <h1 className="sr-only">Blog editor</h1>
+      <BlogNavigation id={entry.draft.document.id} order={posts.map(post=>post.document)}
+        busy={busy} locked={busy||dirty||blocked||reading||conflict} status={state} saved={!dirty&&!saving}
+        open={openPosts} find={openPosts} choose={choosePost} reload={()=>location.reload()}
+        read={entry.head.snapshotId&&<button type="button" disabled={busy||blocked||addressChanged||reading||conflict} onClick={readPublished}>Read</button>}>
         <AssetLibrary api={api} upload={uploadAsset} disabled={busy} insert={draft&&!blocked?insertAsset:undefined}/>
-        {entry&&<button className="primary" disabled={busy} onClick={create}>New page</button>}
-      </div>}
-      {entry&&<span className="post-state" aria-live="polite">{state}</span>}
-      {entry?.head.snapshotId?<nav className="post-mode" aria-label="Post mode">
-        <button type="button" disabled={busy||blocked||addressChanged||reading||conflict} onClick={readPublished}>Read</button>
-        <span aria-current="page">Edit</span>
-      </nav>:<a href="/">View public site</a>}
-    </header>
+        <button className="primary" disabled={busy} onClick={create}>New page</button>
+        {!entry.head.snapshotId&&<a href="/">View public site</a>}
+      </BlogNavigation>
+    </>:<header><h1>Blog editor</h1><a href="/">View public site</a></header>}
     <p className={quiet?"sr-only":"notice"} id="notice" role="status" data-error={failed}>{failed?'Error: ':''}{notice}</p>
     {entry&&dirty&&saveError&&<p className="notice" role="alert" data-error="true">{saveError}</p>}
     {entry&&dirty&&review&&<p className="notice">Review this recovery copy. Autosave is paused until you choose Save draft.</p>}

@@ -9,6 +9,12 @@ mkdirSync(out);
 const copy=(src,dest=src)=>cpSync(src,join(out,dest),{recursive:true,dereference:true,
   filter:file=>!file.endsWith('.br')&&!file.endsWith('.DS_Store')});
 copy('distribution/editor','.');
+// Optional host navigation. Keep React external and ship the matching Blog stylesheet.
+execFileSync(resolve('examples/blog/node_modules/.bin/tsc'),[
+  '--target','ES2022','--module','ESNext','--moduleResolution','Bundler','--jsx','react-jsx',
+  '--strict','--skipLibCheck','--declaration','--outDir',out,'examples/blog/src/BlogNavigation.tsx'
+],{stdio:'inherit'});
+copy('examples/blog/src/style.css','blog.css');
 // Keep the opt-in editor out of the iframe and the default import graph.
 const {build}=await import('../examples/editor/node_modules/vite/dist/node/index.js');
 await build({

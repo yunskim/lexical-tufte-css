@@ -58,6 +58,7 @@ try{
   assert.equal(saved.metadata.status,'draft');
   await field('Tags').fill('one,two,');
   await field('Summary').fill('요약');
+  await button('Menu').click();
   await button('New page').click();
   await title.filter({hasText:'제목 없음'}).waitFor();
   assert.equal((await first()).metadata.summary,'요약');
