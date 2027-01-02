@@ -4,7 +4,7 @@ A browser editor and a small, self-hosted blog for writing essays with [Lexical]
 
 [Take the blog tour](https://yunskim.github.io/lexical-tufte-css/tour/) · [Explore Assets](https://yunskim.github.io/lexical-tufte-css/tour/#assets) · [Try the playground](https://yunskim.github.io/lexical-tufte-css/)
 
-[Optional AI paragraph editing](docs/AI_EDITING.ko.md) · [React example](examples/editor/src/aiDemo.tsx) (source build)
+[Try AI editing](docs/AI_EDITING.md#try-ai-editing-without-an-api-key) · [React example](examples/editor/src/aiDemo.tsx) (source build)
 
 ## Install
 
@@ -20,4 +20,4 @@ Open [the blog](http://127.0.0.1:5192/) or [the editor](http://127.0.0.1:5192/ad
 
 [Use the standalone React editor](https://github.com/yunskim/lexical-tufte-css/tree/v0.1.0-rc.4/distribution/editor)
 
-[플러그인 구성과 메뉴 예제](docs/AI_EDITING.ko.md#플러그인을-어디에-연결할까)
+[Add a menu command](docs/AI_EDITING.md#add-a-menu-command)
