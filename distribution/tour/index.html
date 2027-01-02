@@ -12,6 +12,7 @@
 </head>
 <body class="blog-site">
   <nav class="blog-nav" aria-label="Blog tour">
+    <a class="editor-brand" href="../"><img src="../lexical-tufte-css.svg" width="36" height="36" alt="">lexical-tufte-css</a>
     <a href="../">Playground</a>
     <a href="sample/">Sample blog</a>
     <a href="#assets">Assets</a>
@@ -27,12 +28,22 @@
       <input id="read" name="view" type="radio"><label for="read">Read</label>
 
       <figure class="edit">
-        <picture><source media="(max-width: 650px)" srcset="edit390.png" width="585" height="1155">
+        <picture>
+          <source media="(max-width: 650px) and (prefers-color-scheme: dark)" srcset="edit390-dark.png" width="585" height="1155">
+          <source media="(max-width: 1000px) and (prefers-color-scheme: dark)" srcset="edit760-dark.png" width="1140" height="975">
+          <source media="(prefers-color-scheme: dark)" srcset="edit1100-dark.png" width="1650" height="1020">
+          <source media="(max-width: 650px)" srcset="edit390.png" width="585" height="1155">
+          <source media="(max-width: 1000px)" srcset="edit760.png" width="1140" height="975">
           <img src="edit1100.png" width="1650" height="1020" alt="The writing toolbar above Five mornings of rain, with an editable chart caption."></picture>
         <figcaption>Edit the caption beneath the chart. The image keeps its own alternative text.</figcaption>
       </figure>
       <figure class="read">
-        <picture><source media="(max-width: 650px)" srcset="read390.png" width="585" height="1155">
+        <picture>
+          <source media="(max-width: 650px) and (prefers-color-scheme: dark)" srcset="read390-dark.png" width="585" height="1155">
+          <source media="(max-width: 1000px) and (prefers-color-scheme: dark)" srcset="read760-dark.png" width="1140" height="975">
+          <source media="(prefers-color-scheme: dark)" srcset="read1100-dark.png" width="1650" height="1020">
+          <source media="(max-width: 650px)" srcset="read390.png" width="585" height="1155">
+          <source media="(max-width: 1000px)" srcset="read760.png" width="1140" height="975">
           <img src="read1100.png" width="1650" height="1020" alt="The same article on the public blog, with the site navigation in place of editing tools."></picture>
         <figcaption>Readers see the published version while you work on the next draft. <a href="sample/posts/figures/">Read this post</a>.</figcaption>
       </figure>
@@ -47,7 +58,7 @@
           <p>Need a photograph? Choose <strong>Public images</strong> to search Wikimedia Commons. Save a result for later or insert it directly. The blog keeps a local copy and adds the author, source and license in the margin. Check the source before publishing.</p>
         </div>
         <figure>
-          <a href="library1100.png"><img src="library1100.png" loading="lazy" width="1152" height="1206" alt="Enlarge the Assets screenshot showing the Apollo photograph, a video, a PDF and the rainfall chart."></a>
+          <a href="library1100.png"><picture><source media="(prefers-color-scheme: dark)" srcset="library1100-dark.png"><img src="library1100.png" loading="lazy" width="1152" height="1170" alt="Enlarge the Assets screenshot showing the Apollo photograph, a video, a PDF and the rainfall chart."></picture></a>
           <figcaption>My assets includes your own uploads and saved Commons images. Each file can be up to 10 MiB.</figcaption>
         </figure>
       </div>

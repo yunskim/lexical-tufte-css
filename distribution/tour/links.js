@@ -114,3 +114,10 @@ new IntersectionObserver(([entry]) => {
 }, {threshold: [0, 0.5]}).observe(demo);
 demo.classList.add('ready');
 controls.hidden = false;
+
+const libraryPreview = document.querySelector('.library img');
+function syncPreviewLink() {
+  if (libraryPreview.currentSrc) libraryPreview.closest('a').href = libraryPreview.currentSrc;
+}
+libraryPreview.addEventListener('load', syncPreviewLink);
+syncPreviewLink();

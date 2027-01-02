@@ -21,10 +21,17 @@ try {
     await tour.click();
     await p.waitForURL('**/tour/');
     await fits();
+    await p.locator('.blog-nav .editor-brand img').evaluate(img=>img.decode());
+    const preview=async selector=>{
+      const url=await p.locator(selector).evaluate(async img=>{await img.decode();return img.currentSrc});
+      assert.equal(url.endsWith('-dark.png'),width===390);
+      return url;
+    };
+    await preview('figure.edit img');
     await p.locator('#edit').focus();
     await p.keyboard.press('ArrowRight');
     await p.locator('figure.read img').waitFor();
-    await p.locator('figure.read img').evaluate(img=>img.decode());
+    await preview('figure.read img');
     await p.locator('label[for=edit]').click();
     await p.locator('figure.edit img').waitFor();
     await p.locator('a[href="#assets"]').first().click();
@@ -32,6 +39,7 @@ try {
       await img.scrollIntoViewIfNeeded();
       await img.evaluate(el=>el.decode());
     }
+    assert.equal(await preview('.library img'),await p.locator('.library a').evaluate(a=>a.href));
     if(width<500){
       const toggle=p.locator('label[for=source]');
       await toggle.tap();
