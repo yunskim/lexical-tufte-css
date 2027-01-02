@@ -7,11 +7,11 @@ Embed the full writing toolbar, Tufte typography, figures, notes and reference s
 Run these commands at the application root. The GitHub Release download works without a registry login.
 
 ```sh
-npm install https://github.com/yunskim/lexical-tufte-css/releases/download/v0.1.0-rc.5-dev.7/yunskim-lexical-tufte-editor-0.1.0-rc.5-dev.7.tgz
+npm install https://github.com/yunskim/lexical-tufte-css/releases/download/v0.1.0-rc.5-dev.8/yunskim-lexical-tufte-editor-0.1.0-rc.5-dev.8.tgz
 npx lexical-tufte-editor public
 ```
 
-If your @yunskim scope already uses GitHub Packages, install with `npm install @yunskim/lexical-tufte-editor@0.1.0-rc.5-dev.7` instead, then run the same copy command. Repeat the copy step on upgrades or in your build before bundling the host. The argument is your static root. Serve the copied folder at `/tufte-editor/` on the same origin, including index.html, JS, CSS and fonts. Reserve that directory for the package. Deploy the React host and editor files together.
+If your @yunskim scope already uses GitHub Packages, install with `npm install @yunskim/lexical-tufte-editor@0.1.0-rc.5-dev.8` instead, then run the same copy command. Repeat the copy step on upgrades or in your build before bundling the host. The argument is your static root. Serve the copied folder at `/tufte-editor/` on the same origin, including index.html, JS, CSS and fonts. Reserve that directory for the package. Deploy the React host and editor files together.
 
 ## Use
 
@@ -122,3 +122,12 @@ const unmount = mountReaderPosts(nav, {
 ## Optional Blog navigation
 
 Import `BlogNavigation` from `@yunskim/lexical-tufte-editor/blog-navigation` and load `@yunskim/lexical-tufte-editor/blog.css` in the Blog host. The stylesheet includes page styles for the complete Blog admin shell. Place the component directly under `main.blog-admin.writing`. Pass ordered post IDs and titles, the active ID, save status, busy and locked flags, and callbacks for posts, search, selection and reload. Supply the Read control through `read` and editing actions as children. The host owns navigation and persistence. See `examples/blog/src/main.tsx` for a working integration.
+
+## Standalone Blog hosts
+
+The optional `/blog-host` entry exports BlogWriter and AssetLibrary for React.
+The Node-only `/blog-runtime` entry bundles document normalization, headless nodes,
+article rendering, FileAssetStore and IMAGE_UPLOAD_LIMIT. Serve the matching
+`theme/` assets and `static/` writer from the same version. Keep the Node
+entry private. Build the application before deployment. No workspace checkout
+is needed at runtime. PDF automation and host authentication are host services.

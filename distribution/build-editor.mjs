@@ -17,6 +17,22 @@ execFileSync(resolve('examples/blog/node_modules/.bin/tsc'),[
 copy('examples/blog/src/style.css','blog.css');
 // Keep the opt-in editor out of the iframe and the default import graph.
 const {build}=await import('../examples/editor/node_modules/vite/dist/node/index.js');
+copy('packages/theme/dist','theme');
+await build({
+  configFile:false,publicDir:false,envFile:false,logLevel:'error',
+  oxc:{jsx:{runtime:'automatic'}},
+  build:{outDir:out,emptyOutDir:false,
+    lib:{entry:resolve('examples/blog/src/host.ts'),formats:['es'],fileName:()=> 'blog-host.js'},
+    rolldownOptions:{external:[/^react(?:\/.*)?$/, /^react-dom(?:\/.*)?$/]}
+  }
+});
+await build({
+  configFile:false,publicDir:false,envFile:false,logLevel:'error',
+  ssr:{noExternal:true},define:{'process.env.NODE_ENV':JSON.stringify('production')},
+  build:{outDir:out,emptyOutDir:false,ssr:resolve('distribution/blog-runtime.mjs'),
+    rolldownOptions:{output:{entryFileNames:'blog-runtime.mjs',codeSplitting:false}}
+  }
+});
 await build({
   configFile:false,publicDir:false,envFile:false,logLevel:'error',
   define:{'process.env.NODE_ENV':JSON.stringify('production')},
