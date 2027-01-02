@@ -7,11 +7,11 @@ Embed the full writing toolbar, Tufte typography, figures, notes and reference s
 Run these commands at the application root. The GitHub Release download works without a registry login.
 
 ```sh
-npm install https://github.com/yunskim/lexical-tufte-css/releases/download/v0.1.0-rc.5-dev.6/yunskim-lexical-tufte-editor-0.1.0-rc.5-dev.6.tgz
+npm install https://github.com/yunskim/lexical-tufte-css/releases/download/v0.1.0-rc.5-dev.7/yunskim-lexical-tufte-editor-0.1.0-rc.5-dev.7.tgz
 npx lexical-tufte-editor public
 ```
 
-If your @yunskim scope already uses GitHub Packages, install with `npm install @yunskim/lexical-tufte-editor@0.1.0-rc.5-dev.6` instead, then run the same copy command. Repeat the copy step on upgrades or in your build before bundling the host. The argument is your static root. Serve the copied folder at `/tufte-editor/` on the same origin, including index.html, JS, CSS and fonts. Reserve that directory for the package. Deploy the React host and editor files together.
+If your @yunskim scope already uses GitHub Packages, install with `npm install @yunskim/lexical-tufte-editor@0.1.0-rc.5-dev.7` instead, then run the same copy command. Repeat the copy step on upgrades or in your build before bundling the host. The argument is your static root. Serve the copied folder at `/tufte-editor/` on the same origin, including index.html, JS, CSS and fonts. Reserve that directory for the package. Deploy the React host and editor files together.
 
 ## Use
 
@@ -37,9 +37,11 @@ The package includes MIT and third-party notices. Preserve them with redistribut
 
 Supply options.credit with title, author, source, license and licenseUrl for a Wikimedia Commons image. The editor places the linked credit in a Tufte margin note and keeps the caption under the picture. Omit this option for other sources.
 
-## Optional AI paragraph editing (source build)
+## Optional AI paragraph editing
 
-Build this repository to use the opt-in subpath. The published rc.4 archive predates this feature. The ordinary editor import and iframe stay unchanged. With a local development tarball installed, run `npx lexical-tufte-ai` under Node 24 and open the printed loopback address. In **AI 설정** (AI settings), choose Codex CLI (existing local login), OpenAI API or Claude API (key and model ID), or Ollama (installed model on 127.0.0.1:11434). Choose **확인 후 연결** to check login or model access. Only explicit send submits the draft and instruction. Model calls may incur charges. Changes to this sample live in the tab only. Disconnect before switching providers. Reloading requires reconnecting. Keys stay in server memory for up to one hour. Stop with Ctrl+C.
+Open `ai-demo.html` in the installed package for an offline demo. Click **+ AI request**, type `Make it shorter`, and click **Send to AI**. Review the fixed reply and choose **Approve** or **Reject**. Refresh to reset.
+
+To try a live provider, run `npx lexical-tufte-ai` with Node.js 24 or later and open the local URL. In **AI settings**, choose Codex CLI, OpenAI API, Claude API, or Ollama. Select **Check and connect**. Sending a request shares the paragraph and instruction with your provider and may incur charges. The server keeps keys in memory for up to one hour. Choose **Disconnect** when finished and press Ctrl+C to stop the server.
 
 To show provider settings in a React host, replace `generate={suggest}` below with `providerEndpoint="/api/ai"`. Import `createAIProviders` from `@yunskim/lexical-tufte-editor/ai/server` in Node. Use one service per authenticated user. Handle same-origin JSON POST requests to `/api/ai/{providers,connect,disconnect,suggest}` with `service.request(action, body, signal)`. Call `service.close()` on shutdown. The included ai-local.mjs is a single-user loopback example. Keep it private. A shared host must enforce authentication, origin, document permissions and revision checks and avoid logging credentials or request bodies.
 

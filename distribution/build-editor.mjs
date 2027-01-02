@@ -29,6 +29,8 @@ copy('packages/editor-react/dist/ai.d.ts','ai.d.ts');
 copy('packages/editor-react/dist/aiSettings.d.ts','aiSettings.d.ts');
 copy('packages/editor-react/server','server');
 execFileSync(process.execPath,['scripts/build-ai-demo.mjs','--local',join(out,'ai-local.html')]);
+execFileSync(process.execPath,['scripts/build-ai-demo.mjs'],{stdio:'inherit'});
+copy('dist/ai-demo/index.html','ai-demo.html');
 copy('packages/editor-react/src/ai.css','ai.css');
 for(const name of ['LICENSE','THIRD_PARTY_NOTICES.md','licenses'])copy(name);
 const upstream='playground/.cache/sources/lexical-0.52.0/';
