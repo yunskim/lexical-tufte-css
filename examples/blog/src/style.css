@@ -219,3 +219,8 @@ html:has(.blog-admin dialog[open]) {overflow:hidden;}
 }
 
 .writing .edit-nav #blog-actions>a{align-self:center}
+
+/* Match the full-page reader's article and margin measure. */
+@media screen and (min-width:761px) {
+  .blog-admin.writing > header.edit-nav { padding-inline:max(min(12.5%, 50% - 360px), 50% - 600px); }
+}

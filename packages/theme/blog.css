@@ -71,3 +71,17 @@
 @media (max-width:760px) {
   .blog-site .post-mode {margin-inline-start:auto; border-inline-start:0; padding-inline-start:0;}
 }
+
+/* Fixed reader controls follow the Tufte article and its margin column. */
+@media screen and (min-width:761px) {
+  .reader-mode { padding-inline:max(min(12.5%, 50% - 360px), 50% - 600px); }
+  /* The article starts at 12.5vw and its width stops growing at 1400px.
+     Leave room for the 38px control and a gap beyond the margin notes. */
+  .page-jump { right:max(.75rem, env(safe-area-inset-right), 12.5vw - 76px, 43.75vw - 576px); }
+}
+@media screen {
+  :is(.blog-site, #reading, .tufte-article) .sidenote { color:#555; }
+}
+@media screen and (prefers-color-scheme:dark) {
+  :is(.blog-site, #reading, .tufte-article) .sidenote { color:var(--blog-muted, #c4cec6); }
+}

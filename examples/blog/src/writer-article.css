@@ -53,3 +53,10 @@ figure.tufte-video figcaption:not([data-book-video])::before { content:'Video ' 
 figure.tufte-video:lang(ko) figcaption:not([data-book-video])::before { content:'영상 ' counter(tufte-video); }
 figure.tufte-video figcaption :is(span+span,small,a) { display:block; overflow-wrap:anywhere; }
 figure.tufte-video figcaption a { width:fit-content; }
+
+@media screen {
+  .tufte-document .tufte-note-editor > .tufte-note-content { color:#555; }
+}
+@media screen and (prefers-color-scheme:dark) {
+  .tufte-document .tufte-note-editor > .tufte-note-content { color:var(--blog-muted,#c4cec6); }
+}

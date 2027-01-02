@@ -7,11 +7,11 @@ Embed the full writing toolbar, Tufte typography, figures, notes and reference s
 Run these commands at the application root. The GitHub Release download works without a registry login.
 
 ```sh
-npm install https://github.com/yunskim/lexical-tufte-css/releases/download/v0.1.0-rc.5-dev.8/yunskim-lexical-tufte-editor-0.1.0-rc.5-dev.8.tgz
+npm install https://github.com/yunskim/lexical-tufte-css/releases/download/v0.1.0-rc.5-dev.9/yunskim-lexical-tufte-editor-0.1.0-rc.5-dev.9.tgz
 npx lexical-tufte-editor public
 ```
 
-If your @yunskim scope already uses GitHub Packages, install with `npm install @yunskim/lexical-tufte-editor@0.1.0-rc.5-dev.8` instead, then run the same copy command. Repeat the copy step on upgrades or in your build before bundling the host. The argument is your static root. Serve the copied folder at `/tufte-editor/` on the same origin, including index.html, JS, CSS and fonts. Reserve that directory for the package. Deploy the React host and editor files together.
+If your @yunskim scope already uses GitHub Packages, install with `npm install @yunskim/lexical-tufte-editor@0.1.0-rc.5-dev.9` instead, then run the same copy command. Repeat the copy step on upgrades or in your build before bundling the host. The argument is your static root. Serve the copied folder at `/tufte-editor/` on the same origin, including index.html, JS, CSS and fonts. Reserve that directory for the package. Deploy the React host and editor files together.
 
 ## Use
 
