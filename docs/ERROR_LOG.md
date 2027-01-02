@@ -1612,3 +1612,27 @@ The original caption float displaced a 1280px reader fixture by 370px. The simpl
 ## E278 — Delayed controlled input
 
 The standalone WebKit typing test sometimes saved only the first two letters of Hello world. Reopening an older React echo can overwrite subsequent input. Track emitted snapshots until acknowledged and test reload without slowing down keystrokes. Two WebKit passes and a Chromium pass succeeded. See M259.
+
+## E280 — Optional AI paragraph editor and focus after rejection
+
+P3.1.e, 2027-01-02. The initial editor-react typecheck reported TS2345 when the shortcut used a translated string for a literal command. The prefix now comes from the literal set. In tests/ai-edit-browser.mjs the 375px WebKit rejection check timed out waiting for focus after 4.5 s. A frame callback could run before the controlled surface became editable. Focus now returns after the editable effect, including native focus on the contenteditable. Retest passed at 1280px and 375px. M260.
+
+## E281 — Local WebKit protocol mismatch
+
+An initial WebKit launch with Playwright 1.55.1 and cached WebKit 2413 stalled during newPage and reported Emulation.setAuthCredentials after cleanup. Matching the Playwright installation to the cached browser revision allowed the page and both browser runs to complete. M261.
+
+## E282 — Offline demo dependency check matched a selector
+
+On 2027-01-02 node scripts/build-ai-demo.mjs stopped with Unexpected external demo dependency. A substring search found the optional endpoint selector in the bundled JS. The guard now checks for a meta element, and the offline file disallows connections via CSP. Chromium and WebKit opened the local file offline and approved a simulated proposal without HTTP requests. M262.
+
+## E283 — 교재의 미연결 안내 테스트
+
+2027-01-02. 교재 교정기에서 AI를 연결하지 않고 요청했을 때 기존 테스트가 Codex 로그인 문구를 기대했다. 제공자를 선택하도록 안내가 바뀌어 테스트가 실패했다. 교재 editor/review.test.mjs에서 공통 설정으로 안내하는 문구를 검사하도록 바꾸고 교재 테스트 23건을 통과했다. M263.
+
+## E284 — WebKit에서 제공자 선택 칸의 터치 높이
+
+2027-01-02. 375px WebKit에서 운영체제 기본 select 모양이 min-height를 무시해 44px 높이 검사가 실패했다. ai.css에서 이 설정 칸만 기본 외형을 해제하고 펼침 표시를 그렸다. 모의 요청과 로그인 확인을 설치본과 교정기 양쪽에서 반복해 통과했다. M264.
+
+## E285 — 공통 메뉴 포털의 타입 의존성
+
+M265. 최초 빌드에서 React DOM 타입과 툴바 초점 대상의 타입 단언이 실패했다. 포털은 호스트에 두고 기본 편집기는 renderToolbar를 제공하며 isSameNode로 대상을 확인한다. 패키지 빌드와 강의 호스트의 키보드 검사를 통과했다.

@@ -20,7 +20,8 @@ try{
    assert.ok(list.includes('package/licenses/et-book-MIT.txt'));
    assert.ok(list.includes('package/licenses/tufte-css-MIT.txt'));
   }
-  if(name==='editor-react')assert.ok(list.includes('package/src/styles.css'),'editor-react: exported CSS missing');
+  if(name==='editor-react')for(const file of ['src/styles.css','src/ai.css','dist/ai.d.ts','dist/ai.js','dist/aiCommands.js','dist/aiSettings.d.ts','dist/aiSettings.js','server/ai.mjs','server/ai.d.mts','server/response.schema.json'])
+   assert.ok(list.includes('package/'+file),'editor-react: missing '+file);
   const target=join(scope,name);mkdirSync(target);execFileSync('tar',['-xzf',tarball,'--strip-components=1','-C',target]);
   assert.equal(readFileSync(join(target,'LICENSE'),'utf8'),readFileSync(join(root,'LICENSE'),'utf8'));
   const packedManifest = JSON.parse(readFileSync(join(target,'package.json'),'utf8'));
@@ -67,6 +68,18 @@ try{
  assert.deepEqual(JSON.parse(JSON.stringify(exportEditorToDocumentV2(editor,storedV2).value)),storedV2,'A rejected version leaves the live editor document intact');
  assert.equal([ToolbarIcon,SelectionToolbar,BlockContextMenu,NoteImagePanel,TufteNoteImageEditorPlugin,TufteDocumentAssetCommandsPlugin,TufteDocumentCommandsPlugin,TufteComposer,TufteEditingSurface,TufteEditor,useTufteAssetContext,HostAssetPicker,HostAssetRefresh,ToolbarButton,TufteNoteInteractionPlugin,TufteNoteStructurePlugin].every(value=>typeof value==='function'),true);assert.equal(typeof OPEN_TUFTE_NOTE_IMAGE_EDITOR_COMMAND,'object');assert.equal(typeof REFRESH_TUFTE_HOST_ASSETS_COMMAND,'object');assert.equal(typeof CONNECT_TUFTE_DOCUMENT_ASSET_COMMAND,'object');assert.equal(typeof registerDocumentAssetCommands,'function');assert.deepEqual(INLINE_ACTIONS.map(action=>action.id),['bold','italic','code','superscript']);assert.equal(typeof ENTER_TUFTE_NOTE_COMMAND,'object');assert.equal(typeof LEAVE_TUFTE_NOTE_COMMAND,'object');assert.equal(typeof registerNoteStructureCommands,'function');for(const command of [INSERT_TUFTE_NOTE_COMMAND,SPLIT_TUFTE_NOTE_COMMAND,MERGE_TUFTE_NOTE_COMMAND,MOVE_TUFTE_NOTE_COMMAND])assert.equal(typeof command,'object');assert.equal(Number.isFinite(nextImageRefreshAt(undefined)),false);assert.equal(typeof isUsableResolvedImage,'function');assert.equal(typeof connectHostImage,'function');assert.equal(typeof searchHostImages,'function');assert.equal(typeof listHostImageRevisions,'function');assert.equal(HOST_IMAGE_MEDIA_TYPES.length,4);assert.equal(imageRefreshRetryDelay(1),5000);
  const stylesheet=path=>readFileSync(new URL(import.meta.resolve('@lexical-tufte/theme/'+path)),'utf8');
+ import {createAIProviders} from '@lexical-tufte/editor-react/ai/server';
+ import {AIEditPlugin,createAIEditClient,toParagraphPatch} from '@lexical-tufte/editor-react/ai';
+ const change={documentId:'doc',paragraphId:'p1',revision:'v1',before:'old',after:'next',instruction:'private'};
+ assert.deepEqual(toParagraphPatch('my-notes',change),{
+  apiVersion:1,plugin:'my-notes',id:'doc',baseRevision:'v1',edits:[{id:'p1',text:'next'}]
+ });
+ assert.throws(()=>toParagraphPatch('my-notes',{...change,after:change.before}));
+ assert.throws(()=>toParagraphPatch('my-notes',{...change,revision:''}));
+ assert.equal(typeof createAIProviders,'function');
+ assert.equal(typeof AIEditPlugin,'function');
+ assert.equal(typeof createAIEditClient,'function');
+ assert.equal('AIEditPlugin' in await import('@lexical-tufte/editor-react'),false);
  import {createElement} from 'react';
  import {renderToStaticMarkup} from 'react-dom/server';
  assert.match(renderToStaticMarkup(createElement(TufteEditor,{value:doc,readonly:true,ariaLabel:'Packed SSR editor'})),/Packed SSR editor/);

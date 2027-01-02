@@ -157,3 +157,13 @@ dialog.host-asset-dialog .host-asset-fields select{max-width:100%;}
  position:relative;grid-column:1/-1;width:100%;max-height:min(50dvh,280px);
  box-shadow:none;border-radius:0;
 }
+
+.tufte-menu-bar{position:relative;display:flex;align-items:center;flex-wrap:wrap;gap:.25rem;container-type:inline-size;font:1rem/1.35 var(--tufte-sans,system-ui)}
+.tufte-menu-bar button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;gap:.25rem;color:inherit;background:transparent;border:1px solid var(--rule,#bcc6bb);border-radius:4px;font:inherit;cursor:pointer}
+.tufte-menu-bar button:is(:hover,[aria-expanded=true]){background:color-mix(in srgb,currentColor 10%,transparent)}
+.tufte-menu-bar button:focus-visible{outline:2px solid var(--accent,#245345);outline-offset:1px}
+.tufte-menu-bar [role=menu]{position:absolute;z-index:120;overflow:auto;overscroll-behavior:contain;box-sizing:border-box;padding:.25rem;width:min(100%,15rem);border-radius:5px;border:1px solid var(--rule,#bcc6bb);background:var(--paper,#fffff8);box-shadow:0 4px 14px #0002}
+.tufte-menu-bar [role=menu] button{width:100%;justify-content:flex-start;text-align:left;border:0;padding:.5rem}
+.tufte-menu-bar button:disabled{opacity:.5;cursor:default}
+@container (max-width:39rem){.tufte-menu-bar [data-menu]{flex:1 1 22%;white-space:nowrap}}
+@media(prefers-color-scheme:dark){.tufte-menu-bar [role=menu]{background:var(--paper,#151515)}}

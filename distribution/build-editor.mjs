@@ -1,4 +1,5 @@
 import {cpSync,mkdirSync,readFileSync,writeFileSync,readdirSync} from 'node:fs';
+import {execFileSync} from 'node:child_process';
 import {resolve,join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 
@@ -8,6 +9,21 @@ mkdirSync(out);
 const copy=(src,dest=src)=>cpSync(src,join(out,dest),{recursive:true,dereference:true,
   filter:file=>!file.endsWith('.br')&&!file.endsWith('.DS_Store')});
 copy('distribution/editor','.');
+// Keep the opt-in editor out of the iframe and the default import graph.
+const {build}=await import('../examples/editor/node_modules/vite/dist/node/index.js');
+await build({
+  configFile:false,publicDir:false,envFile:false,logLevel:'error',
+  define:{'process.env.NODE_ENV':JSON.stringify('production')},
+  build:{outDir:out,emptyOutDir:false,
+    lib:{entry:resolve('packages/editor-react/dist/ai.js'),formats:['es'],fileName:()=> 'ai.js'},
+    rolldownOptions:{external:[/^react(?:\/.*)?$/, /^react-dom(?:\/.*)?$/]}
+  }
+});
+copy('packages/editor-react/dist/ai.d.ts','ai.d.ts');
+copy('packages/editor-react/dist/aiSettings.d.ts','aiSettings.d.ts');
+copy('packages/editor-react/server','server');
+execFileSync(process.execPath,['scripts/build-ai-demo.mjs','--local',join(out,'ai-local.html')]);
+copy('packages/editor-react/src/ai.css','ai.css');
 for(const name of ['LICENSE','THIRD_PARTY_NOTICES.md','licenses'])copy(name);
 const upstream='playground/.cache/sources/lexical-0.52.0/';
 for(const [name,path] of Object.entries({lexical:upstream,react:'examples/blog/node_modules/react/',

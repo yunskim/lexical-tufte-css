@@ -1,3 +1,4 @@
+import {EditorToolbar,type EditorMenu} from './EditorToolbar.js';
 import {AssetLibrary,type AssetLibraryProps} from './AssetLibrary.js';
 import {createContext,useContext,useEffect,useId,useImperativeHandle,useRef,type Ref} from 'react';
 import type {LexicalEditor} from 'lexical';
@@ -31,6 +32,9 @@ export interface TufteEditorProps {
  readonly?:boolean;
  /** Optional advanced-host editor handle; automatically cleared on unmount. */
  editorRef?:Ref<LexicalEditor>;
+ /** Supply [] for the standard toolbar, or append plugin menus. */
+ menus?:readonly EditorMenu[];
+ renderToolbar?:(bar:React.ReactElement)=>React.ReactNode;
  className?:string;
  ariaLabel?:string;
 }
@@ -157,7 +161,7 @@ const defaultTheme={
  */
 export function TufteEditor({
  value,onChange,onError,onNotice,onNoteImageEditorOpenChange,assetLibrary,assetAdapter,assetNamespace,
- readonly=false,editorRef,className='editor',ariaLabel='Tufte 문서 편집'
+ readonly=false,editorRef,menus,renderToolbar,className='editor',ariaLabel='Tufte 문서 편집'
 }:TufteEditorProps){
  const instanceId=useId();
  const namespace='tufte-editor-'+instanceId;
@@ -171,6 +175,7 @@ export function TufteEditor({
    {assetAdapter&&assetNamespace?.trim()&&<HostAssetRefresh adapter={assetAdapter} namespace={assetNamespace}/>}
    {!readonly&&assetLibrary&&<AssetLibrary key={value.id} {...assetLibrary}/>}
    {!readonly&&assetAdapter&&assetNamespace?.trim()&&<HostAssetPicker adapter={assetAdapter} namespace={assetNamespace}/>}
+   {!readonly&&menus&&(renderToolbar?renderToolbar(<EditorToolbar menus={menus}/>):<EditorToolbar menus={menus}/>)}
    <TufteEditingSurface className={className} ariaLabel={ariaLabel} readonly={readonly} onNotice={onNotice} onNoteImageEditorOpenChange={onNoteImageEditorOpenChange} documentAssets={value.assets}/>
    <DocumentBinding value={value} onChange={onChange} onError={onError} readonly={readonly}/>
    <EditorHandle editorRef={editorRef}/>

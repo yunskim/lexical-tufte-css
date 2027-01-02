@@ -36,3 +36,25 @@ Use a React ref to call `ref.current.insertAsset(asset, alt, {caption})` after o
 The package includes MIT and third-party notices. Preserve them with redistributed copies.
 
 Supply options.credit with title, author, source, license and licenseUrl for a Wikimedia Commons image. The editor places the linked credit in a Tufte margin note and keeps the caption under the picture. Omit this option for other sources.
+
+## Optional AI paragraph editing (source build)
+
+Build this repository to use the opt-in subpath. The published rc.4 archive predates this feature. The ordinary editor import and iframe stay unchanged. With a local development tarball installed, run `npx lexical-tufte-ai` under Node 24 and open the printed loopback address. In **AI 설정** (AI settings), choose Codex CLI (existing local login), OpenAI API or Claude API (key and model ID), or Ollama (installed model on 127.0.0.1:11434). Choose **확인 후 연결** to check login or model access. Only explicit send submits the draft and instruction. Model calls may incur charges. Changes to this sample live in the tab only. Disconnect before switching providers. Reloading requires reconnecting. Keys stay in server memory for up to one hour. Stop with Ctrl+C.
+
+To show provider settings in a React host, replace `generate={suggest}` below with `providerEndpoint="/api/ai"`. Import `createAIProviders` from `@yunskim/lexical-tufte-editor/ai/server` in Node. Use one service per authenticated user. Handle same-origin JSON POST requests to `/api/ai/{providers,connect,disconnect,suggest}` with `service.request(action, body, signal)`. Call `service.close()` on shutdown. The included ai-local.mjs is a single-user loopback example. Keep it private. A shared host must enforce authentication, origin, document permissions and revision checks and avoid logging credentials or request bodies.
+
+For a single plain paragraph with a host-defined endpoint, import the React component and its scoped CSS separately.
+
+```jsx
+import {AIEditPlugin, createAIEditClient} from '@yunskim/lexical-tufte-editor/ai';
+import '@yunskim/lexical-tufte-editor/ai.css';
+
+const suggest = createAIEditClient('/api/suggest');
+export function Review({row, save, memo}) {
+  return <AIEditPlugin documentId={row.documentId} paragraphId={row.id}
+    revision={row.revision} text={row.text} generate={suggest}
+    onMemo={memo} onApprove={save} />;
+}
+```
+
+Use Ctrl or Command + Enter for @AI, adding Shift for @memo. Only explicit send calls the same-origin JSON endpoint with documentId, paragraphId, revision, draft and instruction. Supply a server returning text and reason or inject your own generate(request, signal). Keep model credentials on the server. Memo and approval have separate callbacks. Approval supplies documentId, paragraphId, revision, before and after. Check access and revision on the server and feed the new row back on success. Reject the save promise on conflict. The optional toParagraphPatch(plugin, change) converts this change to Document API v1. The plugin never publishes a document.

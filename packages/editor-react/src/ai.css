@@ -1,0 +1,45 @@
+.tufte-ai {
+ --ai-paper:#fffff8; --ai-ink:#111; --ai-muted:#505c56; --ai-rule:#bcc6bb; --ai-action:#245345; --ai-error:#952d21;
+ color:var(--ai-ink); background:var(--ai-paper); overflow-wrap:anywhere;
+ font:1.25rem/1.65 "et-book","Source Han Serif K","Source Han Serif KR",serif;
+}
+.tufte-ai [hidden],.tufte-ai .selection-toolbar,.tufte-ai .block-context-menu { display:none; }
+.tufte-ai-body { padding:.6rem 0; border-block:1px solid var(--ai-rule); min-height:3em; }
+.tufte-ai-body section,.tufte-ai-body p,.tufte-ai-review p { margin:0; padding:0; width:auto; font:inherit; }
+.tufte-ai-review p { margin:.25em 0 1em; white-space:pre-wrap; }
+.tufte-ai .has-instruction .tufte-ai-body section>p:nth-child(2) {
+ border-inline-start:3px solid currentColor; color:var(--ai-action); padding-inline-start:.65em; margin-top:.75em;
+}
+.tufte-ai .tufte-ai-hint,.tufte-ai strong,.tufte-ai [role=status],.tufte-ai [role=alert],.tufte-ai button {
+ font:1rem/1.55 "Source Han Sans K","Source Han Sans KR",system-ui,sans-serif; color:var(--ai-muted);
+}
+.tufte-ai .tufte-ai-hint { width:auto; margin:.85em 0; }
+.tufte-ai strong { color:var(--ai-action); font-weight:600; }
+.tufte-ai-actions { display:flex; gap:.5rem; flex-wrap:wrap; }
+.tufte-ai button {
+ background:transparent; color:var(--ai-action); border:1px solid var(--ai-rule);
+ padding:.4em .8em; border-radius:.3em; min-height:44px; cursor:pointer;
+}
+.tufte-ai button:disabled { opacity:.55; cursor:default; }
+.tufte-ai button:enabled:hover,.tufte-ai-review button:first-child:enabled { background:var(--ai-action); color:var(--ai-paper); }
+.tufte-ai :focus-visible { outline:2px solid var(--ai-action); outline-offset:3px; }
+.tufte-ai [role=alert] { color:var(--ai-error); }
+.tufte-ai [role=alert],.tufte-ai [role=status]:not(:empty) { margin-top:1em; }
+@media(prefers-color-scheme:dark) {
+ .tufte-ai { --ai-paper:#151515; --ai-ink:#ddd; --ai-muted:#c4cec6; --ai-rule:#59665f; --ai-action:#b0dec8; --ai-error:#ffb4a8; }
+}
+.tufte-ai-settings { margin:.6rem 0 1rem; font:1rem/1.55 "Source Han Sans K","Source Han Sans KR",system-ui,sans-serif; }
+.tufte-ai-settings summary { min-height:44px; line-height:1.6; padding:.55rem 0; box-sizing:border-box; color:var(--ai-action); cursor:pointer; }
+.tufte-ai-settings label { display:block; font:inherit; margin:.65rem 0; color:var(--ai-ink); }
+.tufte-ai-settings :is(select,input) {
+ display:block; margin-top:.3rem; padding:.4rem .6rem; border:1px solid var(--ai-muted);
+ background:var(--ai-paper); color:var(--ai-ink); border-radius:.3rem;
+ box-sizing:border-box; font:inherit; width:100%; min-height:44px;
+}
+.tufte-ai-settings select {
+ appearance:none; -webkit-appearance:none; padding-right:2rem;
+ background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);
+ background-size:6px 6px; background-position:right 18px center,right 12px center; background-repeat:no-repeat;
+}
+@media(forced-colors:active) { .tufte-ai-settings select { appearance:auto; background-image:none; } }
+.tufte-ai-settings[open] { padding-bottom:1rem; border-bottom:1px solid var(--ai-rule); }

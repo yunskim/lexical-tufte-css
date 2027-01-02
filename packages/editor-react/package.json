@@ -9,11 +9,22 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
+    "./ai": {
+      "types": "./dist/ai.d.ts",
+      "import": "./dist/ai.js"
+    },
+    "./ai/server": {
+      "types": "./server/ai.d.mts",
+      "node": "./server/ai.mjs"
+    },
+    "./ai.css": "./src/ai.css",
     "./styles.css": "./src/styles.css"
   },
   "files": [
     "dist",
+    "server",
     "src/styles.css",
+    "src/ai.css",
     "LICENSE",
     "THIRD_PARTY_NOTICES.md",
     "licenses"

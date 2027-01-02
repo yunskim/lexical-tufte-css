@@ -8,15 +8,16 @@ export interface ToolbarButtonProps {
  onClick:()=>void;
  onMouseDown?:MouseEventHandler<HTMLButtonElement>;
  disabled?:boolean;
+ tabIndex?:number;
 }
 
 /**
  * Shared accessible icon-button. The optional pointer-down handler allows
  * editor toolbars to preserve the Lexical selection before issuing a command.
  */
-export function ToolbarButton({name,label,onClick,onMouseDown,disabled=false}:ToolbarButtonProps){
+export function ToolbarButton({name,label,onClick,onMouseDown,tabIndex,disabled=false}:ToolbarButtonProps){
  const shortcut=EDITOR_SHORTCUTS[label];
- return <button type="button" aria-label={label}
+ return <button tabIndex={tabIndex} type="button" aria-label={label}
   title={shortcut?`${label} (${shortcut})`:label}
   onMouseDown={onMouseDown} onClick={onClick} disabled={disabled}>
   <ToolbarIcon name={name}/>

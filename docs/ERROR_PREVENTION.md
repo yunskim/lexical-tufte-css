@@ -1323,3 +1323,27 @@ For E277 run tests/commons-browser.mjs normally and with SIMPLE_BLOG=1. Check ac
 ## M259 — Exercise React feedback at typing speed
 
 For E278 run tests/standalone/browser.mjs against a packed installation under StrictMode in Chromium and WebKit. Assert persisted content after typing, reload, invalid input recovery and asset insertion.
+
+## M260 — Keep commands typed and verify keyboard focus across review
+
+For E280 run pnpm test:ai-edit after typechecking. Assert one editable surface, composition guard, explicit send, memo isolation, rejection focus, delayed response handling, invalid replies, errors, approval and touch in WebKit. Repeat with AI_PACKAGE_DIR pointing at the extracted standalone package when packaging changes.
+
+## M261 — Match the Playwright driver and browser
+
+For E281 use Playwright's bundled browser revision. When the workspace browser is unavailable set TUFTE_PLAYWRIGHT_MODULE to the matching local installation's index.mjs for tests/ai-edit-browser.mjs. No browser cache change is needed.
+
+## M262 — Test the offline file itself
+
+For E282 run node scripts/build-ai-demo.mjs after a workspace build. Open dist/ai-demo/index.html with networking disabled, request 짧게 and approve. Expect version 2 and zero HTTP requests. Repeat on changes to the demo entry or Vite output.
+
+## M263 — 연결에 필요한 절차와 제공자별 오류를 구분한다
+
+E283. 공통 미연결 상태에서는 AI 설정으로 안내한다. 교재에서 `node --test editor/*.test.mjs editor/api/example/*.test.mjs`로 확인한다. 제공자별 로그인과 모델 접근 오류는 연결 시도 이후에 검사한다.
+
+## M264 — 모바일 선택 칸의 실제 높이를 검사한다
+
+E284. `tests/ai-settings-browser.mjs`에서 select의 렌더링 높이가 44px 이상인지와 가로 넘침을 확인한다. 설치 패키지와 교재의 실행 방법은 [AI 설정 검사](AI_EDITING.ko.md#제공자-연결-검사)에 있다.
+
+## M265 — 호스트의 배치와 메뉴 명령을 분리한다
+
+E285. 패키지 tsc 통과 후 호스트에서 툴바를 렌더링한다. 키보드로 마지막 메뉴까지 이동해 Escape 초점 복귀와 편집 대상 유지를 확인한다.

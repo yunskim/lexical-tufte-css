@@ -4,6 +4,8 @@ A browser editor and a small, self-hosted blog for writing essays with [Lexical]
 
 [Take the blog tour](https://yunskim.github.io/lexical-tufte-css/tour/) · [Explore Assets](https://yunskim.github.io/lexical-tufte-css/tour/#assets) · [Try the playground](https://yunskim.github.io/lexical-tufte-css/)
 
+[Optional AI paragraph editing](docs/AI_EDITING.ko.md) · [React example](examples/editor/src/aiDemo.tsx) (source build)
+
 ## Install
 
 Install [Node.js 24 or later](https://nodejs.org/), download the **portable ZIP** from [Releases](https://github.com/yunskim/lexical-tufte-css/releases), and unzip it. In the extracted folder, run
