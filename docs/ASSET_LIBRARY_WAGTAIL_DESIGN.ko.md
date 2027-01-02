@@ -1,6 +1,6 @@
 # 문서 자산 라이브러리 — Wagtail 참고 구현 계약
 
-상태: 프로토타입 구현 및 누적 자동 검증 실행 확인. [실행 범위](VERIFICATION_ASSETS_DEFERRED_2026-10-31.ko.md); 전체 제품 수락과 수동 접근성 검증은 별도다. 2026-10-31 누적 검증의 `managed-note-assets-browser.mjs` 실패를 해결하기 위한 구현 기준.
+상태: 프로토타입 구현 및 누적 자동 검증 실행 확인. [실행 범위](archive/VERIFICATION_ASSETS_DEFERRED_2026-10-31.ko.md); 전체 제품 수락과 수동 접근성 검증은 별도다. 2026-10-31 누적 검증의 `managed-note-assets-browser.mjs` 실패를 해결하기 위한 구현 기준.
 
 ## 원칙
 
@@ -64,4 +64,4 @@ Wagtail의 이미지 라이브러리처럼 **등록 → 검색·선택 → 문�
 - [ ] G3: 호스트별 `AssetProvider` 연결 시 namespace·revision·임시 URL 정책을 검증한다. 업로드는 provider의 기존 인터페이스에 없는 기능이므로 별도 설계 없이 구현하지 않는다.
 - [ ] G4: 누적 테스트 재실행, 실패 기록과 보고서 업데이트. 테스트 성공 전에는 완료 처리하지 않는다.
 
-검토 근거: `packages/editor-ports/src/index.ts`, `packages/document/src/types.ts`, `packages/document/src/schema.ts`, `tests/managed-note-assets-browser.mjs`, `docs/VERIFICATION_FULL_DEFERRED_2026-10-31.ko.md`.
+검토 근거: `packages/editor-ports/src/index.ts`, `packages/document/src/types.ts`, `packages/document/src/schema.ts`, `tests/managed-note-assets-browser.mjs`, `docs/archive/VERIFICATION_FULL_DEFERRED_2026-10-31.ko.md`.

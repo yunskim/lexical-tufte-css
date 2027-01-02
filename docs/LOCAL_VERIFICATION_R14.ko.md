@@ -46,7 +46,7 @@ pre-push hook은 사용자 개발 환경에서 **선택적으로만** 설치한�
 - Node24.19.0 / pnpm11.25.0 / Chromium134 headless shell 환경에서 실행했다.
 - frozen install, pnpm check(140/140, skip0), pnpm test:browser(6개 파일), diff check 모두 PASS.
 - 기존 E025 환경 차단은 이전 대화 환경의 이력이며 현재 검증 환경에서는 해소됐다.
-- 실제 실패·수정·재실행·남은 제한은 [통합 보고서](VERIFICATION_2026-10-16.ko.md)에 기록했다. 프로젝트 전체 완료를 뜻하지 않는다.
+- 실제 실패·수정·재실행·남은 제한은 [통합 보고서](archive/VERIFICATION_2026-10-16.ko.md)에 기록했다. 프로젝트 전체 완료를 뜻하지 않는다.
 - Lexical golden은 생성·검토·커밋하며 누락 시 항상 테스트 실패로 처리한다. CI는 추가하지 않았다.
 
 ## 재개 조건

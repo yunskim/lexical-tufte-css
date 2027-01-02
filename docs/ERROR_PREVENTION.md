@@ -26,7 +26,7 @@
 
 ## M122 — 정의목록 그룹의 모든 명령에 동일한 경계 적용
 
-2026-10-31 종료: E132의 공유 그룹 경계와 현재 block canonical type 검사를 적용해 check501·정의목록 두 폭·publication/contextual·package5개를 통과했다. [수락/제한](VERIFICATION_DEFINITION_LIST_2026-10-31.ko.md). 두 오류 문서의 기록/상태를 재대조했고 과거 main/환경/실기기 범위를 현재 결과로 덮지 않았다. 다음 점검은 P2.2.c.1 시작/완료다. CI 생략.
+2026-10-31 종료: E132의 공유 그룹 경계와 현재 block canonical type 검사를 적용해 check501·정의목록 두 폭·publication/contextual·package5개를 통과했다. [수락/제한](archive/VERIFICATION_DEFINITION_LIST_2026-10-31.ko.md). 두 오류 문서의 기록/상태를 재대조했고 과거 main/환경/실기기 범위를 현재 결과로 덮지 않았다. 다음 점검은 P2.2.c.1 시작/완료다. CI 생략.
 
 - E132: append/move/remove의 top-level section·one-or-more dt→one dd·선택 주체 조건을 공유한다. malformed/outside-section·범위/조합/note의 무변경 진단을 별도 검사한다.
 - 삽입 허용 검사는 목표 노드의 상수가 아니라 현재 section block의 canonical type을 대조한다. metadata runtime alias와 wire type을 혼동하지 않고 잘못된 직접 text/미지원 블록에서 진단·무변경을 검사한다.
@@ -35,14 +35,14 @@
 
 ## M121 — 탐색 이벤트와 애플리케이션 준비를 분리
 
-2026-10-31 K5 종료: E131의 명시적 editor readiness 수정 후 독립 재실행 통과. M117–M120 및 과거 오류/현재 범위를 대조하고 deep JSON의 DOM 재조정 후 비교까지 보강했다. 최종 unit483·package5·Python16/HTTP, browser35/36 및 공식6폭 pixel차이0. 보류 자산1실패와 load 지연 리소스 미확정/OS IME 한계는 유지한다. [수락 행렬](VERIFICATION_LIST_ACCEPTANCE_2026-10-31.ko.md). 다음 점검은 P2.2.b.3 시작/완료다. CI 생략.
+2026-10-31 K5 종료: E131의 명시적 editor readiness 수정 후 독립 재실행 통과. M117–M120 및 과거 오류/현재 범위를 대조하고 deep JSON의 DOM 재조정 후 비교까지 보강했다. 최종 unit483·package5·Python16/HTTP, browser35/36 및 공식6폭 pixel차이0. 보류 자산1실패와 load 지연 리소스 미확정/OS IME 한계는 유지한다. [수락 행렬](archive/VERIFICATION_LIST_ACCEPTANCE_2026-10-31.ko.md). 다음 점검은 P2.2.b.3 시작/완료다. CI 생략.
 
 - E131: 편집기 동작 회귀는 domcontentloaded 이후 실제 editor DOM과 복원 상태를 명시적으로 대기한다. 전체 load 이벤트가 편집 준비의 유일한 증거가 되지 않게 한다. 이미지/font 픽셀 검증은 해당 visual 테스트의 decode/font-ready 게이트를 유지한다.
 - 최초 실패 로그와 재실행을 따로 남기고 file timeout/locator timeout/navigation timeout을 구분한다. 원인 미확정 환경 지연을 제품 데이터 손실로 단정하거나 전체 통과로 숨기지 않는다. 시작/종료에 M117–M120과 기존 보류 자산 범위를 점검하며 다음 P2.2.b.3에서 재검토한다. CI 생략.
 
 ## M120 — 거부 반환값과 실제 포커스 이동을 함께 검사
 
-2026-10-31 종료: check475·집중10·포커스/목록1440/375px·contextual UI·package5개 통과. E130의 재현 선택 및 실제 focus/문서 보존을 검증했다. [실행 보고서](VERIFICATION_TAB_FOCUS_2026-10-31.ko.md). 관련 기존 M117–M119/M088/M004를 다시 대조하고 전체 전수·OS IME·자산 한계는 유지했다. 다음 점검은 K5 시작·완료다.
+2026-10-31 종료: check475·집중10·포커스/목록1440/375px·contextual UI·package5개 통과. E130의 재현 선택 및 실제 focus/문서 보존을 검증했다. [실행 보고서](archive/VERIFICATION_TAB_FOCUS_2026-10-31.ko.md). 관련 기존 M117–M119/M088/M004를 다시 대조하고 전체 전수·OS IME·자산 한계는 유지했다. 다음 점검은 K5 시작·완료다.
 
 - E130: false/preventDefault 미호출만으로 기본 탐색 보존을 완료 처리하지 않는다. 실제 browser에서 editor 앞/뒤 focus 대상을 두고 Tab/Shift+Tab의 activeElement와 문서 무변경을 함께 검사한다.
 - 컨테이너·첫 항목·깊이20 등 fixture가 의도한 논리 선택인지 anchor key/type을 검사한다. selectStart()가 자손으로 내려가는 동작과 element 선택을 구분한다. no-op 구조 컨테이너는 keyboard 위임/toolbar 진단으로 분리한다.
@@ -50,7 +50,7 @@
 
 ## M119 — 위임 반환값과 실제 Backspace 결과를 분리
 
-2026-10-31 종료: check465·package5·목록 두 폭과 note browser3개 통과. 실제 첫 항목 해제 누락을 수정하고 nested payload의 문단 변환은 진단 거부했다. 기존 위임 테스트를 문자 내부와 시작 경계로 나눴다. [실행 결과](VERIFICATION_BACKSPACE_2026-10-31.ko.md). 시작에 검토한 관련 기록을 종료 시 다시 대조했고 이전 전체 pixel·자산·OS IME 한계를 유지한다. 다음 점검은 K4 및 K5 시작·완료다.
+2026-10-31 종료: check465·package5·목록 두 폭과 note browser3개 통과. 실제 첫 항목 해제 누락을 수정하고 nested payload의 문단 변환은 진단 거부했다. 기존 위임 테스트를 문자 내부와 시작 경계로 나눴다. [실행 결과](archive/VERIFICATION_BACKSPACE_2026-10-31.ko.md). 시작에 검토한 관련 기록을 종료 시 다시 대조했고 이전 전체 pixel·자산·OS IME 한계를 유지한다. 다음 점검은 K4 및 K5 시작·완료다.
 
 - E129: registerRichText가 true를 반환하거나 headless 병합이 성공해도 실제 첫 항목 문단 해제가 된다고 가정하지 않는다. browser에서 문자 삭제·항목 병합·첫 항목 해제·중첩 outdent를 각각 검사한다.
 - 각 동작의 전체 JSON을 Undo/Redo 전후 비교하고 저장·재열기 및 순수 발행을 확인한다. ul/ol 노트 ID·payload 보존은 별도 단위로 검사한다. 실제 DOM 선택 API가 필요한 native 삭제를 headless 전역/window mock으로 우회하지 않는다.
@@ -58,7 +58,7 @@
 
 ## 2026-10-27 목록 K1·K2 종료 점검
 
-E127/M117·E128/M118, E097/M088 재발과 M004/M113 절차를 코드·실제 RichText 단위·모바일/데스크톱 UI·발행 검사에 반영했다. 두 문서의 전체 기록/상태를 재점검했다. 최종 check458·package5·목록1440/375px 통과, 전체 browser34/35 및 공식6폭 pixel차이0. 마지막 checklist guard 이후 집중 재검증과 이전 전수 범위를 [보고서](VERIFICATION_LIST_KEYBOARD_2026-10-27.ko.md)에 분리했다. 일반 혼합 부모 outdent는 구현 완료로 바꾸지 않고 진단 거부, K3/K4/K5는 남긴다. 다음 점검: K3 일반 병합/해제 및 K4 깊이·focus 경계 시작·완료. CI 생략.
+E127/M117·E128/M118, E097/M088 재발과 M004/M113 절차를 코드·실제 RichText 단위·모바일/데스크톱 UI·발행 검사에 반영했다. 두 문서의 전체 기록/상태를 재점검했다. 최종 check458·package5·목록1440/375px 통과, 전체 browser34/35 및 공식6폭 pixel차이0. 마지막 checklist guard 이후 집중 재검증과 이전 전수 범위를 [보고서](archive/VERIFICATION_LIST_KEYBOARD_2026-10-27.ko.md)에 분리했다. 일반 혼합 부모 outdent는 구현 완료로 바꾸지 않고 진단 거부, K3/K4/K5는 남긴다. 다음 점검: K3 일반 병합/해제 및 K4 깊이·focus 경계 시작·완료. CI 생략.
 
 ## M118 — 목록 JSON의 파생 깊이와 발행 서식을 구분
 
@@ -76,13 +76,13 @@ E127/M117·E128/M118, E097/M088 재발과 M004/M113 절차를 코드·실제 Ric
 
 ## 2026-10-25 전체 회귀 재실행 점검
 
-기준 `25d8995`: check425·package5·Python16/HTTP·제안 모델12그룹 통과. browser34/35통과(보류 자산 등록1실패, 파일timeout·skip0), 공식6폭 mask 밖 pixel차이0. E004는 공식 설치기 fallback으로 완화, M004의 설치 완료→기본 shell smoke→전체 회귀를 적용해 E005 재발 없음. E124/M113의 동일 venv 지정 적용. 두 오류 문서 전체 기록·상태를 재점검했고 미구현 자산/OS IME 등의 제한은 유지한다. [실행 보고서](VERIFICATION_RETEST_2026-10-25.ko.md). 다음 기능 작업 시작·완료 및 환경 변경 시 재점검. CI 생략.
+기준 `25d8995`: check425·package5·Python16/HTTP·제안 모델12그룹 통과. browser34/35통과(보류 자산 등록1실패, 파일timeout·skip0), 공식6폭 mask 밖 pixel차이0. E004는 공식 설치기 fallback으로 완화, M004의 설치 완료→기본 shell smoke→전체 회귀를 적용해 E005 재발 없음. E124/M113의 동일 venv 지정 적용. 두 오류 문서 전체 기록·상태를 재점검했고 미구현 자산/OS IME 등의 제한은 유지한다. [실행 보고서](archive/VERIFICATION_RETEST_2026-10-25.ko.md). 다음 기능 작업 시작·완료 및 환경 변경 시 재점검. CI 생략.
 
 
 
 ## 2026-10-24 E004/E005 재발 후 전체 기록 점검 및 M004 보강
 
-두 문서의 전체 기록/상태를 점검했다. 기존 단위·브라우저 결과가 이전 환경의 open/mitigated 범위를 일괄 해결하지 않도록 과거 이력은 유지한다. E004 설치기 fallback 성공과 E005 실행 경로 실패를 구분했고, E124/M113에 따라 pytest와 HTTP에 같은 venv를 지정했다. check425·package5·Python16/HTTP·모델12그룹 통과, browser34/35통과(보류 자산1실패, 파일timeout·skip0), 공식6폭 pixel·note-dom 통과. [실행 보고서](VERIFICATION_REMAINING_TESTS_2026-10-24.ko.md). CI 생략.
+두 문서의 전체 기록/상태를 점검했다. 기존 단위·브라우저 결과가 이전 환경의 open/mitigated 범위를 일괄 해결하지 않도록 과거 이력은 유지한다. E004 설치기 fallback 성공과 E005 실행 경로 실패를 구분했고, E124/M113에 따라 pytest와 HTTP에 같은 venv를 지정했다. check425·package5·Python16/HTTP·모델12그룹 통과, browser34/35통과(보류 자산1실패, 파일timeout·skip0), 공식6폭 pixel·note-dom 통과. [실행 보고서](archive/VERIFICATION_REMAINING_TESTS_2026-10-24.ko.md). CI 생략.
 
 M004의 **기본 shell** 원칙을 실제 실행 순서로 강화한다. 브라우저 캐시 부재 시 `pnpm exec playwright install chromium --only-shell` 같은 고정 설치기의 shell 설치 결과를 먼저 회수한다. `CHROMIUM_PATH`를 임의 일반 Chrome으로 지정해 부재를 우회하지 않는다. 기본 경로의 `node tests/full-page-pixel-parity-browser.mjs` smoke가 성공한 뒤 전체 browser 파일을 실행한다. 이번에는 기본 shell smoke와35파일 실행으로 이 순서를 확인했다. 다운로드 fallback은 공식 설치기에 맡기고 ZIP 실패와 launch 실패를 각각 기록한다. 실패한 빌드 산출물 사용·CI 실행·권한 변경은 하지 않는다.
 
@@ -213,7 +213,7 @@ AGENTS, E103/E104·M095/M096 및 기존 active-editor/fixture/타입 좁히기/�
 
 ## M101 — 실행 실패와 시각 검증 범위 구분
 
-- E110 후속 선별 이관 원칙: upstream 브랜치의 스키마/렌더러 파일을 그대로 덮어쓰지 않고, main의 HostLink/HostAsset·publication/restore 계약과 비교해 필드·노드 단위로 반영한다. 시각 helper는 고정 Git blob 무결성과 명시적 acquisition을 함께 추가한다. 새 코드의 통과 여부는 전체 재실행 후에만 인정한다. [후속 체크리스트](MAIN_BROWSER_PARITY_REMEDIATION_2026-10-23.ko.md) 참조.
+- E110 후속 선별 이관 원칙: upstream 브랜치의 스키마/렌더러 파일을 그대로 덮어쓰지 않고, main의 HostLink/HostAsset·publication/restore 계약과 비교해 필드·노드 단위로 반영한다. 시각 helper는 고정 Git blob 무결성과 명시적 acquisition을 함께 추가한다. 새 코드의 통과 여부는 전체 재실행 후에만 인정한다. [후속 체크리스트](archive/MAIN_BROWSER_PARITY_REMEDIATION_2026-10-23.ko.md) 참조.
 
 - E110: helper import 실패는 visual 검사 미도달로 기록한다. 원본 binary는 고정 출처·manifest·무결성 검사와 acquisition 경로를 함께 이관한 후 준비한다. 단색 pixel 비교기 자체 통과나 원본 inventory를 동일 콘텐츠 전체 시각 parity로 확대하지 않는다.
 - 다른 브랜치의 pass 수와 main의 결과를 합치지 않는다. 최신 보고서에 시작 SHA, 수정 범위, 파일별 실패 원인·차단된 후속 assertion을 기록한다.

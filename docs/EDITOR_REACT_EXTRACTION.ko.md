@@ -187,15 +187,15 @@ pnpm test:note-structures
 pnpm test:browser
 ```
 
-**검증 상태:** GitHub 코드 작성·API 연결과 테스트 작성 완료. **이번 변경의 실제 `pnpm` 빌드·타입·단위·Playwright 실행은 아직 수행하지 않았다.** 11월 11일 [기존 누적 45/45 브라우저 결과](VERIFICATION_DEFERRED_2026-11-11.ko.md)는 이 변경 전 소스에만 해당한다. Work에서 실패 증거와 재실행 결과를 분리해 기록한다. CI는 사용자 방침대로 실행하지 않는다. R2–R7/P3.1.e 전체 완료 판정은 유지한다.
+**검증 상태:** GitHub 코드 작성·API 연결과 테스트 작성 완료. **이번 변경의 실제 `pnpm` 빌드·타입·단위·Playwright 실행은 아직 수행하지 않았다.** 11월 11일 [기존 누적 45/45 브라우저 결과](archive/VERIFICATION_DEFERRED_2026-11-11.ko.md)는 이 변경 전 소스에만 해당한다. Work에서 실패 증거와 재실행 결과를 분리해 기록한다. CI는 사용자 방침대로 실행하지 않는다. R2–R7/P3.1.e 전체 완료 판정은 유지한다.
 
 ## 검증 상태
 
-최신 실제 실행은 [2026-11-12 보고서](VERIFICATION_DEFERRED_2026-11-12.ko.md)를 따른다. `d3eae84`에서 제품/테스트 수정 없이 build/typecheck·unit641·package6·browser46/46·Python16/HTTP를 통과했다. 공통 구조 명령의 호스트 툴바 소비·ID/rich payload·Undo/Redo·readonly 단일 거부·remount를 관찰된 범위에서 수락했다. 아래/위 절의 실행 대기 및 과거 수치는 당시 이력이다. 실제 OS·운영/장시간 수명과 R2–R7/P3.1.e 전체 게이트는 유지한다.
+최신 실제 실행은 [2026-11-12 보고서](archive/VERIFICATION_DEFERRED_2026-11-12.ko.md)를 따른다. `d3eae84`에서 제품/테스트 수정 없이 build/typecheck·unit641·package6·browser46/46·Python16/HTTP를 통과했다. 공통 구조 명령의 호스트 툴바 소비·ID/rich payload·Undo/Redo·readonly 단일 거부·remount를 관찰된 범위에서 수락했다. 아래/위 절의 실행 대기 및 과거 수치는 당시 이력이다. 실제 OS·운영/장시간 수명과 R2–R7/P3.1.e 전체 게이트는 유지한다.
 
 ## 2026-11-03 공통 자산 선택기·갱신 실제 검증 완료 범위
 
-`558bdcd` 이후 예제 Window 선언과 신규 브라우저 fixture를 수정하고 build/typecheck·unit629·package6·정책검사·browser42/42·Python16/HTTP를 실행해 통과했다. 최초 신규 2개 실패와 최종 재실행을 구분한 [최신 보고서](VERIFICATION_HOST_ASSETS_2026-11-03.ko.md)를 따른다. 위 절의 실행 대기/40개 통과는 당시 이력이다. 실제 자산 선택·revision/삽입·URL 회전·만료 경계·재시도·늦은 응답 차단의 관찰된 범위는 확인됐으며, 실제 DAM/업로드/권한·장시간 수명/접근성 수락과 R4–R7/P3.1.e 전체 게이트는 계속 남는다.
+`558bdcd` 이후 예제 Window 선언과 신규 브라우저 fixture를 수정하고 build/typecheck·unit629·package6·정책검사·browser42/42·Python16/HTTP를 실행해 통과했다. 최초 신규 2개 실패와 최종 재실행을 구분한 [최신 보고서](archive/VERIFICATION_HOST_ASSETS_2026-11-03.ko.md)를 따른다. 위 절의 실행 대기/40개 통과는 당시 이력이다. 실제 자산 선택·revision/삽입·URL 회전·만료 경계·재시도·늦은 응답 차단의 관찰된 범위는 확인됐으며, 실제 DAM/업로드/권한·장시간 수명/접근성 수락과 R4–R7/P3.1.e 전체 게이트는 계속 남는다.
 
 
 ## 2026-11-12 — readonly 상태에서 구조 명령 수명 분리 (실행 검증 대기)
@@ -211,7 +211,7 @@ pnpm test:browser
 
 ## 2026-11-12 구조 명령·readonly 등록 경계 실행 수락
 
-위 구조 명령 공통화 및 readonly 등록 경계의 실제 검증을 마쳤다. 신규 단위 12개와 브라우저 4개 구조 시나리오를 포함한 전체 unit641/browser46을 최종 통과했다(정의목록 timeout 1건은 동일 소스 재실행 통과). [최신 보고서](VERIFICATION_DEFERRED_2026-11-12.ko.md)에서 수락 범위와 남은 운영/접근성·장시간 게이트를 구분한다. 전체 R2–R7/P3.1.e 체크박스를 완료로 바꾸지 않는다.
+위 구조 명령 공통화 및 readonly 등록 경계의 실제 검증을 마쳤다. 신규 단위 12개와 브라우저 4개 구조 시나리오를 포함한 전체 unit641/browser46을 최종 통과했다(정의목록 timeout 1건은 동일 소스 재실행 통과). [최신 보고서](archive/VERIFICATION_DEFERRED_2026-11-12.ko.md)에서 수락 범위와 남은 운영/접근성·장시간 게이트를 구분한다. 전체 R2–R7/P3.1.e 체크박스를 완료로 바꾸지 않는다.
 
 
 ## 2026-11-12 — P3.1.e 노트 이미지 속성 편집 공통화 (코드·테스트 작성, 실행 보류)

@@ -1,7 +1,7 @@
 # ADR-0003 — CMS host boundary and staged integration
 
 Status: **Proposed; not adopted** (2026-10-23). No code/schema changes.
-Basis: [crosswalk](../CMS_INTEGRATION_CROSSWALK_2026-10-23.ko.md), [review](../CMS_INTEGRATION_REVIEW_2026-10-23.ko.md), actual source inspections.
+Basis: [crosswalk](../archive/CMS_INTEGRATION_CROSSWALK_2026-10-23.ko.md), [review](../archive/CMS_INTEGRATION_REVIEW_2026-10-23.ko.md), actual source inspections.
 
 ## Context: verified implementation
 

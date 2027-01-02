@@ -12,7 +12,7 @@
 - `examples/editor/src/main.tsx`의 `enterNote()`·`leaveNote()` 구현을 `TufteNoteInteractionPlugin`으로 이동하면서, 같은 파일의 **'다음 노트로'와 '본문으로'** 버튼이 이전 함수를 계속 직접 호출했다. 전체 파일 참조 검토에서 남은 두 호출을 발견했다.
 - 원인: 코드 블록 이동의 정적 동일성(19/19)만 확인하고 이관한 함수의 **예제 외부 호출 지점**을 확인하지 않았다. 실제 `pnpm check`를 실행하지 못했으므로 해당 분리 커밋의 성공 여부는 미증명이며, 구체적인 TS diagnostics는 확보하지 않았다.
 - 조치: 공유 플러그인에 `ENTER_TUFTE_NOTE_COMMAND`/`LEAVE_TUFTE_NOTE_COMMAND`를 등록·해제하고, 예제 버튼이 `dispatchCommand`로 재사용하도록 수정했다. `tests/note-browser.mjs`에 두 버튼의 실제 진입/복귀 단언과 패키지 JS 공개 export 검사를 추가했다.
-- 당시 판정: 코드/정적 참조 수정, 실행 대기. 후속 Work 실행에서 전체 build/typecheck·unit629·package6 및 `note-browser.mjs`의 두 버튼과 공통 노트 상호작용 검사를 통과했다. E148의 버튼 경로 수정은 이 실행 범위에서 수락한다. [2026-11-11 실행 보고서](VERIFICATION_DEFERRED_2026-11-11.ko.md). 재발 방지는 M131.
+- 당시 판정: 코드/정적 참조 수정, 실행 대기. 후속 Work 실행에서 전체 build/typecheck·unit629·package6 및 `note-browser.mjs`의 두 버튼과 공통 노트 상호작용 검사를 통과했다. E148의 버튼 경로 수정은 이 실행 범위에서 수락한다. [2026-11-11 실행 보고서](archive/VERIFICATION_DEFERRED_2026-11-11.ko.md). 재발 방지는 M131.
 
 
 ## E133 — cite 삭제의 단일 Undo 누락 (명시한 경계 검증 완료)
@@ -30,13 +30,13 @@
 - 원인: append만 nearest dl의 클래스만 확인해 selectedGroup의 그룹 순서·선택 주체·최상위 section 검증을 사용하지 않았다.
 - 조치: append도 이동/삭제와 같은 selectedGroup 경계를 사용한다. 잘못된 구조를 임의 수선하거나 변경하지 않고 INVALID_DEFINITION_SELECTION 진단으로 거부한다. 실행 결과는 정의목록 수락 보고서에 기록한다. M122.
 - 추가 정적 검토: insert의 허용 자식 검사가 현재 block이 아닌 고정된 definition-list 타입을 검사하고 있었다. 현재 block의 canonical type을 검사하도록 수정하고 section의 직접 TextNode를 선택했을 때 무변경 진단하는 회귀를 추가했다. 처음2개 실패와 이 후속 정적 발견은 구분한다.
-- 종료: check501·정의목록 두 폭·publication/contextual·package5개 통과. [범위/실행 보고서](VERIFICATION_DEFINITION_LIST_2026-10-31.ko.md). 관련 과거 기록/상태와 환경·실기기·자산 한계는 유지한다. 다음 P2.2.c.1에서 재점검한다. CI 생략.
+- 종료: check501·정의목록 두 폭·publication/contextual·package5개 통과. [범위/실행 보고서](archive/VERIFICATION_DEFINITION_LIST_2026-10-31.ko.md). 관련 과거 기록/상태와 환경·실기기·자산 한계는 유지한다. 다음 P2.2.c.1에서 재점검한다. CI 생략.
 
 ## E131 — 공식 문서 편집 회귀의 navigation load 대기 초과 (수락 경로 완화 검증, 리소스 원인 미확정)
 
 - 2026-10-31 K5 전수 실행: upstream-full-document-editor-browser.mjs의 최초 page.goto가 load 대기10초 초과로 실패했다. editor DOM 검사 전의 실패이며 구체적으로 어떤 리소스가 지연됐는지는 미확정이다. 로컬 HTTP 준비 응답과 외부 URL 차단만으로 load 완료를 보장할 수 없다.
 - 조치: 최초 탐색/재로드를 domcontentloaded로 하고 기존 editor.waitFor 및 실제 9섹션 복원·편집·이력·저장 검사를 그대로 수락 게이트로 유지한다. assertion이나 원본/golden, 시간 제한은 완화하지 않는다. 재실행 결과는 K5 보고서에 기록한다. M121.
-- 종료: 해당 파일 독립 재실행과 편집/저장/발행 검사는 통과했다. K5 최종 unit483·package5·Python16/HTTP 및 browser35/36(기존 보류 자산1실패), 공식6폭 pixel차이0. [수락 결과](VERIFICATION_LIST_ACCEPTANCE_2026-10-31.ko.md). 최초 실패와 재실행을 분리하고 구체적 지연 리소스는 미확정으로 남긴다. CI 생략.
+- 종료: 해당 파일 독립 재실행과 편집/저장/발행 검사는 통과했다. K5 최종 unit483·package5·Python16/HTTP 및 browser35/36(기존 보류 자산1실패), 공식6폭 pixel차이0. [수락 결과](archive/VERIFICATION_LIST_ACCEPTANCE_2026-10-31.ko.md). 최초 실패와 재실행을 분리하고 구체적 지연 리소스는 미확정으로 남긴다. CI 생략.
 
 ## E130 — 중첩 목록 컨테이너의 변경 없는 Tab 소비 (지원/거부 경계 검증 완료)
 
@@ -44,18 +44,18 @@
 - 원인: Lexical의 nested-list 컨테이너는 일반 항목의 indent/outdent 대상이 아니다. 기존 경계 검사는 이전 형제/깊이만 확인했다.
 - 조치: 첫 자식이 ListNode인 컨테이너는 Tab/Shift+Tab을 기본 탐색에 위임하고 toolbar 명령은 진단·무변경 거부한다. UI 두 폭의 실제 기본 focus와 깊이19/20, 상태/노트 보존을 검사한다. M120 및 최종 K4 보고서 참조.
 - 테스트 준비 오류: wrapper.selectStart()는 내부 텍스트로 내려가 최초 테스트가 컨테이너 선택을 검사하지 않았다. 공개 RangeSelection API로 wrapper element0을 선택하고 실제 anchor key를 확인한 뒤 재현·수정 검증했다. 통과했다는 사실만으로 입력 경계를 검증했다고 간주하지 않는다.
-- 종료: check475·집중10개·포커스/목록 두 폭·contextual UI 및 package5개 통과. 기본 탐색·JSON/depth·노트 보존을 함께 확인했다. [실행 보고서](VERIFICATION_TAB_FOCUS_2026-10-31.ko.md), M120. 다음 K5에서 재점검한다. CI 생략.
+- 종료: check475·집중10개·포커스/목록 두 폭·contextual UI 및 package5개 통과. 기본 탐색·JSON/depth·노트 보존을 함께 확인했다. [실행 보고서](archive/VERIFICATION_TAB_FOCUS_2026-10-31.ko.md), M120. 다음 K5에서 재점검한다. CI 생략.
 
 ## E129 — 첫 비어 있지 않은 목록 항목 Backspace 해제 누락 (지원/거부 범위 검증 완료)
 
 - 2026-10-31 K3 실제 browser: 첫 항목 시작에서 Backspace 후 UL이 남아 문단 해제 수락 검사가 실패했다. 기존 native 위임만으로 이 경계의 제품 동작을 보장할 수 없었다.
 - 조치: root-level Tufte section의 첫 ul/ol 항목이며 문단에 허용된 phrasing 자식만 있을 때 HIGH handler가 문단으로 이동한다. 내용·노트 ID·direction/format/textFormat/textStyle과 나머지 목록을 보존하고 HISTORY_PUSH_TAG를 사용한다. 중첩 payload 전체를 강제 해제하지 않는다. 최종 실행은 후속 보고서 참조. M119.
 - 테스트 절차 오류: 최초 headless 회귀 중 native 첫 항목 해제·일반 문자 삭제4건은 window object not found로 실패했다. 브라우저 Selection API 필요 경로를 fake DOM으로 통과시키지 않고 실제 browser로 이동했다. 구현한 Tufte 해제 경로는 DOM 없이도 별도 검사한다.
-- 최종 check465개·package5개·목록1440/375px와 note browser3개 통과. 첫 nested payload는 진단·무변경 거부한다. 기존 nonempty 위임 회귀는 시작 경계의 새 소유권과 구분해 문자 내부 offset1을 검사하며 시작 offset0은 새 테스트에서 검사한다. [실행 결과](VERIFICATION_BACKSPACE_2026-10-31.ko.md). M119를 적용했고 다음 K4/K5에서 재점검한다. CI 생략.
+- 최종 check465개·package5개·목록1440/375px와 note browser3개 통과. 첫 nested payload는 진단·무변경 거부한다. 기존 nonempty 위임 회귀는 시작 경계의 새 소유권과 구분해 문자 내부 offset1을 검사하며 시작 offset0은 새 테스트에서 검사한다. [실행 결과](archive/VERIFICATION_BACKSPACE_2026-10-31.ko.md). M119를 적용했고 다음 K4/K5에서 재점검한다. CI 생략.
 
 ## 2026-10-27 K1·K2 종료 검증
 
-E127/E128의 명시된 지원·거부 경계에서 수정 검증 완료. 최종 check458개·package5개·1440/375px 목록 UI 통과. 전체 browser34/35(보류 자산1실패), 공식6폭 pixel mask 밖 차이0이며 마지막 체크리스트 제외 조건 이후의 집중 재검증은 [보고서](VERIFICATION_LIST_KEYBOARD_2026-10-27.ko.md)에 구분했다. E127의 모든 일반 혼합 구조 편집을 구현한 것은 아니며 K3/K4는 미완료다. 두 오류 문서의 전체 기록/상태를 재점검했고 환경·실기기 IME·스크린리더·보류 자산 한계는 유지한다. CI 생략.
+E127/E128의 명시된 지원·거부 경계에서 수정 검증 완료. 최종 check458개·package5개·1440/375px 목록 UI 통과. 전체 browser34/35(보류 자산1실패), 공식6폭 pixel mask 밖 차이0이며 마지막 체크리스트 제외 조건 이후의 집중 재검증은 [보고서](archive/VERIFICATION_LIST_KEYBOARD_2026-10-27.ko.md)에 구분했다. E127의 모든 일반 혼합 구조 편집을 구현한 것은 아니며 K3/K4는 미완료다. 두 오류 문서의 전체 기록/상태를 재점검했고 환경·실기기 IME·스크린리더·보류 자산 한계는 유지한다. CI 생략.
 
 ## E128 — 실제 중첩 목록 저장 JSON을 발행기가 거부 (검증 범위 해결)
 
@@ -79,13 +79,13 @@ E127/E128의 명시된 지원·거부 경계에서 수정 검증 완료. 최종 
 
 ## 2026-10-25 전체 회귀 재실행 점검
 
-기준 `25d8995`: check425·package5·Python16/HTTP·제안 모델12그룹 통과. browser34/35통과(보류 자산 등록1실패, 파일timeout·skip0), 공식6폭 mask 밖 pixel차이0. E004는 공식 설치기 fallback으로 완화, M004의 설치 완료→기본 shell smoke→전체 회귀를 적용해 E005 재발 없음. E124/M113의 동일 venv 지정 적용. 두 오류 문서 전체 기록·상태를 재점검했고 미구현 자산/OS IME 등의 제한은 유지한다. [실행 보고서](VERIFICATION_RETEST_2026-10-25.ko.md). 다음 기능 작업 시작·완료 및 환경 변경 시 재점검. CI 생략.
+기준 `25d8995`: check425·package5·Python16/HTTP·제안 모델12그룹 통과. browser34/35통과(보류 자산 등록1실패, 파일timeout·skip0), 공식6폭 mask 밖 pixel차이0. E004는 공식 설치기 fallback으로 완화, M004의 설치 완료→기본 shell smoke→전체 회귀를 적용해 E005 재발 없음. E124/M113의 동일 venv 지정 적용. 두 오류 문서 전체 기록·상태를 재점검했고 미구현 자산/OS IME 등의 제한은 유지한다. [실행 보고서](archive/VERIFICATION_RETEST_2026-10-25.ko.md). 다음 기능 작업 시작·완료 및 환경 변경 시 재점검. CI 생략.
 
 
 
 ## 2026-10-24 잔여 회귀 실행 및 E004/E005 재발 점검
 
-검증 기준 `7636a98`: check425개·package5개·Python16/HTTP·발행 제안 모델12그룹 통과. browser34/35 통과, 유일한 실패는 기존 보류된 문서 이미지 자산 등록 버튼 부재다. 파일timeout·skip0. 공식6폭 pixel 대조와 note-dom 통과. [실행 증거](VERIFICATION_REMAINING_TESTS_2026-10-24.ko.md), [JSON](verification/remaining-tests-20261024.json). CI 생략.
+검증 기준 `7636a98`: check425개·package5개·Python16/HTTP·발행 제안 모델12그룹 통과. browser34/35 통과, 유일한 실패는 기존 보류된 문서 이미지 자산 등록 버튼 부재다. 파일timeout·skip0. 공식6폭 pixel 대조와 note-dom 통과. [실행 증거](archive/VERIFICATION_REMAINING_TESTS_2026-10-24.ko.md), [JSON](verification/remaining-tests-20261024.json). CI 생략.
 
 - **E004 재발:** 최초 CDN 응답의 ZIP central-directory 오류 후 공식 설치기 Microsoft fallback이 고정 Chromium134/headless shell 설치에 성공했다. 네트워크/캐시의 상세 원인은 미확정이며 일반 다운로드 문제를 해결 처리하지 않는다.
 - **E005 재발:** 설치 완료 전 일반 Chromium 경로를 지정한 smoke에서 singleton socket() Operation not permitted로 종료했다. 기존 기본 shell 대책을 지키지 않은 절차 실수다. 설치 완료를 회수한 뒤 기본 headless shell smoke 및35개 파일 실행으로 검증했다. 권한 변경 없이 환경 완화 상태를 유지한다.
@@ -97,11 +97,11 @@ E127/E128의 명시된 지원·거부 경계에서 수정 검증 완료. 최종 
 - 원인: ElementNode 기본 HTML export는 Tufte 종류를 해석하는 converter를 제공하지 않으며 인라인 정렬도 출력하지 않는다. JSON 왕복/일반 기본값 출력 통과만으로 HTML 의미 보존을 입증할 수 없었다.
 - 수정: 인식한 Tufte class를 typed node로 복원하고 native export에 scoped 정렬 class를 출력. dir 및 단일 안전한 text-align 입력을 보존하고 복수 kind/알 수 없는 속성·클래스/임의·중복·important CSS/정렬 충돌은 오류 처리한다. 원본 style 문자열도 검사해 CSSOM의 잘못된 선언 생략을 손실 승인으로 오인하지 않는다.
 - 검증:4 kind×3방향/정렬 입력의 native/publisher 왕복36회, malformed12종 거부 시 기존 편집 상태 보존. inline unit15개와 실제 UI1440/375px history/저장/IME guard·취소/키보드 Space 검증. 전체 check425개·package5개·Python16/HTTP 및 browser34/35 통과, 유일한 실패는 기존 보류 자산 등록이다. M116 참조.
-- 지원 한계: HTML 검증은 인라인 span/link fragment다. 전체 문서/노트 controls/외부 HTML strict importer는 P2.4에 남는다. 실제 OS IME/스크린리더는 P6. [보고서](VERIFICATION_INLINE_SPAN_2026-10-23.ko.md).
+- 지원 한계: HTML 검증은 인라인 span/link fragment다. 전체 문서/노트 controls/외부 HTML strict importer는 P2.4에 남는다. 실제 OS IME/스크린리더는 P6. [보고서](archive/VERIFICATION_INLINE_SPAN_2026-10-23.ko.md).
 
 ## 2026-10-23 E120/E123 수정 및 전체 원본 대조 완료
 
-기준 `bb2b80e` 후속 변경: **check423개·package5개 소비·Python16개·HTTP 통과, browser33통과/1실패/timeout·skip0**. 유일한 실패는 보류 중인 문서 자산 등록 UI다. [최신 보고서](VERIFICATION_UPSTREAM_PARITY_2026-10-23.ko.md). 이전29/5 등은 각 과거 tree의 이력이다.
+기준 `bb2b80e` 후속 변경: **check423개·package5개 소비·Python16개·HTTP 통과, browser33통과/1실패/timeout·skip0**. 유일한 실패는 보류 중인 문서 자산 등록 UI다. [최신 보고서](archive/VERIFICATION_UPSTREAM_PARITY_2026-10-23.ko.md). 이전29/5 등은 각 과거 tree의 이력이다.
 
 - E123 해결: Lexical DOM reconciler가 하위 텍스트에서 textFormat/textStyle을 계산한다. base serializer는 직접 TextNode 자식만 확인하여 링크 안에만 텍스트가 있는 노트의 파생 값2를 저장했다. NoteNode는 모든 텍스트 자손 유무로 저장 필요성을 판단한다. 텍스트 없는 이미지 노트의 명시적 insertion format은 보존한다. 중첩/이미지 전용 회귀와 실제9섹션 편집·Undo/Redo·저장·재열기 통과.
 - E120 해결: 선택 필드 layout:'tufte'가 원본 CSS의 figure/div.iframe-wrapper > 단일 iframe을 명시한다. layout 생략 시 기존 임의 비율·CSP 출력 유지. 충돌 비율/알 수 없는 layout 거부, v1/v2/clone/두 wrapper 및 기존5비율×5폭 CSP 검증 통과. [저장 계약](EMBED_LAYOUT.ko.md).
@@ -117,7 +117,7 @@ E127/E128의 명시된 지원·거부 경계에서 수정 검증 완료. 최종 
 
 ## 2026-10-23 E117 수정 및 재검증
 
-기준 `be2317d` 후속 수정. **check418개·package5개·Python16개·HTTP 통과, browser29통과/5실패/timeout·skip0**. [최신 보고서](VERIFICATION_NODE_REGISTRY_2026-10-23.ko.md). 아래12/20/2는 이전 tree의 이력이다.
+기준 `be2317d` 후속 수정. **check418개·package5개·Python16개·HTTP 통과, browser29통과/5실패/timeout·skip0**. [최신 보고서](archive/VERIFICATION_NODE_REGISTRY_2026-10-23.ko.md). 아래12/20/2는 이전 tree의 이력이다.
 
 - E117: base factory를 유지하고 metadata 블록은 고유 runtime type으로 등록, canonical 저장 경계에서 기존 paragraph/quote/heading을 보존. heading 기본 factory 충돌도 함께 해결. 기본 factory/transform·v1/v2 메타데이터·기존 golden·HostLink/HostAsset·React 기본 편집 회귀 통과. 상세 [계약](LEXICAL_BLOCK_SERIALIZATION.ko.md). 전체 원본 편집 parity까지 해결했다는 뜻은 아니다.
 - E114: bridge 파일 timeout 해소, titleId v1→v2→저장→재열기 회귀 통과.
@@ -152,7 +152,7 @@ E127/E128의 명시된 지원·거부 경계에서 수정 검증 완료. 최종 
 
 ## 2026-10-23 remediation 브랜치 재검증
 
-기준 `383d25c`, 현재 판정은 [재검증 보고서](VERIFICATION_BROWSER_REMEDIATION_2026-10-23.ko.md). browser **12통과/20실패/2시간초과**, 전체 통과 아님. 아래 main의 19/15는 과거 별도 tree 결과다. E115 문서 회귀는 57개 패키지 테스트에서 통과했지만 E114 bridge 회귀는 파일 시간 초과로 미검증이다.
+기준 `383d25c`, 현재 판정은 [재검증 보고서](archive/VERIFICATION_BROWSER_REMEDIATION_2026-10-23.ko.md). browser **12통과/20실패/2시간초과**, 전체 통과 아님. 아래 main의 19/15는 과거 별도 tree 결과다. E115 문서 회귀는 57개 패키지 테스트에서 통과했지만 E114 bridge 회귀는 파일 시간 초과로 미검증이다.
 
 ## E116 — unknown 입력의 closure 내부 타입 좁히기 유실
 
@@ -221,7 +221,7 @@ E127/E128의 명시된 지원·거부 경계에서 수정 검증 완료. 최종 
 
 ## 2026-10-23 main 실행 검증
 
-기준 `c081546ee4275129b9f41a1a3012e61371d57271`과 후속 수정. 최종 check403개·package5개 소비·Python16개·HTTP 통과, browser34개 중 19통과/15실패. CI 생략. 이전 작업 브랜치의 실행 결과와 혼합하지 않는다. [검증 보고서](VERIFICATION_MAIN_2026-10-23.ko.md) 및 파일별 결과가 현재 판정이다.
+기준 `c081546ee4275129b9f41a1a3012e61371d57271`과 후속 수정. 최종 check403개·package5개 소비·Python16개·HTTP 통과, browser34개 중 19통과/15실패. CI 생략. 이전 작업 브랜치의 실행 결과와 혼합하지 않는다. [검증 보고서](archive/VERIFICATION_MAIN_2026-10-23.ko.md) 및 파일별 결과가 현재 판정이다.
 
 ## E105 — editor-ports 의존성의 lockfile·tarball 소비 누락
 
@@ -258,7 +258,7 @@ E127/E128의 명시된 지원·거부 경계에서 수정 검증 완료. 최종 
 
 ## E110 — main 런타임과 이관된 브라우저 수락 계약 불일치 (미해결)
 
-- 후속 정적 보완(2026-10-23): `fix/main-browser-parity-20261023`에서 시각 자산 검증·명시적 동기화 경로, 원본 메타데이터(`titleId`/heading.id/quote.cite/paragraph.sans)와 bare 상대 이미지 경로, 마진노트 우선 figure 구조, Lexical roundtrip을 선별 반영했다. **변경 후 빌드·테스트 미실행**이므로 E110을 해결 처리하지 않는다. [후속 체크리스트](MAIN_BROWSER_PARITY_REMEDIATION_2026-10-23.ko.md) 참조.
+- 후속 정적 보완(2026-10-23): `fix/main-browser-parity-20261023`에서 시각 자산 검증·명시적 동기화 경로, 원본 메타데이터(`titleId`/heading.id/quote.cite/paragraph.sans)와 bare 상대 이미지 경로, 마진노트 우선 figure 구조, Lexical roundtrip을 선별 반영했다. **변경 후 빌드·테스트 미실행**이므로 E110을 해결 처리하지 않는다. [후속 체크리스트](archive/MAIN_BROWSER_PARITY_REMEDIATION_2026-10-23.ko.md) 참조.
 
 - 실제 browser34개 전수 실행 및 변경한 두 파일 재실행 후 15개 실패가 남았다. main에는 관리 자산 등록/노트 이미지 선택/크기 수정 UI가 없으며 테스트는 해당 버튼에서 timeout으로 실패한다.
 - 전체/섹션 fixture는 titleId·heading.id·quote.cite·tufteClass, note-first figure 및 img/... 상대 URL을 요구하지만 main schema/validator는 지원하지 않는다. 전체 editor 로드는 같은 fixture를 받아들이지 못해 완료 상태를 얻지 못한다.
@@ -279,14 +279,14 @@ E127/E128의 명시된 지원·거부 경계에서 수정 검증 완료. 최종 
 - 상태: 2026-10-23 render44개 및 관련 unit 직렬화 검사 통과. split-parent 구조 차이는 별도 미해결이다. M096 참조.
 
 
-2026-10-19 완료 판정: E102 수정 후 check318개/browser16개/package4개/실제HTTP와 Python16개 통과. [실행 보고서](VERIFICATION_DOMPARSER_2026-10-19.ko.md)의 범위에서 검증했다. 전체 원본 fidelity 차이는 해결 처리하지 않는다.
+2026-10-19 완료 판정: E102 수정 후 check318개/browser16개/package4개/실제HTTP와 Python16개 통과. [실행 보고서](archive/VERIFICATION_DOMPARSER_2026-10-19.ko.md)의 범위에서 검증했다. 전체 원본 fidelity 차이는 해결 처리하지 않는다.
 
 ## E102 — 신규 upstream 정규식의 이중 escape 재발
 
 - 2026-10-19 mainaa7cb0a check에서 신규2건 실패. label regex literal의 \\b, article/section의 \\b·\\s, RegExp 문자열의 과도한 escape가 실제 HTML 대신 literal backslash를 찾았다.
 - literal은 단일 slash escape, RegExp 생성자 문자열은 문자열 계층을 한 번 더 escape하도록 수정했다. 기존 기대 구조·노트 pairing은 유지한다. E084/M077과 같은 원인 재발이며 M094 참조.
 
-2026-10-18 upstream 후속 판정: E098–E101은 [대조 실행 보고서](VERIFICATION_UPSTREAM_2026-10-18.ko.md)의 최종 check316개/browser15개/package4개 범위에서 검증했다. 기존 원본 전체 fidelity 차이는 해결 처리하지 않는다.
+2026-10-18 upstream 후속 판정: E098–E101은 [대조 실행 보고서](archive/VERIFICATION_UPSTREAM_2026-10-18.ko.md)의 최종 check316개/browser15개/package4개 범위에서 검증했다. 기존 원본 전체 fidelity 차이는 해결 처리하지 않는다.
 
 ## E100 — span 부재를 부모 오류로 분류
 
@@ -308,7 +308,7 @@ E127/E128의 명시된 지원·거부 경계에서 수정 검증 완료. 최종 
 - 새 노트 구조 regex가 빈 label만 허용해 ⊕ marginnote를 놓치고 두 노트 종류 기대값에서 실패했다.
 - 실제 라벨 텍스트를 capture하여 sidenote 빈 값/marginnote ⊕를 각각 검증한다. 두 kind의 집합과 인접 input ID=label for도 검사하여 무조건 임의 내용을 허용하지 않는다. M091 참조.
 
-2026-10-18 최종 판정: E088–E097의 수정/대책은 [실행 보고서](VERIFICATION_2026-10-18.ko.md)의 check297개·browser15개·package4개 범위에서 검증했다. E086/E087 실행 대기도 현행 타입/명령/UI/의존성 검증 근거를 확보했다. 아래 최초 발견/과거 대기 기록은 이력으로 유지한다.
+2026-10-18 최종 판정: E088–E097의 수정/대책은 [실행 보고서](archive/VERIFICATION_2026-10-18.ko.md)의 check297개·browser15개·package4개 범위에서 검증했다. E086/E087 실행 대기도 현행 타입/명령/UI/의존성 검증 근거를 확보했다. 아래 최초 발견/과거 대기 기록은 이력으로 유지한다.
 
 ## E095 — 신규 browser snapshot이 접힌 details 내부 role을 조회
 

@@ -20,7 +20,7 @@ pnpm build
 RECOVERY_PYTHON="$PWD/.venv/bin/python" pnpm test:recovery-python
 ```
 
-HTTP 왕복 검사는 localhost 임시 서버/임시 SQLite/테스트 전용 헤더를 사용하고 종료 시 제거한다. 운영 인증 구현을 제공하지 않는다. [후속 검증 보고서](../../docs/VERIFICATION_RECOVERY_HTTP_2026-10-17.ko.md) 참조.
+HTTP 왕복 검사는 localhost 임시 서버/임시 SQLite/테스트 전용 헤더를 사용하고 종료 시 제거한다. 운영 인증 구현을 제공하지 않는다. [후속 검증 보고서](../../docs/archive/VERIFICATION_RECOVERY_HTTP_2026-10-17.ko.md) 참조.
 
 ## 인증 정책 연결
 

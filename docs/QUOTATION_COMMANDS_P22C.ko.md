@@ -75,7 +75,7 @@ frozen install과 workspace build 통과. `node --test packages/lexical/test/quo
 
 ## Tab·DOM 읽기 순서 자동화 완료
 
-[2026-10-31 실행 범위](VERIFICATION_QUOTATION_ACCESS_2026-10-31.ko.md): 실제 Tab/Shift+Tab으로 인용 버튼17개 정/역순 도달, 편집 문서의 blockquote→footer→cite DOM 텍스트 순서,1440/375px 통과. C2.c의 자동화 부분을 확인했으며 실제 스크린리더 낭독은 P6.2/P6.6 수동 체크로 남긴다. C2.c와 상위 인용 수락 체크는 유지한다.
+[2026-10-31 실행 범위](archive/VERIFICATION_QUOTATION_ACCESS_2026-10-31.ko.md): 실제 Tab/Shift+Tab으로 인용 버튼17개 정/역순 도달, 편집 문서의 blockquote→footer→cite DOM 텍스트 순서,1440/375px 통과. C2.c의 자동화 부분을 확인했으며 실제 스크린리더 낭독은 P6.2/P6.6 수동 체크로 남긴다. C2.c와 상위 인용 수락 체크는 유지한다.
 
 ## Work 일괄 검증 절차 — 추가 테스트 미실행
 

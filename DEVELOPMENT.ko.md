@@ -27,7 +27,7 @@ Ctrl+C로 두 서버를 종료합니다. 블로그 글과 이미지는 압축을
 현재 단계: 공식 Tufte CSS 예제의 DOM·편집·저장/재열기·발행 및 지정 화면 너비 시각 대조까지 자동 검증했습니다. 다만 전체 제품·운영 배포·접근성 수락과 npm 배포 완료를 뜻하지 않습니다. 상세 범위는 아래 최신 검증 보고서를 확인하세요.
 
 - [구현 계획 및 실행 체크리스트](docs/PLAN.ko.md)
-- [2026-10-17 구현 계획 독립 재점검과 남은 게이트](docs/PLAN_AUDIT_2026-10-17.ko.md)
+- [2026-10-17 구현 계획 독립 재점검과 남은 게이트](docs/archive/PLAN_AUDIT_2026-10-17.ko.md)
 - [작업 규약](AGENTS.md)
 - [Lexical 블록 등록 및 canonical 저장 경계](docs/LEXICAL_BLOCK_SERIALIZATION.ko.md): 메타데이터 블록의 저장/복구에는 canonical export/parse 또는 문서 bridge를 사용합니다. 원시 EditorState.toJSON은 내부 snapshot입니다.
 
@@ -97,13 +97,13 @@ pnpm test:browser
 
 `@lexical-tufte/lexical`의 `registerNoteStructureCommands`가 노트 삽입·분리·합치기·앞뒤 이동을 호스트 중립 명령으로 제공합니다. `@lexical-tufte/editor-react`에서도 같은 명령을 export하며, 선택적 `TufteEditor.editorRef`를 사용하면 독립 호스트 툴바에서 실행할 수 있습니다. 기존 프로토타입도 공통 명령을 소비합니다.
 
-추가 회귀: `packages/lexical/test/note-structure-commands.test.mjs` 및 `tests/reusable-note-structure-browser.mjs`. 실행 명령은 `pnpm test:note-structures`입니다. **`d3eae84` 기준 빌드·타입·단위 641개(신규 구조 명령 12개 포함)·패키지 6개·브라우저 46/46·Python 16개 및 HTTP 연동을 실제 실행해 통과했습니다.** 제품 코드와 테스트는 수정하지 않았습니다. 정의목록 클릭 timeout 1건은 동일 소스 단독 재실행에서 통과했지만 원인은 미확정입니다. 신규 기능의 readonly 거부 안내·Undo/Redo·두 편집기 격리·remount 검사도 통과했습니다. [최신 검증 보고서](docs/VERIFICATION_DEFERRED_2026-11-12.ko.md) · [파일별 결과/소스 해시](docs/verification/deferred-20261112.json). 실제 OS/운영·장시간 수명과 전체 제품 게이트는 남아 있습니다.
+추가 회귀: `packages/lexical/test/note-structure-commands.test.mjs` 및 `tests/reusable-note-structure-browser.mjs`. 실행 명령은 `pnpm test:note-structures`입니다. **`d3eae84` 기준 빌드·타입·단위 641개(신규 구조 명령 12개 포함)·패키지 6개·브라우저 46/46·Python 16개 및 HTTP 연동을 실제 실행해 통과했습니다.** 제품 코드와 테스트는 수정하지 않았습니다. 정의목록 클릭 timeout 1건은 동일 소스 단독 재실행에서 통과했지만 원인은 미확정입니다. 신규 기능의 readonly 거부 안내·Undo/Redo·두 편집기 격리·remount 검사도 통과했습니다. [최신 검증 보고서](docs/archive/VERIFICATION_DEFERRED_2026-11-12.ko.md) · [파일별 결과/소스 해시](docs/verification/deferred-20261112.json). 실제 OS/운영·장시간 수명과 전체 제품 게이트는 남아 있습니다.
 
 ## 2026-11-11 재사용 편집기 및 클립보드 검증
 
 `@lexical-tufte/editor-react`에 노트 키보드·클립보드·IME 공통 플러그인, 호스트 툴바의 노트 진입·복귀 명령과 `ToolbarButton`을 이관했습니다. 두 제어형 편집기의 노트 알림·readonly/remount·plain-text paste·복사/이동 ID 보존·중첩 노트 거부를 실제 Chromium에서 검증했습니다.
 
-**이전 통합 검증 (2026-11-11):** [검증 보고서](docs/VERIFICATION_DEFERRED_2026-11-11.ko.md) · [최초 실패/수정/최종 실행과 소스 해시](docs/verification/deferred-20261111.json)
+**이전 통합 검증 (2026-11-11):** [검증 보고서](docs/archive/VERIFICATION_DEFERRED_2026-11-11.ko.md) · [최초 실패/수정/최종 실행과 소스 해시](docs/verification/deferred-20261111.json)
 
 - frozen 설치, audit/lint/inventory/font, 전체 빌드·TypeScript 타입 검사 **통과**.
 - 단위 테스트 **629/629**, 패키지 소비자 **6개 tarball**, Python **16개**, TS→Python HTTP→SQLite 및 발행 revision 모델 **12그룹** 통과.
@@ -114,4 +114,4 @@ pnpm test:browser
 
 **검증 기준:** 기준 커밋 `d4d724f`에 보고서에 기록된 **테스트 fixture 3개 수정과 Linux 폰트 설정 파일 1개**를 적용한 상태입니다. 이 변경은 현재 브랜치에서 확인했으며, 이후 제품 코드 변경은 별도 검증이 필요합니다. 이 결과만으로 R2/R3/R4–R7/P3.1.e 전체나 npm/운영 배포를 완료 처리하지 않습니다.
 
-이전의 [2026-11-03 호스트 자산 검증](docs/VERIFICATION_HOST_ASSETS_2026-11-03.ko.md) 및 과거 검증 기록은 [진행 기록](docs/PROGRESS.md)에서 확인할 수 있습니다.
+이전의 [2026-11-03 호스트 자산 검증](docs/archive/VERIFICATION_HOST_ASSETS_2026-11-03.ko.md) 및 과거 검증 기록은 [진행 기록](docs/PROGRESS.md)에서 확인할 수 있습니다.

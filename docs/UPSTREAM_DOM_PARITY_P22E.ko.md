@@ -37,4 +37,4 @@
 
 - `tests/helpers/pinned-upstream-article.mjs`에서 브라우저 DOM을 정본 fixture로 재구성한다. `tests/upstream-full-document-roundtrip-browser.mjs`로 v1→v2 이전, Lexical 저장·재열기, 전체 9개 섹션의 속성·자식·형제 순서, 대표 거부와 6개 화면 폭의 영상 규격을 검증한다.
 - `tests/upstream-full-document-editor-browser.mjs`에서 실제 키 입력, Undo/Redo, 저장·재열기와 순수 발행을 실행한다.
-- 별도 제품 fixture는 [Playground 수락표](VERIFICATION_PLAYGROUND_ACCEPTANCE_2026-12-11.ko.md)와 [진행 기록](PROGRESS.md)에 연결한다. 전체 화면 픽셀 및 실제 기기·외부 공급자 수락은 P4/P6에서 관리한다.
+- 별도 제품 fixture는 [Playground 수락표](archive/VERIFICATION_PLAYGROUND_ACCEPTANCE_2026-12-11.ko.md)와 [진행 기록](PROGRESS.md)에 연결한다. 전체 화면 픽셀 및 실제 기기·외부 공급자 수락은 P4/P6에서 관리한다.

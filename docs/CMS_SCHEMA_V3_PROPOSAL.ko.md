@@ -1,7 +1,7 @@
 # CMS integration — schema v3 and reference-resolution proposal
 
 Status: **Design proposal only**, 2026-10-23. No implementation or tests run.
-References: [ADR-0003](adr/0003-cms-host-integration.ko.md), [crosswalk](CMS_INTEGRATION_CROSSWALK_2026-10-23.ko.md).
+References: [ADR-0003](adr/0003-cms-host-integration.ko.md), [crosswalk](archive/CMS_INTEGRATION_CROSSWALK_2026-10-23.ko.md).
 
 ## Verified constraints
 - v1 strict schema has URL-based `link`, `tufte-inline-image` and `AssetRef {id,src,mimeType}`; managed image src equals asset src.

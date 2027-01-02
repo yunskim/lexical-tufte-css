@@ -3,7 +3,7 @@
 기준: `fixtures/tufte/upstream/index.html` (upstream `b5d7b7bbe5ce9c4c50fcfad4f19ee3646cfd7ae1`).
 목표: **같은 내용**을 Lexical 문서로 편집·저장·재열기·발행한 결과와 원본의 의미 있는 DOM/CSS 구조를 비교한다.
 
-상태 표기: `[x]`의 확인/실행 범위는 각 항목의 근거에 따른다. 2026-10-23 실행 결과는 [최신 보고서](VERIFICATION_UPSTREAM_PARITY_2026-10-23.ko.md) 및 [파일별/pixel JSON](verification/upstream-parity-20261023.json)이 정본이다. 공식9섹션/60블록/7노트의 저장·실제 편집·DOM·6폭 pixel 대조는 통과했고, 전체34 browser 중 보류 자산 UI1개는 실패다. CI 생략.
+상태 표기: `[x]`의 확인/실행 범위는 각 항목의 근거에 따른다. 2026-10-23 실행 결과는 [최신 보고서](archive/VERIFICATION_UPSTREAM_PARITY_2026-10-23.ko.md) 및 [파일별/pixel JSON](verification/upstream-parity-20261023.json)이 정본이다. 공식9섹션/60블록/7노트의 저장·실제 편집·DOM·6폭 pixel 대조는 통과했고, 전체34 browser 중 보류 자산 UI1개는 실패다. CI 생략.
 
 ## 1. 기존 비교 기반 점검
 

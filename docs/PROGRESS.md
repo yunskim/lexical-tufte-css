@@ -327,7 +327,7 @@ P3의 남은 실기기·실제 입력 수락은 P6에 연결돼 있다. P4 시�
 - **P2.2.d.2** Brave의 대표·거부 fixture에서 저장·재열기, 순수 renderer의 의미 DOM과 노트의 키보드 토글을 검증했다. 1440/375px에서는 같은 대표 문서의 목록·인용문·사이드노트 툴바 명령, Undo/Redo, 한국어 CDP 조합 취소 뒤 JSON과 HTML 보존을 확인했다.
 - **F18** Brave의 실제 YouTube iframe 요청에 루프백 origin Referer가 포함됐다. 재생 버튼을 눌렀으나 영상 시각은 0에 머물렀고 오류 코드는 확인되지 않았다. 기존 Vimeo 재생 확인은 유지한다. E176/M157.
 - **회귀 보완** 블록 메뉴가 열린 직후 포커스가 본문에 있을 때 Escape로 닫히도록 했다. 포커스가 우클릭한 블록으로 돌아오는지 브라우저에서 확인했다. 발행 보조 HTML은 실제 발행과 동일한 scoped 스타일에서 5개 폭을 비교했다. macOS의 글꼴 proof는 해시를 대조한 원본 OTF와 WOFF2를 같은 브라우저에서 비교했다. E179–E182/M160–M163.
-- **검증** `pnpm build`, `pnpm typecheck`, `pnpm test` 650개, `pnpm test:browser` 34개 스크립트 및 P2.2.d.2 semantic DOM 별도 실행, 호스트 자산 단위 회귀 8개 및 Brave의 교체·갱신, 노트 편집 17개와 그림·표 레이아웃 회귀, WebKit의 F14–F18 편집 → JSON 저장 → 재열기 → HTML 발행과 375·759·760·761·1440px 검사를 통과했다. macOS 전체 브라우저 회귀는 `CHROMIUM_PATH`에 설치된 Brave를 지정하고 `FONT_SOURCE_DIR`에 해시가 고정된 원본 OTF를 주어 실행했다. Playwright 고정 Chromium이 필요한 스크립트는 134.0.6998.35 headless shell을 사용했다. 린트·편집기 경계·회귀 계약 검사도 통과했다. CI와 VoiceOver는 생략했다. 운영 호스트·물리 모바일·Safari 전체 UI와 운영체제 IME/공용 클립보드 수락은 [수락 검증표](VERIFICATION_PLAYGROUND_ACCEPTANCE_2026-12-11.ko.md)에 남겼다.
+- **검증** `pnpm build`, `pnpm typecheck`, `pnpm test` 650개, `pnpm test:browser` 34개 스크립트 및 P2.2.d.2 semantic DOM 별도 실행, 호스트 자산 단위 회귀 8개 및 Brave의 교체·갱신, 노트 편집 17개와 그림·표 레이아웃 회귀, WebKit의 F14–F18 편집 → JSON 저장 → 재열기 → HTML 발행과 375·759·760·761·1440px 검사를 통과했다. macOS 전체 브라우저 회귀는 `CHROMIUM_PATH`에 설치된 Brave를 지정하고 `FONT_SOURCE_DIR`에 해시가 고정된 원본 OTF를 주어 실행했다. Playwright 고정 Chromium이 필요한 스크립트는 134.0.6998.35 headless shell을 사용했다. 린트·편집기 경계·회귀 계약 검사도 통과했다. CI와 VoiceOver는 생략했다. 운영 호스트·물리 모바일·Safari 전체 UI와 운영체제 IME/공용 클립보드 수락은 [수락 검증표](archive/VERIFICATION_PLAYGROUND_ACCEPTANCE_2026-12-11.ko.md)에 남겼다.
 
 ## 2026-12-12 F01–F22 남은 수락 검증과 F16·IME 수정
 
@@ -336,7 +336,7 @@ P3의 남은 실기기·실제 입력 수락은 P6에 연결돼 있다. P4 시�
 - **F12·F13** Brave의 키보드 복사·붙여넣기에서 복제 노트 ID와 이미지가 보존됐다. 로컬 호스트 자산 검색·리비전 교체·재열기, 실패와 늦은 응답 방어를 검증했다. 운영체제 공용 클립보드 및 실제 배포 호스트의 그림 자산 교체는 수락 대기다. E175/M156.
 - **F01·F04·F05·F10·F11·F14·F15·F17·F19·F20·F21** Mac의 창 표시 WebKit에서 대표 폭의 그림·전체 폭·표·코드·비디오 구조와 한글 글꼴·다크 모드·합본 회귀를 확인했다. Chromium의 390px 모바일 에뮬레이션도 통과했다. 네이티브 Safari는 시험 페이지가 열린 것까지 확인했고 UI 도구는 시간 초과, 화면 캡처 권한은 false였다. 물리 모바일·외장 키보드 및 다른 OS의 글꼴 수락은 장비가 필요하다.
 - **F18** 두 외부 플레이어가 실제 응답했다. 같은 샌드박스·referrer 설정의 Vimeo iframe을 창 표시 WebKit에서 재생해 영상 시각이 1초를 넘은 것을 확인했다. YouTube는 플레이어를 표시했으나 영상 시각 증가를 확인하지 못했다. E176/M157.
-- **검증** `pnpm build`, `pnpm test` 649개, 렌더 패키지의 보조 스크립트 포함 검사, Brave와 WebKit의 Playground 회귀를 통과했다. VoiceOver와 CI는 사용자 지시에 따라 생략했다. 미검증 항목은 [수락 검증표](VERIFICATION_PLAYGROUND_ACCEPTANCE_2026-12-11.ko.md)의 상태로 관리한다.
+- **검증** `pnpm build`, `pnpm test` 649개, 렌더 패키지의 보조 스크립트 포함 검사, Brave와 WebKit의 Playground 회귀를 통과했다. VoiceOver와 CI는 사용자 지시에 따라 생략했다. 미검증 항목은 [수락 검증표](archive/VERIFICATION_PLAYGROUND_ACCEPTANCE_2026-12-11.ko.md)의 상태로 관리한다.
 
 ## 2026-12-12 F04 제품 한글 웹폰트 연결과 실제 글리프 검증
 
@@ -347,7 +347,7 @@ P3의 남은 실기기·실제 입력 수락은 P6에 연결돼 있다. P4 시�
 
 ## 2026-12-11 F01–F22 다른 브라우저·실기기·보조기술 수락 점검
 
-- Mac mini에서 Brave와 Playwright WebKit으로 공식 예제와 F01–F22 수락 경로를 확인했다. 실행 결과와 남은 조건은 [항목별 수락표](VERIFICATION_PLAYGROUND_ACCEPTANCE_2026-12-11.ko.md)에 기록했다.
+- Mac mini에서 Brave와 Playwright WebKit으로 공식 예제와 F01–F22 수락 경로를 확인했다. 실행 결과와 남은 조건은 [항목별 수락표](archive/VERIFICATION_PLAYGROUND_ACCEPTANCE_2026-12-11.ko.md)에 기록했다.
 - 포인터로 연 메뉴의 Escape, 깨끗한 브라우저의 기본 문서·첫 저장, 합성 클립보드의 선택 반영 시점을 보완했다. Brave의 표 방향키 스크롤과 실제 ET Book 글리프·macOS 한글 fallback을 확인했다. E166–E169/M147–M150.
 - Firefox 실행 초기화 오류, Safari WebDriver 설정, 실제 VoiceOver 낭독 및 모바일 기기 가용성의 제한을 기록했다. PLAN의 전체 수락 체크는 열린 상태다.
 
@@ -490,7 +490,7 @@ P3의 남은 실기기·실제 입력 수락은 P6에 연결돼 있다. P4 시�
 ## 2026-11-12 노트 구조 명령 누적 자동 검증 완료 범위
 
 - `d3eae84` 기준 제품/테스트 수정 없이 frozen/static/build/typecheck·unit641(신규 구조12 포함)·package6·갱신정책·Python16/실제HTTP·revision모델12그룹 통과. browser 최초45/46 → 동일 소스 단독 재실행 후 최종46/46, 공식6폭 pixel 마스크 밖 차이0.
-- 실제 호스트 툴바의 insert/split/merge/move·ID/rich payload·Undo/Redo·형제 JSON 보존, readonly 단일 거부 안내 및 remount 단일 명령 등록을 확인했다. [최신 보고서](VERIFICATION_DEFERRED_2026-11-12.ko.md), [소스/환경/로그 증거](verification/deferred-20261112.json).
+- 실제 호스트 툴바의 insert/split/merge/move·ID/rich payload·Undo/Redo·형제 JSON 보존, readonly 단일 거부 안내 및 remount 단일 명령 등록을 확인했다. [최신 보고서](archive/VERIFICATION_DEFERRED_2026-11-12.ko.md), [소스/환경/로그 증거](verification/deferred-20261112.json).
 - E139–E150/M127–M132를 재점검했고 E151/M133의 정의목록 클릭 timeout은 원인 미확정으로 남기고 동일 소스 재실행 통과를 구분했다. 실제 OS/운영·장시간 수명 및 R2–R7/P3.1.e 전체 수락은 남긴다. CI 미실행. 아래 검증 대기 절은 당시 이력이다.
 
 ## 2026-11-12 P3.1.e 노트 구조 명령 공통화 (검증 대기)
@@ -504,12 +504,12 @@ P3의 남은 실기기·실제 입력 수락은 P6에 연결돼 있다. P4 시�
 
 - `d4d724f` + 테스트 fixture 수정으로 frozen/static/build/typecheck·unit629·package6·갱신정책·Python16/실제HTTP·revision모델12그룹 통과. browser 최초42/45 → 실패3개 수정 후 최종45/45. 공식6폭 pixel 마스크 밖 차이0.
 - E148/M131의 예제 버튼·공통 공개 명령 경로를 실제 수락했다. 두 controlled 편집기의 탐색·알림 횟수·readonly/remount, CRLF/LF paste·rich payload/ID 보존, copy 새ID·cut 이동ID·중첩 거절/JSON 불변성 통과.
-- E149–E150/M132: 실제 노트/본문 caret을 명시하고 Linux 폰트 검사 process의 DejaVu 참조 환경을 고정했다. 제품 코드·기준값·허용 오차 변경 없음. [최신 보고서](VERIFICATION_DEFERRED_2026-11-11.ko.md), [소스/로그·최초/최종 증거](verification/deferred-20261111.json). 실제 OS/운영·장시간 수락과 전체 게이트는 유지. CI 미실행.
+- E149–E150/M132: 실제 노트/본문 caret을 명시하고 Linux 폰트 검사 process의 DejaVu 참조 환경을 고정했다. 제품 코드·기준값·허용 오차 변경 없음. [최신 보고서](archive/VERIFICATION_DEFERRED_2026-11-11.ko.md), [소스/로그·최초/최종 증거](verification/deferred-20261111.json). 실제 OS/운영·장시간 수락과 전체 게이트는 유지. CI 미실행.
 
 ## 2026-11-11 노트 플러그인 이관 후 E148 수정·정적 재점검
 
 - 예제의 잔여 `enterNote()/leaveNote()` 호출을 발견하고 플러그인의 공개 `ENTER_TUFTE_NOTE_COMMAND`/`LEAVE_TUFTE_NOTE_COMMAND`로 일원화했다. 키보드/버튼 두 경로를 공유하며 등록 해제도 같은 effect에서 처리한다.
-- 기존 `tests/note-browser.mjs`의 버튼 클릭 회귀 및 패키지 소비자 공개 명령 검사 추가. [정적 검토 25/25·실행 제한](VERIFICATION_NOTE_INTERACTIONS_2026-11-11.ko.md). 오류 E148·대책 M131 기록.
+- 기존 `tests/note-browser.mjs`의 버튼 클릭 회귀 및 패키지 소비자 공개 명령 검사 추가. [정적 검토 25/25·실행 제한](archive/VERIFICATION_NOTE_INTERACTIONS_2026-11-11.ko.md). 오류 E148·대책 M131 기록.
 - 실제 frozen/build/type/browser 미실행. 11월 3일 42/42 결과를 신규 이관으로 소급 적용하지 않는다. CI 미실행.
 
 ## 2026-11-11 P3.1.e 노트 인터랙션·아이콘 버튼 공통화
@@ -523,29 +523,29 @@ P3의 남은 실기기·실제 입력 수락은 P6에 연결돼 있다. P4 시�
 
 - `558bdcd`에 예제 Window 타입 선언과 신규 브라우저 fixture 2개를 수정해 frozen/static/build/typecheck·unit629·package6·갱신정책·Python16/실제HTTP·revision모델12그룹 통과. browser 첫40/42 → 최종42/42, 공식6폭 pixel 마스크 밖 차이0.
 - E145–E147/M130: 예제 타입 TS2352, 노트 좌표 클릭의 실제 selection 오류, 정지한 가상 시계의 즉시 callback 대기를 수정했다. 제품 갱신/선택기 구현과 실패 차단·JSON·Undo·시간 경계 단언은 유지했다.
-- [최신 보고서](VERIFICATION_HOST_ASSETS_2026-11-03.ko.md), [실패/최종 결과·소스/로그 증거](verification/host-assets-deferred-20261103.json). 실제 DAM/수동 접근성/다른 브라우저·장시간 수명 수락과 R4–R7/P3.1.e 전체 게이트는 유지한다. CI 미실행.
+- [최신 보고서](archive/VERIFICATION_HOST_ASSETS_2026-11-03.ko.md), [실패/최종 결과·소스/로그 증거](verification/host-assets-deferred-20261103.json). 실제 DAM/수동 접근성/다른 브라우저·장시간 수명 수락과 R4–R7/P3.1.e 전체 게이트는 유지한다. CI 미실행.
 
 ## 2026-11-03 밀린 테스트 전수 실행 — controlled editor 포함
 
 - e39b8a1 기준, 제품/테스트 수정 없이 frozen/static/build/typecheck·unit629·package6·Python16/HTTP·revision모델12그룹 통과. browser40/40통과, 공식6폭 pixel mask 밖 차이0.
-- 새 controlled editor의 두 인스턴스·onChange/echo·metadata와 Undo·invalid input/onError·외부 교체·readonly·unmount/remount를 실제 브라우저에서 확인했다. [전체 보고서](VERIFICATION_DEFERRED_2026-11-03.ko.md), [기계 판독 증거](verification/deferred-20261103.json).
+- 새 controlled editor의 두 인스턴스·onChange/echo·metadata와 Undo·invalid input/onError·외부 교체·readonly·unmount/remount를 실제 브라우저에서 확인했다. [전체 보고서](archive/VERIFICATION_DEFERRED_2026-11-03.ko.md), [기계 판독 증거](verification/deferred-20261103.json).
 - E139–E144/M128–M129의 재발 여부와 환경/독립 DOM/저장 경계를 재점검했고 신규 오류 없음. CI 및 실제 OS IME/스크린리더·타 브라우저/운영 서비스는 미실행. 자동화 범위를 P3.1.e 전체 수락으로 확대하지 않는다.
 
 ## 2026-11-01 밀린 자동 테스트 전수 실행
 
-- e0efb2c 이후 수정 포함 [전체 보고서](VERIFICATION_DEFERRED_2026-11-01.ko.md), [기계 판독 증거](verification/deferred-20261101.json).
+- e0efb2c 이후 수정 포함 [전체 보고서](archive/VERIFICATION_DEFERRED_2026-11-01.ko.md), [기계 판독 증거](verification/deferred-20261101.json).
 - frozen/static/build/typecheck·unit629·package5·Python16/HTTP·revision모델12그룹 통과. 최종 코드의 browser39/39통과, 공식6폭 pixel mask 밖 차이0. 실제 OS IME/스크린리더/서비스·타 브라우저 미검증, CI 미실행.
 - E142–E144/M129: 수동 갱신 버튼 supersession 경로, revision 저장 확인/독립 이미지 비교, 이미지 클릭→NodeSelection→실제 Backspace 삭제와 늦은 resolve 검사를 수정했다. 기존 generation guard/문서 JSON/HTML/페이지 오류 검사는 유지했다.
 
 ## 2026-10-31 자산 기능 추가 후 밀린 자동 테스트 전수 실행
 
-- f8ed41b의 누적 자산/외부provider 기능 포함 실행. [전체 보고서](VERIFICATION_ASSETS_DEFERRED_2026-10-31.ko.md), [기계 판독 증거](verification/assets-deferred-20261031.json).
+- f8ed41b의 누적 자산/외부provider 기능 포함 실행. [전체 보고서](archive/VERIFICATION_ASSETS_DEFERRED_2026-10-31.ko.md), [기계 판독 증거](verification/assets-deferred-20261031.json).
 - frozen/static/build/typecheck·unit629·package5·Python16/실제HTTP·revision모델12그룹 통과. browser39개 모두 실행, selector 수정 재실행 포함 최종39/39통과. 이전 자산 등록 UI 실패도 해결. 공식6폭 pixel mask 밖 차이0.
 - E139–E141/M128: lockfile/상태 TDZ, host-only envelope 저장/관리 JSON 출력, chooser 로딩 잔류와 timer/선택 재시도 fixture를 수정했다. 기존 저장/본문/HTML/키보드 회귀 유지. 실제 서비스/OS IME/스크린리더·타 브라우저는 미검증, CI 미실행.
 
 ## 2026-10-31 미뤄둔 자동 테스트 전수 실행
 
-- 원격79d7553의 누적 테스트와 ol value1 reset 수정을 별도 검증 브랜치에 결합했다. [전체 보고서](VERIFICATION_FULL_DEFERRED_2026-10-31.ko.md), [파일별 결과/로그 해시](verification/full-deferred-20261031.json).
+- 원격79d7553의 누적 테스트와 ol value1 reset 수정을 별도 검증 브랜치에 결합했다. [전체 보고서](archive/VERIFICATION_FULL_DEFERRED_2026-10-31.ko.md), [파일별 결과/로그 해시](verification/full-deferred-20261031.json).
 - frozen/static/build/typecheck·unit629·package5·Python16/실제HTTP·revision모델12그룹 통과. browser38개 모두 실행, 최종37통과/자산UI미구현1실패. 공식6폭 pixel mask 밖 차이0. all-nodes locator timeout은 독립 성공과 분리 기록했다.
 - E137/E138/M127의 fixture/의존성/이력·note 삽입 commit·ul 파생값 정책을 수정했다. 실제 OS IME/스크린리더/타 브라우저는 미검증, CI 미실행. 상위 기능 게이트를 전수 통과로 닫지 않는다.
 
@@ -559,7 +559,7 @@ P3의 남은 실기기·실제 입력 수락은 P6에 연결돼 있다. P4 시�
 ## 2026-10-31 C2.c Tab·DOM 읽기 순서 자동화
 
 - 실제 Tab/Shift+Tab으로 인용 버튼17개 정/역순 도달·종료와 편집된 발행 HTML의 blockquote 본문→footer→cite 순서 검사. 기존 명령/이력/텍스트/DOM재열기 검사를 포함한 browser1440/375px 통과.
-- [자동화/수동 잔여 범위](VERIFICATION_QUOTATION_ACCESS_2026-10-31.ko.md), [증거](verification/quotation-tab-order-20261031.json). 제품 코드·schema·golden 변경 없음. unit/build/typecheck/package/full browser/pixel/Python/CI 미실행.
+- [자동화/수동 잔여 범위](archive/VERIFICATION_QUOTATION_ACCESS_2026-10-31.ko.md), [증거](verification/quotation-tab-order-20261031.json). 제품 코드·schema·golden 변경 없음. unit/build/typecheck/package/full browser/pixel/Python/CI 미실행.
 - E133/M123·E134/M124를 시작/종료 재점검했고 새 오류 없음. 실제 스크린리더/OS IME는 P6.2/P6.6에 남아 C2.c 및 상위 인용 게이트 미완료. 다음 독립 코드 작업은 P2.2.d.1 capability 대조다.
 
 ## 2026-10-31 C2 생성 이력·키보드 실행/포커스 보강
@@ -599,35 +599,35 @@ P3의 남은 실기기·실제 입력 수락은 P6에 연결돼 있다. P4 시�
 
 - 정의목록 append의 그룹/section 검증 누락과 insert의 현재 block 미검증(E132)을 수정했다. 복수dt 공유dd/노트의 canonical 재열기와 native/pure HTML 의미 순서·내용 비교, 실제 UI 이동/그룹·전체 삭제 history를 보강했다.
 - 최종 check501·package5·정의목록1440/375px·publication/contextual 통과. 전체36파일/공식pixel/Python은 이번에 전수 재실행하지 않았고 보류 자산·실기기 한계는 유지한다. CI 생략.
-- [수락·제한](VERIFICATION_DEFINITION_LIST_2026-10-31.ko.md), [소스·로그 해시](verification/definition-list-20261031.json). P2.2.b.3 및 P2.2.b를 명시한 명령 지원·거부 범위에서 체크했다. F06 전체·P2.2는 미완료이며 다음은 P2.2.c.1 인용문·출처·epigraph 수정/삭제 범위다.
+- [수락·제한](archive/VERIFICATION_DEFINITION_LIST_2026-10-31.ko.md), [소스·로그 해시](verification/definition-list-20261031.json). P2.2.b.3 및 P2.2.b를 명시한 명령 지원·거부 범위에서 체크했다. F06 전체·P2.2는 미완료이며 다음은 P2.2.c.1 인용문·출처·epigraph 수정/삭제 범위다.
 
 ## 2026-10-31 K5 및 ul/ol 지원·거부 범위 수락 완료
 
 - 빈 첫/중간 Enter와 3항목 중간 Backspace 병합, 혼합 ul/ol 저장/재열기·발행, 깊이19 노트 목록의 DOM 재조정 이후 JSON/발행 보존을 보강했다. 제품 소스·schema·golden 변경 없음.
 - build/typecheck/static 및 최종 unit483·package5·Python16/HTTP 통과. 전수 browser36개 최종35통과/보류 자산1실패, 파일timeout·skip0. 공식 전체9섹션6폭 mask 밖 pixel차이0. load 대기로 실패했던 editor 회귀는 E131/M121의 명시적 readiness로 수정 후 통과했다. CI 생략.
-- [수락 행렬/보고서](VERIFICATION_LIST_ACCEPTANCE_2026-10-31.ko.md), [최초·재실행/파일별 결과](verification/list-acceptance-20261031.json). K5와 P2.2.b.2를 명시한 지원·거부 경계에서 체크했다. F06/상위 P2.2.b 전체는 아직 미완료이며 다음은 P2.2.b.3 정의목록이다. 보류 자산과 실제 OS IME/P6는 유지한다.
+- [수락 행렬/보고서](archive/VERIFICATION_LIST_ACCEPTANCE_2026-10-31.ko.md), [최초·재실행/파일별 결과](verification/list-acceptance-20261031.json). K5와 P2.2.b.2를 명시한 지원·거부 경계에서 체크했다. F06/상위 P2.2.b 전체는 아직 미완료이며 다음은 P2.2.b.3 정의목록이다. 보류 자산과 실제 OS IME/P6는 유지한다.
 
 ## 2026-10-31 K4 Tab 깊이·포커스 검증 완료
 
 - 깊이19↔20 및 거부 경계의 실제 기본 focus 이동을 ul/ol·1440/375px에서 검증했다. list-only 컨테이너 자체가 변형 없이 Tab을 소비하던 E130을 keyboard 위임/toolbar 진단으로 수정했다.
 - check475개, 집중 Tab10개, 포커스/목록 browser 두 폭 및 contextual UI, package5개 소비 통과. 전체36파일/공식 pixel/Python은 이번에 전수 재실행하지 않았다. 보류 자산 실패는 유지하며 CI는 생략했다.
-- [보고서](VERIFICATION_TAB_FOCUS_2026-10-31.ko.md), [소스·로그 해시](verification/tab-focus-20261031.json). K4만 체크했고 다음은 K5 통합 수락이다. 상위 목록 작업 전체는 아직 미완료다.
+- [보고서](archive/VERIFICATION_TAB_FOCUS_2026-10-31.ko.md), [소스·로그 해시](verification/tab-focus-20261031.json). K4만 체크했고 다음은 K5 통합 수락이다. 상위 목록 작업 전체는 아직 미완료다.
 
 ## 2026-10-31 K3 Backspace 지원/거부 범위 검증 완료
 
 - 첫 nonempty 목록 항목의 실제 Backspace 해제 누락(E129)을 구현했다. 방향·정렬·노트/내용을 paragraph로 옮기고 나머지 목록을 보존한다. nested payload 및 위험한 혼합 부모는 진단 거부한다.
 - 최종 check465개, package5개, 목록1440/375px 문자 삭제·병합·첫 항목 해제·nested outdent history/저장/발행 및 note browser3개 통과. 전체35파일/공식 pixel/Python은 이번에 재실행하지 않았고 기존 보류 자산 실패는 유지한다. CI 생략.
-- [보고서](VERIFICATION_BACKSPACE_2026-10-31.ko.md), [소스·로그 해시](verification/backspace-20261031.json). K3를 명시한 지원/거부 범위에서 체크했으며 다음은 K4 깊이·포커스 행렬, 이어서 K5다.
+- [보고서](archive/VERIFICATION_BACKSPACE_2026-10-31.ko.md), [소스·로그 해시](verification/backspace-20261031.json). K3를 명시한 지원/거부 범위에서 체크했으며 다음은 K4 깊이·포커스 행렬, 이어서 K5다.
 
 ## 2026-10-27 목록 K1·K2 완료, K3 손실 경계 차단
 
 - 실제 RichText와 목록 키보드 소유권(K1), 일반 Enter 분할·최종 빈 항목 종료·nested 빈 항목 outdent(K2)를 구현·검증했다. 혼합 부모의 텍스트/노트 소실(E127)과 실제 중첩 JSON의 발행 거부(E128)를 수정했다. 위험한 일반 outdent/시작 Backspace는 진단·무변경 거부한다.
 - 최종 check458개(build/typecheck/static 포함, 실패·skip0), package5개, 실제1440/375px 목록 UI/history/저장·재열기/발행 통과. 전체 browser34/35 및 공식6폭 mask 밖 pixel차이0; 마지막 checklist 소유권 제외 조건 이후 check/package/목록 UI 집중 재검증 범위는 보고서에 구분했다. 실패1개는 기존 보류 자산 등록이다. CI 생략.
-- [지원 계약](LIST_KEYBOARD_P22B2.ko.md), [실행 보고서](VERIFICATION_LIST_KEYBOARD_2026-10-27.ko.md), [소스 해시·파일별 결과](verification/list-keyboard-20261027.json). K1·K2만 체크하고 K3/K4/K5 및 상위 P2.2.b.2는 유지했다. 다음은 K3 일반 Backspace의 안전한 병합/해제·history/노트 경계 행렬이다.
+- [지원 계약](LIST_KEYBOARD_P22B2.ko.md), [실행 보고서](archive/VERIFICATION_LIST_KEYBOARD_2026-10-27.ko.md), [소스 해시·파일별 결과](verification/list-keyboard-20261027.json). K1·K2만 체크하고 K3/K4/K5 및 상위 P2.2.b.2는 유지했다. 다음은 K3 일반 Backspace의 안전한 병합/해제·history/노트 경계 행렬이다.
 
 ## 2026-10-25 전체 회귀 재실행 점검
 
-기준 `25d8995`: check425·package5·Python16/HTTP·제안 모델12그룹 통과. browser34/35통과(보류 자산 등록1실패, 파일timeout·skip0), 공식6폭 mask 밖 pixel차이0. E004는 공식 설치기 fallback으로 완화, M004의 설치 완료→기본 shell smoke→전체 회귀를 적용해 E005 재발 없음. E124/M113의 동일 venv 지정 적용. 두 오류 문서 전체 기록·상태를 재점검했고 미구현 자산/OS IME 등의 제한은 유지한다. [실행 보고서](VERIFICATION_RETEST_2026-10-25.ko.md). 다음 기능 작업 시작·완료 및 환경 변경 시 재점검. CI 생략.
+기준 `25d8995`: check425·package5·Python16/HTTP·제안 모델12그룹 통과. browser34/35통과(보류 자산 등록1실패, 파일timeout·skip0), 공식6폭 mask 밖 pixel차이0. E004는 공식 설치기 fallback으로 완화, M004의 설치 완료→기본 shell smoke→전체 회귀를 적용해 E005 재발 없음. E124/M113의 동일 venv 지정 적용. 두 오류 문서 전체 기록·상태를 재점검했고 미구현 자산/OS IME 등의 제한은 유지한다. [실행 보고서](archive/VERIFICATION_RETEST_2026-10-25.ko.md). 다음 기능 작업 시작·완료 및 환경 변경 시 재점검. CI 생략.
 
 
 ## 2026-10-24 잔여 자동 테스트 재실행 완료
@@ -635,14 +635,14 @@ P3의 남은 실기기·실제 입력 수락은 P6에 연결돼 있다. P4 시�
 - 검증 기준 `7636a98`, `fix/main-browser-parity-20261023`. 제품 코드·golden·기대값 변경 없이 frozen 설치 → check425개 → package5개 → browser35개 → Python16/HTTP 및 별도 발행 제안 모델12그룹을 회수했다. build/typecheck/static 및 모든 단위 통과, browser34통과/보류 자산 등록1실패, 파일timeout·skip0. CI 생략.
 - 공식9섹션/60블록/7노트의 저장/재열기·실제 편집·DOM 및375/759/760/761/1024/1440px pixel 대조 통과. 검증 iframe mask 밖 RGBA 차이0. `note-dom-browser.mjs`도 통과했다.
 - E004 CDN ZIP 오류와 E005 일반 Chromium singleton socket 오류가 재발했다. 공식 설치기 fallback 및 기본 headless shell smoke 후 전체 실행으로 환경을 완화했고 M004 실행 순서를 강화했다. 같은 venv를 pytest/HTTP에 지정해 E124 재발을 방지했다.
-- [이번 실행 보고서](VERIFICATION_REMAINING_TESTS_2026-10-24.ko.md), [파일별 결과·핵심 출력](verification/remaining-tests-20261024.json). 보류 자산1개 실패와 실제 OS IME/P6는 남아 있다. P2.2.b.2/A0–A8은 완료 처리하지 않는다.
+- [이번 실행 보고서](archive/VERIFICATION_REMAINING_TESTS_2026-10-24.ko.md), [파일별 결과·핵심 출력](verification/remaining-tests-20261024.json). 보류 자산1개 실패와 실제 OS IME/P6는 남아 있다. P2.2.b.2/A0–A8은 완료 처리하지 않는다.
 
 ## 2026-10-23 P2.2.b.1 인라인 속성 지원 범위 검증 완료
 
 - TufteSpanNode의 span4종 HTML 복원과 정렬 class export를 구현했다. 링크/글자 서식/방향·정렬을 native/publisher 인라인 HTML 왕복에서 보존하고 malformed 속성12종은 기존 편집 상태를 유지하며 거부한다.
 - 실제1440/375px UI에서 wrap/unwrap/kind Undo/Redo·저장/재열기·CDP IME 중 해제 거부/취소,375px Space 버튼 활성화까지 통과. 명령의3종 composition guard와4종 rich wrap 단위 회귀 추가.
 - check425개·package5개·Python16/HTTP 통과. 전체35 browser34통과/보류 자산1실패, 파일timeout·skip0. 공식9섹션6폭 pixel(mask 밖 차이0) 유지. CI 생략.
-- [지원 계약](INLINE_SPAN_P22B1.ko.md), [실행 보고서](VERIFICATION_INLINE_SPAN_2026-10-23.ko.md), E126/M116 반영. P2.2.b.1만 해당 범위에서 체크, P2.2.b/F03/F05 전체는 미완료 유지. 다음 첫 미완료 항목은 P2.2.b.2 목록/키보드 경계다.
+- [지원 계약](INLINE_SPAN_P22B1.ko.md), [실행 보고서](archive/VERIFICATION_INLINE_SPAN_2026-10-23.ko.md), E126/M116 반영. P2.2.b.1만 해당 범위에서 체크, P2.2.b/F03/F05 전체는 미완료 유지. 다음 첫 미완료 항목은 P2.2.b.2 목록/키보드 경계다.
 
 ## 2026-10-23 공식9섹션 편집·발행·픽셀 대조 통과 — browser33/34
 
@@ -650,7 +650,7 @@ P3의 남은 실기기·실제 입력 수락은 P6에 연결돼 있다. P4 시�
 - check423개(실패·취소·skip0), package5개 소비, Python16개 및 실제 HTTP/SQLite 통과. CI 생략.
 - browser34파일33통과/1실패, timeout·skip0. 유일한 실패는 보류 중인 문서 이미지 자산 등록 버튼 부재다.
 - 공식9섹션/60블록/7노트의 v1/v2 저장/재열기·전체 DOM·실제 React 편집/Undo/Redo/저장/재열기 통과.6폭(375/759/760/761/1024/1440)의 geometry와 단일 iframe mask 밖 exact RGBA 차이0을 확인했다.
-- [최신 보고서](VERIFICATION_UPSTREAM_PARITY_2026-10-23.ko.md), [iframe 계약](EMBED_LAYOUT.ko.md). 원본 재현 게이트는 검증했고 각 노드를 GUI에서 생성/수정/삭제하는 도구 전체와 외부 iframe 재생·호스트 운영 게이트는 별도 미완료다.
+- [최신 보고서](archive/VERIFICATION_UPSTREAM_PARITY_2026-10-23.ko.md), [iframe 계약](EMBED_LAYOUT.ko.md). 원본 재현 게이트는 검증했고 각 노드를 GUI에서 생성/수정/삭제하는 도구 전체와 외부 iframe 재생·호스트 운영 게이트는 별도 미완료다.
 
 ## 2026-10-23 E117 등록 충돌 수정 — browser29/34
 
@@ -658,7 +658,7 @@ P3의 남은 실기기·실제 입력 수락은 P6에 연결돼 있다. P4 시�
 - 최종 `pnpm check`418개(실패·취소·skip0), package5개 실제 JS/선언/왕복 소비, Python16개 및 실제 HTTP/SQLite 통과. CI 생략.
 - browser34파일 최종29통과/5실패, timeout·skip0. note-dom·note-export-parity·기본 편집/복구/발행 UI가 통과했다.
 - 잔여: E120 iframe 구조 차이3파일, E123 React 전체 문서 restore 시 sidenote textFormat:2 추가1파일, 보류 중인 자산 등록1파일. 전체 원본 편집/시각 parity는 미완료.
-- [보고서](VERIFICATION_NODE_REGISTRY_2026-10-23.ko.md), [저장 경계 계약](LEXICAL_BLOCK_SERIALIZATION.ko.md). 다음 작업은 E123 최소 React 재현과 E120 iframe DOM 정리다.
+- [보고서](archive/VERIFICATION_NODE_REGISTRY_2026-10-23.ko.md), [저장 경계 계약](LEXICAL_BLOCK_SERIALIZATION.ko.md). 다음 작업은 E123 최소 React 재현과 E120 iframe DOM 정리다.
 
 ## 2026-10-23 remediation 재검증 — 편집기 등록 충돌 미해결
 
@@ -666,7 +666,7 @@ P3의 남은 실기기·실제 입력 수락은 P6에 연결돼 있다. P4 시�
 - build/typecheck 통과. document57/render49/blog77/editor-ports2 통과. Lexical 파일별 runner62통과/77실패/2취소(두 파일 timeout), 전체 단위 완료 아님.
 - browser 최종12통과/20실패/2시간초과. Python16개·실제 HTTP/SQLite 통과. packed JS15초 timeout, 선언 검사는 미도달.
 - TS18046과 구형 accessible-name 기대를 수정·재검증했다. paragraph/quote same-type 교체 등록 충돌(E117), iframe DOM 차이(E120)는 미해결. 자산 확장 보류 유지.
-- [최신 재검증 보고서](VERIFICATION_BROWSER_REMEDIATION_2026-10-23.ko.md), [파일별 결과](verification/browser-remediation-20261023.json). 아래 수치는 각 과거 기준의 이력이며 현재 결과로 재사용하지 않는다.
+- [최신 재검증 보고서](archive/VERIFICATION_BROWSER_REMEDIATION_2026-10-23.ko.md), [파일별 결과](verification/browser-remediation-20261023.json). 아래 수치는 각 과거 기준의 이력이며 현재 결과로 재사용하지 않는다.
 
 ## 2026-10-23 main 실제 검증 — browser 통합 미완료
 
@@ -674,21 +674,21 @@ P3의 남은 실기기·실제 입력 수락은 P6에 연결돼 있다. P4 시�
 - lockfile·HostAsset export 타입·SQLite async state 사용 오류, 테스트의 오래된 API/부정 fixture/TS 원본 import/DB guard 설정, editor-ports tarball 소비 누락을 수정했다.
 - 최종 `pnpm check`: unit403/403, `package:check`: 실제5개 소비, Python16개 및 HTTP/SQLite 통과. browser34개는 19통과/15실패이며 전체 통과가 아니다.
 - 미해결: 관리 자산/이미지 UI 부재, 원본 fixture 필드·figure 순서·상대 URL의 schema 불일치, pre-wrap/note/newthought 발행 차이, visual helper 누락. E105–E110/M097–M101 반영.
-- [최신 실행 보고서](VERIFICATION_MAIN_2026-10-23.ko.md)와 [파일별 결과](verification/main-20261023.json) 참조. 기존 브랜치의 과거 통과 수와 혼합하지 않는다.
+- [최신 실행 보고서](archive/VERIFICATION_MAIN_2026-10-23.ko.md)와 [파일별 결과](verification/main-20261023.json) 참조. 기존 브랜치의 과거 통과 수와 혼합하지 않는다.
 
 ## 2026-10-19 DOMParser 대조 포함 실행 완료
 
 - mainaa7cb0a 및 정규식 수정 tree에서 frozen/check318개(실패·skip0)/Python16개/browser16개/package4개/실제TS→Python HTTP 왕복 통과. CI 없음.
 - 신규2개 assertion의 이중 escape(E102)를 수정하고 M094 기록. 제품 구현 변경은 없음.
 - 실제 Chromium DOMParser 대조: 원본 section9/note7/epigraph3/fullwidth figure2, 별도 발행 fixture1/2/0/1. known newthought gap 유지. 전체 페이지 동등성 수락이 아님.
-- [최신 실행 보고서](VERIFICATION_DOMPARSER_2026-10-19.ko.md) 범위에서 이번 테스트 완료. 전체 P2–P8/F표·동일 콘텐츠 시각/DOM parity는 유지.
+- [최신 실행 보고서](archive/VERIFICATION_DOMPARSER_2026-10-19.ko.md) 범위에서 이번 테스트 완료. 전체 P2–P8/F표·동일 콘텐츠 시각/DOM parity는 유지.
 
 ## 2026-10-18 upstream 대조 포함 실행 완료
 
 - main02bb314와 후속 수정 tree에서 frozen/check316개(실패·skip0)/Python16개/browser15개/package4개/실제TS→Python HTTP 왕복 통과. CI 생략.
 - upstream에 없는 태그를 필수로 요구한 검사·marginnote glyph 추출·목록 note fixture를 수정하고 span 부재 진단 분기를 정정했다. E098–E101/M090–M093 기록.
 - 신규 대조3개는 원본 vocabulary/별도 fixture 노트 인접 구조/알려진 newthought 차이 존재 검사다. **원본 전체 문서→편집→발행 DOM/시각 parity는 아직 미완료**다.
-- [최신 보고서](VERIFICATION_UPSTREAM_2026-10-18.ko.md)의 실행 범위에서 이번 테스트 작업 완료. 아래 작성/대기 기록은 이력으로 보존한다.
+- [최신 보고서](archive/VERIFICATION_UPSTREAM_2026-10-18.ko.md)의 실행 범위에서 이번 테스트 작업 완료. 아래 작성/대기 기록은 이력으로 보존한다.
 
 ## 2026-10-18 P2.2.b 중첩 내어쓰기·노트 보존 테스트 작성
 
@@ -734,7 +734,7 @@ P3의 남은 실기기·실제 입력 수락은 P6에 연결돼 있다. P4 시�
 
 ## 2026-10-18 P2.2.b.2 중첩 목록 키보드 회귀 확대 (신규 테스트 실행 대기)
 
-- [누적 검증 보고서](VERIFICATION_2026-10-18.ko.md)의 기존 자동화 결과(297개, package 4, browser 15, Python 16, HTTP 왕복)를 기준선으로 확인했다. 이 결과는 **이후 추가한 회귀 테스트를 포함하지 않는다**.
+- [누적 검증 보고서](archive/VERIFICATION_2026-10-18.ko.md)의 기존 자동화 결과(297개, package 4, browser 15, Python 16, HTTP 왕복)를 기준선으로 확인했다. 이 결과는 **이후 추가한 회귀 테스트를 포함하지 않는다**.
 - `tests/list-kind-browser.mjs`에 Tab 중첩의 JSON 구조 변화, Undo로 평면 목록 복원, Redo로 중첩 목록 복원, 중첩 비어 있지 않은 항목의 Enter가 상위 목록을 없애지 않는 시나리오를 추가했다. [변경 `77ab17c`](https://github.com/yunskim/lexical-tufte-css/commit/77ab17c305b31d16f01b881c142ce369f825f75d), [직렬화 검증 보강 `8042202`](https://github.com/yunskim/lexical-tufte-css/commit/8042202fef9b56072dc06a78233453a2a309dcd0).
 - 새 시나리오는 **실행하지 않았으므로** 통과로 기록하지 않는다. 중첩 빈 항목 Backspace 및 노트/IME·접근성은 추가 검증 대기. CI 생략, P2.2.b.2 체크 미완료.
 
@@ -743,7 +743,7 @@ P3의 남은 실기기·실제 입력 수락은 P6에 연결돼 있다. P4 시�
 - main0411b03와 검증 수정 tree에서 frozen/check297개(실패·skip0)/package4개/browser15개/Python16개/실제TS→Python HTTP 왕복 통과. CI 없음.
 - 타입 narrowing2건, 정의 그룹 위 이동, floating margin, 목록 Enter/Backspace 우선순위를 수정했다. 테스트 helper의 JSON 깊이·중첩 대상·접힌 details·DOM wrapper·Shift+Tab 계약·목록 fixture도 보완했다.
 - E088–E097/M083–M089 기록. E086/E087는 현재 자동화 범위 실행 확인, P2.2.b.0 체크. 다른 K1–K5/전체 기능 gate는 범위를 확대해 닫지 않는다.
-- [실행 보고서](VERIFICATION_2026-10-18.ko.md)가 아래 과거 실행 대기 기록의 현행 판정을 대체한다. 이번 누적 테스트 작업 종료.
+- [실행 보고서](archive/VERIFICATION_2026-10-18.ko.md)가 아래 과거 실행 대기 기록의 현행 판정을 대체한다. 이번 누적 테스트 작업 종료.
 
 ## 2026-10-18 P2.2.b.2-K2/K3 일반 목록 항목의 기본 키 처리 수락 테스트 (미실행)
 
@@ -814,7 +814,7 @@ P3의 남은 실기기·실제 입력 수락은 P6에 연결돼 있다. P4 시�
 
 ## 2026-10-17 반복 계획 검증 최종 종료 (설계 점검만 완료)
 
-- 결과: [PLAN 정본](PLAN.ko.md)과 [최종 독립 재점검 보고서](PLAN_AUDIT_2026-10-17.ko.md)에 설계 검토를 종결했다. F01–F22 전체(22개), P0–P7 단계(8개), 89개 체크리스트 ID(중복 0개), P2→P3→P4→P5→P6 의존성, Notion-like 블록 UX의 Tufte 문서 정본 보존, P6.8 검증 게이트를 서로 독립적으로 교차 확인했다.
+- 결과: [PLAN 정본](PLAN.ko.md)과 [최종 독립 재점검 보고서](archive/PLAN_AUDIT_2026-10-17.ko.md)에 설계 검토를 종결했다. F01–F22 전체(22개), P0–P7 단계(8개), 89개 체크리스트 ID(중복 0개), P2→P3→P4→P5→P6 의존성, Notion-like 블록 UX의 Tufte 문서 정본 보존, P6.8 검증 게이트를 서로 독립적으로 교차 확인했다.
 - 수정: P3.1.g 핸들 표시와 3차 실제 드래그 기능의 구현 시점을 구분했고, 반복 계획 검토는 종료하되 요구사항 변경·실행 실패·스키마 변경 등 **새 증거가 나타난 부분만** 다시 검토하도록 변경했다.
 - 판정 범위: **계획 자체의 반복 검증만 완료**. 변경 코드의 `pnpm check`·패키지/브라우저 통합 검증, 실제 IME/터치/스크린리더 검증은 수행하지 않았다. CI 생략. P2/P3/F의 미완료 체크·이슈 #9/#10은 열린 상태로 유지한다.
 - 다음 실행 대상: [P2.2.b #9](https://github.com/yunskim/lexical-tufte-css/issues/9) 구현/회귀 정리 및 누적 일괄 검증. 동일 계획을 목적 없이 반복 검증하는 루프는 중단한다.
@@ -830,7 +830,7 @@ P3의 남은 실기기·실제 입력 수락은 P6에 연결돼 있다. P4 시�
 
 ## 2026-10-17 계획 재점검 4회 및 P2.2.b 구현 착수 (검증 대기)
 
-- 계획 `docs/PLAN.ko.md`: [독립 재점검 보고서](PLAN_AUDIT_2026-10-17.ko.md)에 ① 사용자 글 작성/저장/발행 ② clean package 소비자 ③ 실패·보안·접근성 ④ 관점 간 모순 해소를 각각 기록했다. P2.2.b/c/d 및 P2.3–P6 세부 게이트를 확장하고 P3 UI 재구성보다 P2 데이터/렌더/명령 검증을 우선한다. 계획 커밋 `bd032ac`, 보고서 `5402737`.
+- 계획 `docs/PLAN.ko.md`: [독립 재점검 보고서](archive/PLAN_AUDIT_2026-10-17.ko.md)에 ① 사용자 글 작성/저장/발행 ② clean package 소비자 ③ 실패·보안·접근성 ④ 관점 간 모순 해소를 각각 기록했다. P2.2.b/c/d 및 P2.3–P6 세부 게이트를 확장하고 P3 UI 재구성보다 P2 데이터/렌더/명령 검증을 우선한다. 계획 커밋 `bd032ac`, 보고서 `5402737`.
 - P2.2.b.0: `examples/editor`의 직접 import `@lexical-tufte/document`, `@lexical/rich-text`를 패키지 manifest와 lockfile importer에 동시 반영했다 (`c2a8e4a`, `e36382f`). 누락된 직접 선언은 E087/M081에 기록했다.
 - P2.2.b.1 **부분 구현**: `WRAP_TUFTE_SPAN_COMMAND`와 `UNWRAP_TUFTE_SPAN_COMMAND`를 `@lexical-tufte/lexical`에서 공개하고 편집기 예제에 연결했다 (`ce937cf`, `565af0c`, `0e65e4e`, `f795bcb`). 하나의 일반 TextNode 선택 범위에만 새 span을 만들고, 기존 span 내부의 접힌 caret에서 자식 구조를 보존하며 해제한다. cross-node·note·이미 감싸진 범위·IME 등 미지원 선택은 진단·거부한다.
 - 작성된 회귀: `packages/lexical/test/inline-commands.test.mjs`에 부분 선택/JSON roundtrip/원자적 거부/링크 URL/노트 ID 보존 (`aa6d83c`, `de566d0`). `tests/inline-span-browser.mjs`에 실제 편집→순수 JSON renderer→저장/재열기→해제→undo/redo (`1e00292`). 루트 `test:browser` 직렬 묶음에 contextual/inline-span 검사를 추가했다 (`63afdca`).
@@ -1168,7 +1168,7 @@ P3의 남은 실기기·실제 입력 수락은 P6에 연결돼 있다. P4 시�
 
 - main85ac2c3 별도 worktree frozen/check266개/pytest16개/package4개/기존browser11개+contextual1개/실제TS→Python HTTP 왕복 모두 통과. CI 없음.
 - 초점 이동·Home/End·ARIA role·실제 viewport 경계·외부 클릭 닫힘 회귀 확인. 코드/테스트 수정이나 새 실패 없이 검증 완료.
-- [최신 보고서](VERIFICATION_MENU_2026-10-17.ko.md)의 증거 범위에 한정. 전체 F표/P2–P7 및 운영/접근성 미완료는 유지.
+- [최신 보고서](archive/VERIFICATION_MENU_2026-10-17.ko.md)의 증거 범위에 한정. 전체 F표/P2–P7 및 운영/접근성 미완료는 유지.
 
 ## 2026-10-17 구분선·출처·컨텍스트 UI 검증
 
@@ -1177,20 +1177,20 @@ P3의 남은 실기기·실제 입력 수락은 P6에 연결돼 있다. P4 시�
 - main d53d7eb 추가 작업을 별도 worktree에서 검증. check266개(실패/skip0), package4개, Python16개, 실제 TS→Python HTTP→SQLite 통과.
 - 신규 contextual 브라우저 검사를 추가해 선택 toolbar·키보드 메뉴·375px 배치 및 우클릭 실제 선택을 검증. 우클릭이 이전 블록을 바꾸는 제품 오류 수정.
 - E080–E084/M073–M077에 wrapper 가정·중복 selector·우클릭 선택·검사 격리·인계 테스트 구문/위치 가정을 기록하고 반영.
-- 최종 browser 결과 및 남은 gate는 [UI 검증 보고서](VERIFICATION_CONTEXT_UI_2026-10-17.ko.md)를 따른다. CI 생략, 전체 P2–P7/F표 완료는 아님.
+- 최종 browser 결과 및 남은 gate는 [UI 검증 보고서](archive/VERIFICATION_CONTEXT_UI_2026-10-17.ko.md)를 따른다. CI 생략, 전체 P2–P7/F표 완료는 아님.
 
 ## 2026-10-17 Recovery HTTP 추가 검증 종료
 
 - main5fb4d20에서 frozen/check253개/browser11개/package4개, Python 격리 설치/pytest16개 및 실제 TS→Python HTTP→SQLite 왕복 통과. CI 생략.
 - E076 SQL all 타입/E077 Python 모듈 설치/E078 middleware 본문 유실을 수정하고 M069–M071 반영. 실행 버전 constraints와 재현 명령 기록.
-- [후속 검증 보고서](VERIFICATION_RECOVERY_HTTP_2026-10-17.ko.md)의 체크리스트로 이번 검증 작업 종료. 운영 인증 제공자·배포·원격 복구 UI 및 P2–P7 전체 gate는 계속 미완료.
+- [후속 검증 보고서](archive/VERIFICATION_RECOVERY_HTTP_2026-10-17.ko.md)의 체크리스트로 이번 검증 작업 종료. 운영 인증 제공자·배포·원격 복구 UI 및 P2–P7 전체 gate는 계속 미완료.
 
 ## 2026-10-17 최신 저장소 검증 작업 종료
 
 - main038e551의 새 clone에서 frozen 설치, check237개(실패/skip0), browser11개, package4개 소비 검사, diff 검사 통과. CI 없음.
 - 복구본 타입 술어, 복수 status selector, 최초 폰트 paint 대기를 수정. E072–E075/M066–M068/M058 기록·반영.
 - 추가 recovery browser로 조기 pagehide flush·탭 격리·손상 JSON 실제 다운로드·삭제 취소/확인 검증.
-- [최신 검증 보고서](VERIFICATION_2026-10-17.ko.md)의 체크리스트로 이번 검증 작업을 닫는다. P2–P7/figure UI 전체 gate·OS IME·한국어 fallback 등은 미완료로 유지한다.
+- [최신 검증 보고서](archive/VERIFICATION_2026-10-17.ko.md)의 체크리스트로 이번 검증 작업을 닫는다. P2–P7/figure UI 전체 gate·OS IME·한국어 fallback 등은 미완료로 유지한다.
 
 ## P0 — 완료 (2026-10-16)
 
@@ -1967,7 +1967,7 @@ P1.2 브라우저 범위: rich copy/paste의 ID·링크·이미지, note 전체 
 - 단위 140/140 PASS(document47/lexical67/render26), skip/fail/todo0. 실제 SQLite CAS·backup/restore 오류 주입 및 headless History reset 포함. 고정 Lexical golden을 실제 생성·검토해 필수화했다.
 - 브라우저 6개 파일 전체 PASS. 기존 5개 회귀와 신규 publication 검사: 실제 정의목록/cite 편집, pre>code 공백/방향/정렬, 정상 자체 SVG, 5 embed 비율×5폭, CSP script-src none/style-src self. namespace 옛 selector, Vite 재탐색, iframe 비율/폭 및 코드 DOM 구조를 수정(E045–E049)했다.
 - frozen install/typecheck/build/inventory72/diff check PASS. CI 실행/추가 없음. editor 번들516.28kB(gzip161.82kB) W001 유지.
-- 상세 [검증 보고서](VERIFICATION_2026-10-16.ko.md), [R14](LOCAL_VERIFICATION_R14.ko.md), [노드 범위](P2_NODE_COVERAGE.ko.md). 과거 ‘미실행’ 기록은 이력을 보존하고 현재 보고서로 갱신한다.
+- 상세 [검증 보고서](archive/VERIFICATION_2026-10-16.ko.md), [R14](LOCAL_VERIFICATION_R14.ko.md), [노드 범위](P2_NODE_COVERAGE.ko.md). 과거 ‘미실행’ 기록은 이력을 보존하고 현재 보고서로 갱신한다.
 - R01/R04/R06–R09/R12/R14 및 R03.a/b/c는 현행 지원 계약의 검증 범위에서 체크했다. R02/R03.d/R05/R10/R11/R13, P2.2–P7 및 전체 F표는 미완료. 웹폰트/OS IME/타 브라우저/접근성/provider 재생/블로그 운영을 검증했다고 주장하지 않는다.
 
 ## 2026-10-16 — R02 전체 노드 왕복 완료

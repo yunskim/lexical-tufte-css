@@ -105,7 +105,7 @@ TUFTE_PLAYGROUND_URL=http://127.0.0.1:5191/ node playground/test-sample-acceptan
 TUFTE_PLAYGROUND_URL=http://127.0.0.1:5191/ node playground/test-korean-fonts.mjs
 ```
 
-브라우저 선택과 실기기·보조기술의 현재 검증 결과는 [F01–F22 수락표](../docs/VERIFICATION_PLAYGROUND_ACCEPTANCE_2026-12-11.ko.md)에 정리했습니다.
+브라우저 선택과 실기기·보조기술의 현재 검증 결과는 [F01–F22 수락표](../docs/archive/VERIFICATION_PLAYGROUND_ACCEPTANCE_2026-12-11.ko.md)에 정리했습니다.
 
 - [기준 Lexical Playground 소스](https://github.com/meta/lexical/tree/b2af316af8ab328a86ff27885f2ce94f18dce571/packages/lexical-playground)
 - [공식 Tufte CSS 예제](https://edwardtufte.github.io/tufte-css/)
